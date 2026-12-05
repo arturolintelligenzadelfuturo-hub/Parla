@@ -9,7 +9,8 @@
 - Release notes on GitHub now hold only the new version (from `release-notes/vX.Y.Z.md`, in
   Italian, French, Québec French and English, or else that version's CHANGELOG section) plus an
   install table, instead of the whole CHANGELOG (`tools/release_notes.sh`).
-- Copyright holder and package maintainer: ARTURO Project. The ARTURO portrait is now
+- Copyright holder and package maintainer: ARTURO Project; the Credits window reads
+  "Ideata e realizzata da Giorgio Bella" and "© 2026 ARTURO Project". The ARTURO portrait is now
   `assets/arturo-ritratto.png`; old donation links are matched by hash.
 
 ## 0.14.1 — 2026-12-05

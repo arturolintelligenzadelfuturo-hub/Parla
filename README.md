@@ -1,6 +1,119 @@
-<p align="center"><img src="packaging/files/icons/parla-128.png" width="96" alt="Parlà icon"></p>
+<p align="center"><img src="packaging/files/icons/parla-128.png" width="96" alt="Parlà"></p>
 
 # Parlà
+
+🇮🇹 **Dettatura vocale e note delle riunioni per Linux, in italiano e francese.**<br>
+🇫🇷 **Dictée vocale et notes de réunion pour Linux, en italien et en français.**<br>
+⚜️ **Avec le français du Québec.**
+
+*Parlà* è "parla" con l'accento francese, come *voilà*. · *Parlà*, c'est « parla » (*parle !*) avec l'accent français, comme *voilà*.
+
+[🇮🇹 Italiano](#-italiano) · [🇫🇷 Français](#-français) · [⚜️ Québec](#️-français-du-québec) · [🇬🇧 English](#-english)
+
+## 🇮🇹 Italiano
+
+Premi *Detta*, parla, premi *Ferma e copia*: il testo, già ripulito e con la punteggiatura, è negli appunti,
+pronto da incollare con Ctrl+V in qualsiasi programma (X11 e Wayland: GNOME, KDE, Sway, Hyprland…).
+Con *Registra riunione* Parlà registra il microfono **e l'audio della chiamata** (Meet, Zoom, Teams…) e scrive
+le note con l'ora, chi parla (**Io** / **Altri**), un riassunto, le decisioni e le cose da fare.
+
+- 🔒 **Privato**: la trascrizione gira sul tuo computer (faster-whisper) o su un server della tua rete. Niente cloud, niente abbonamento, nessuna telemetria.
+- ⌨️ **Nessun accesso alla tastiera** e nessun permesso speciale: il testo passa dagli appunti e gli accenti funzionano con qualsiasi tastiera.
+- 🗣️ **Punteggiatura a voce**: *virgola, punto interrogativo, vai a capo, nuovo paragrafo, apri parentesi…*
+- 🧹 Toglie *ehm, uhm* e le ripetizioni.
+- 🎯 **Precisione** a scelta (*Veloce*, *Bilanciata*, *Massima*) e un **vocabolario** personale per nomi e termini.
+
+### Installazione
+
+Apri l'[ultima versione](https://github.com/arturolintelligenzadelfuturo-hub/parla/releases/latest), scarica da
+**Assets** il file per la tua distribuzione e installalo dal terminale, nella cartella dove l'hai scaricato:
+
+| Distribuzione | File | Comando |
+|---|---|---|
+| Debian, Ubuntu, Mint | `parla_<versione>_all.deb` | `sudo apt install ./parla_<versione>_all.deb` |
+| Fedora | `parla-<versione>-1.noarch.rpm` | `sudo dnf install ./parla-<versione>-1.noarch.rpm` |
+| Arch, Manjaro, EndeavourOS | `parla-<versione>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<versione>-1-any.pkg.tar.zst` |
+
+Poi apri **Parlà** dal menu. Al primo avvio scarica il motore vocale (serve internet una volta, qualche minuto).
+Se qualcosa non va, `parla doctor` ti dice cosa manca e il comando per installarlo.
+
+### Uso
+
+| Cosa | Come |
+|---|---|
+| Dettare | *Detta* → parla → *Ferma e copia* → Ctrl+V dove vuoi il testo |
+| Dettare con una scorciatoia | assegna `parla toggle` a un tasto nelle impostazioni della tastiera del desktop |
+| Cambiare lingua | pulsanti nella finestra, oppure `parla lang it` / `fr` / `qc` |
+| Riunione | *Registra riunione*, oppure `parla meeting start "Titolo"` … `parla meeting stop`; le note vanno in *Documenti/Parla* |
+| Note da una registrazione | `parla transcribe chiamata.m4a --notes` |
+| Controllo del sistema | `parla doctor` |
+
+Punteggiatura a voce: *virgola* `,` · *punto* (alla fine) / *punto fermo* `.` · *punto interrogativo* `?` ·
+*punto esclamativo* `!` · *punto e virgola* `;` · *simbolo due punti* `:` · *vai a capo* / *nuova riga* ·
+*punto a capo* · *nuovo paragrafo* · *apri / chiudi parentesi* · *apri / chiudi virgolette* `« »`.
+Le frasi normali come *"il punto è che…"* o *"è a capo del team"* restano come sono.
+
+**Prima di registrare una riunione avvisa gli altri e chiedi il consenso:** le leggi sulla registrazione
+cambiano da paese a paese e da provincia a provincia.
+
+## 🇫🇷 Français
+
+Clique sur *Dicter*, parle, clique sur *Arrêter et copier* : le texte, déjà nettoyé et ponctué, est dans le
+presse-papiers, prêt à coller avec Ctrl+V dans n'importe quel logiciel (X11 et Wayland : GNOME, KDE, Sway, Hyprland…).
+Avec *Enregistrer la réunion*, Parlà enregistre le micro **et le son de l'appel** (Meet, Zoom, Teams…) et rédige
+les notes avec l'heure, qui parle, un résumé, les décisions et les actions à faire.
+
+- 🔒 **Privé** : la transcription se fait sur ton ordinateur (faster-whisper) ou sur un serveur de ton réseau. Pas de cloud, pas d'abonnement, aucune télémétrie.
+- ⌨️ **Aucun accès au clavier** ni permission spéciale : le texte passe par le presse-papiers et les accents fonctionnent avec n'importe quel clavier.
+- 🗣️ **Ponctuation à la voix** : *virgule, point d'interrogation, à la ligne, nouveau paragraphe, ouvrez la parenthèse…*
+- 🧹 Enlève les *euh, heu* et les répétitions ; typographie française (`ça va ?` avec l'espace fine insécable).
+- 🎯 **Précision** au choix (*Rapide*, *Équilibrée*, *Maximale*) et un **vocabulaire** personnel pour les noms et les termes.
+
+### Installation
+
+Ouvre la [dernière version](https://github.com/arturolintelligenzadelfuturo-hub/parla/releases/latest), télécharge
+dans **Assets** le fichier de ta distribution et installe-le depuis le terminal, dans le dossier du téléchargement :
+
+| Distribution | Fichier | Commande |
+|---|---|---|
+| Debian, Ubuntu, Mint | `parla_<version>_all.deb` | `sudo apt install ./parla_<version>_all.deb` |
+| Fedora | `parla-<version>-1.noarch.rpm` | `sudo dnf install ./parla-<version>-1.noarch.rpm` |
+| Arch, Manjaro, EndeavourOS | `parla-<version>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<version>-1-any.pkg.tar.zst` |
+
+Ensuite, ouvre **Parlà** depuis le menu. Au premier démarrage, le moteur vocal est téléchargé (internet une seule
+fois, quelques minutes). En cas de souci, `parla doctor` indique ce qui manque et la commande pour l'installer.
+
+### Utilisation
+
+| Quoi | Comment |
+|---|---|
+| Dicter | *Dicter* → parle → *Arrêter et copier* → Ctrl+V là où tu veux le texte |
+| Dicter avec un raccourci | associe `parla toggle` à une touche dans les réglages clavier du bureau |
+| Changer de langue | boutons de la fenêtre, ou `parla lang fr` / `qc` / `it` |
+| Réunion | *Enregistrer la réunion*, ou `parla meeting start "Titre"` … `parla meeting stop` ; les notes vont dans *Documents/Parla* |
+| Notes à partir d'un enregistrement | `parla transcribe appel.m4a --notes -l fr` |
+| Vérifier le système | `parla doctor` |
+
+Ponctuation à la voix : *virgule* `,` · *point* (à la fin) / *point final* `.` · *point d'interrogation* `?` ·
+*point d'exclamation* `!` · *point-virgule* `;` · *deux-points* `:` · *à la ligne* / *nouvelle ligne* ·
+*point à la ligne* · *nouveau paragraphe* · *ouvrez / fermez la parenthèse* · *ouvrez / fermez les guillemets* `« »`.
+
+**Avant d'enregistrer une réunion, préviens les autres et demande leur accord :** les lois sur l'enregistrement
+varient selon les pays et les provinces.
+
+## ⚜️ Français du Québec
+
+Parlà parle aussi québécois. Dans la fenêtre, choisis ⚜️ (ou tape `parla lang qc`) :
+
+- Parlà s'attend à ton accent pis à tes mots (courriel, fin de semaine, magasiner…) et les reconnaît mieux;
+- la **ponctuation suit l'OQLF** : pas d'espace avant `? ! ;`, une espace insécable avant `:` et à l'intérieur des guillemets `« »`;
+- tout roule sur ton ordinateur : rien ne part sur Internet, pas d'abonnement.
+
+Pour l'installation, l'utilisation et la ponctuation à la voix, c'est comme dans la section
+[Français](#-français) juste au-dessus. Si un mot revient souvent mal écrit, ajoute-le avec le bouton
+**Vocabulaire** : un mot par ligne, ou une correction `mal écrit => bien écrit`.
+
+## 🇬🇧 English
 
 **Voice dictation and meeting notes for Linux (Debian, Ubuntu, Fedora, Arch) — tuned for Italian and French.**
 
@@ -21,44 +134,6 @@ decisions and action items at the end.
 - 🔒 Private: transcription on your computer (faster-whisper / whisper.cpp) or on a server in your LAN;
   optional polishing and summaries with a local [Ollama](https://ollama.com) model
 - 📦 One package (`.deb`, `.rpm` or Arch), no compiled Python dependencies, no root daemon, no keyboard access
-
-## 🇮🇹 In italiano
-
-**Parlà** trasforma la tua voce in testo: premi *Detta*, parla, premi *Ferma e copia* e incolla con Ctrl+V
-in qualsiasi programma. In modalità *Riunione* registra il microfono e l'audio della chiamata e scrive le note
-con riassunto, decisioni e cose da fare. Tutto gira sul tuo computer: niente cloud, niente abbonamento.
-
-**Installazione:** apri l'[ultima versione](https://github.com/arturolintelligenzadelfuturo-hub/parla/releases/latest),
-scarica da **Assets** il file per la tua distribuzione e installalo dal terminale nella cartella dove l'hai scaricato:
-
-| Distribuzione | File | Comando |
-|---|---|---|
-| Debian, Ubuntu, Mint | `parla_<versione>_all.deb` | `sudo apt install ./parla_<versione>_all.deb` |
-| Fedora | `parla-<versione>-1.noarch.rpm` | `sudo dnf install ./parla-<versione>-1.noarch.rpm` |
-| Arch, Manjaro, EndeavourOS | `parla-<versione>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<versione>-1-any.pkg.tar.zst` |
-
-Poi apri **Parlà** dal menu. Al primo avvio scarica il motore vocale (serve internet una volta, qualche minuto).
-Se qualcosa non va: `parla doctor` ti dice cosa manca e come installarlo.
-
-## 🇫🇷 En français
-
-**Parlà** transforme ta voix en texte : clique sur *Dicter*, parle, clique sur *Arrêter et copier* et colle avec
-Ctrl+V dans n'importe quel logiciel. En mode *Réunion*, il enregistre le micro et le son de l'appel et rédige les
-notes avec un résumé, les décisions et les actions. Tout fonctionne sur ton ordinateur : pas de cloud, pas d'abonnement.
-
-**Installation :** ouvre la [dernière version](https://github.com/arturolintelligenzadelfuturo-hub/parla/releases/latest),
-télécharge dans **Assets** le fichier de ta distribution et installe-le depuis le terminal, dans le dossier du téléchargement :
-
-| Distribution | Fichier | Commande |
-|---|---|---|
-| Debian, Ubuntu, Mint | `parla_<version>_all.deb` | `sudo apt install ./parla_<version>_all.deb` |
-| Fedora | `parla-<version>-1.noarch.rpm` | `sudo dnf install ./parla-<version>-1.noarch.rpm` |
-| Arch, Manjaro, EndeavourOS | `parla-<version>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<version>-1-any.pkg.tar.zst` |
-
-Ensuite, ouvre **Parlà** depuis le menu. Au premier démarrage, le moteur vocal est téléchargé (internet une seule
-fois, quelques minutes). En cas de souci : `parla doctor` indique ce qui manque et comment l'installer.
-
-## 🇬🇧 In English
 
 ### Install
 

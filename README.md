@@ -280,7 +280,7 @@ avant de commencer : les lois sur l'enregistrement varient selon les pays et les
 
 MIT for the code (see [LICENSE](LICENSE)).
 
-The ARTURO logo ("AIRTURO – L'intelligenza del futuro") and the ARTURO artwork (`assets/arturo-badge.png`,
+The ARTURO logo ("AIRTURO – L'intelligenza del futuro") and the ARTURO artwork (`assets/arturo-badge.png`, `assets/arturo-avatar.jpg`,
 `assets/arturo-giorgio.png`, `src/parla/data/crediti.png`) are the personal property of
 Giorgio Bella, © 2026, all rights reserved. They are **not** covered by the MIT license and may not be
 copied, reused, modified, sold or transferred, in Parlà forks or anywhere else, without his written

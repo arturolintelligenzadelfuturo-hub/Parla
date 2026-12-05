@@ -1,6 +1,25 @@
 # Changelog
 
-## [Unreleased] (0.14.2)
+## 0.14.2 — 2026-12-05
+
+Look
+- The main window now says "Powered by ARTURO Project", in the gold of the ARTURO badge (bold; cyan on hover).
+- Credits window: new ARTURO Project artwork, and a gold "Powered by ARTURO Project — L'intelligenza del futuro" line.
+
+Dictation: fewer misheard or mangled words
+- "punto" / "point" at the end is a full stop only as a command: "questo è il punto", "a che punto",
+  "c'est le point" keep the word (they used to become "questo è il.").
+- Personal vocabulary words go to Whisper once (hotwords), not twice (hotwords and prompt): doubled,
+  they were written even where not said, e.g. the verb "parla" became "Parlà".
+- The new vocabulary file no longer lists "Parlà" as an active word; an untouched old file is updated.
+- Voice detection keeps more margin around speech (lower threshold, 0.5 s padding): first and last
+  syllables of short dictations and words said softly are no longer cut.
+- Noise reduction is gentler (it was removing parts of the voice) and a quiet or distant voice is
+  brought to a steady level before transcription.
+- The Italian prompt for Whisper no longer ends with "uno, due, tre" (it pushed numbers as words).
+- Fixed a possible crash in the window (TclError name) while the text box updates.
+
+Repository
 
 - The GitHub repository is now `arturolintelligenzadelfuturo-hub/Parla`: the *Updates*
   button, README and package metadata use the new name.

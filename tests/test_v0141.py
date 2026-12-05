@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from parla import daemon, engine, i18n
+from parla import engine, i18n
 
 ROOT = Path(__file__).resolve().parents[1]
 

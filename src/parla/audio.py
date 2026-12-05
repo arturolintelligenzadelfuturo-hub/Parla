@@ -36,7 +36,9 @@ def recorder_command(recorder: str, rate: int, device: str = "") -> list[str]:
     return current().recorder_command(recorder, rate, device)
 
 
-DENOISE_FILTER = "highpass=f=80,afftdn=nr=12:nf=-30,lowpass=f=7600"
+# Gentle on purpose: strong noise reduction also removes parts of the voice and Whisper then
+# mishears words. dynaudnorm raises a quiet or distant voice to a steady level.
+DENOISE_FILTER = "highpass=f=80,afftdn=nr=6:nf=-40,lowpass=f=7600,dynaudnorm=f=250:g=15:p=0.9:m=8"
 
 
 def denoise(pcm: bytes, rate: int, filt: str = DENOISE_FILTER) -> bytes:
@@ -45,7 +47,6 @@ def denoise(pcm: bytes, rate: int, filt: str = DENOISE_FILTER) -> bytes:
     Returns the input unchanged if ffmpeg is missing or fails, so dictation
     never breaks because of the filter.
     """
-    import shutil
     import subprocess
 
     if not pcm or not shutil.which("ffmpeg"):

@@ -137,7 +137,6 @@ class Controller:
         if proc is not None and proc.poll() is None:
             return
         import subprocess
-        import sys
 
         from .platforms import parla_command
 

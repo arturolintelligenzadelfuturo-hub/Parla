@@ -28,8 +28,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 TWS = ROOT / "assets/logo-tws.jpg"
 ARTWORK = ROOT / "assets/arturo-ritratto.png"    # ARTURO artwork (portrait + badge), shown in the credits
-# Part of the artwork to show: from the badge to the face, leaving out the bottom-right corner
-ARTWORK_BOX = (0.085, 0.0, 0.80, 1.0)
+# Part of the artwork shown in the credits
+ARTWORK_BOX = (0.0, 0.0, 1.0, 0.84)   # whole picture, bottom strip (generator watermark) cut off
 
 GREY_TOP, GREY_MID, BLACK = (78, 78, 84), (34, 34, 38), (6, 6, 7)
 CYAN = (60, 235, 255)

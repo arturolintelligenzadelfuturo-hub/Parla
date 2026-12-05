@@ -75,8 +75,21 @@ SPOKEN = {
     ],
 }
 
-# Bare "punto"/"point"/"period" is only a command when it ends the dictation.
+# Bare "punto"/"point"/"period" is only a command when it ends the dictation,
+# and not when an article or similar comes before it: "questo è il punto",
+# "c'est le point" and "that's the period" are real words, not a full stop.
 TRAILING_POINT = {"it": r"punto", "fr": r"point", "en": r"period"}
+NOT_BEFORE_POINT = {
+    "it": ("il", "un", "al", "del", "nel", "sul", "dal", "col", "quel", "questo", "quello", "buon",
+           "ogni", "stesso", "mio", "tuo", "suo", "nostro", "vostro", "loro", "che", "quale", "primo",
+           "secondo", "ultimo", "terzo", "altro", "nuovo", "unico", "certo", "preciso", "esatto",
+           "punto"),
+    "fr": ("le", "un", "au", "du", "ce", "mon", "ton", "son", "notre", "votre", "leur", "quel", "chaque",
+           "même", "premier", "dernier", "second", "deuxième", "troisième", "autre", "bon", "seul",
+           "en", "à", "de", "point"),
+    "en": ("the", "a", "that", "this", "each", "every", "trial", "time", "waiting", "grace", "first",
+           "second", "last", "my", "your", "his", "her", "our", "their"),
+}
 
 _PUNCT_AROUND = r"[ \t,.;:]*"
 _SPACE = r"[ \t]*"
@@ -111,8 +124,22 @@ def _spoken_punctuation(text: str, lang: str) -> str:
             text = pattern.sub(lambda _m, s=symbol: s + (" " if not s.endswith(("\n", " ")) else ""), text)
         trailing = TRAILING_POINT.get(code)
         if trailing:
-            text = re.sub(r"(?i)[\s,]*(?<![\w])" + trailing + r"[\s.,]*$", ".", text)
+            text = _trailing_point(text, trailing, NOT_BEFORE_POINT.get(code, ()))
     return text
+
+
+def _trailing_point(text: str, word: str, not_after: tuple[str, ...]) -> str:
+    """Spoken full stop at the very end ("ci vediamo domani punto"), unless the word before
+    shows that "punto" is a noun ("questo è il punto", "a che punto")."""
+    m = re.search(r"(?i)[\s,]*(?<![\w'’])" + word + r"[\s.,]*$", text)
+    if not m:
+        return text
+    before = re.findall(r"[\w'’]+", text[:m.start()])
+    prev = before[-1].lower() if before else ""
+    prev = re.split(r"['’]", prev)[-1] if prev not in not_after else prev   # "dell'ultimo" -> "ultimo"
+    if prev in not_after or (prev and re.split(r"['’]", before[-1].lower())[0] in ("l", "d", "qu")):
+        return text      # "il punto", "l'ultimo punto", "d'un point" ... : a word, keep it
+    return text[:m.start()] + "."
 
 
 def _tidy(text: str) -> str:

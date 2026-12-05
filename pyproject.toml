@@ -1,6 +1,6 @@
 [project]
 name = "parla"
-version = "0.14.1"
+version = "0.14.2"
 description = "Voice dictation and meeting notes for Linux (Debian, Ubuntu, Fedora, Arch), optimised for Italian and French"
 requires-python = ">=3.11"
 license = { text = "MIT" }

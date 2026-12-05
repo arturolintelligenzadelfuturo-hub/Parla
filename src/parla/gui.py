@@ -141,7 +141,8 @@ LABELS = {
     "upd_error": {"it": "Controllo non riuscito: {e}", "fr": "Vérification impossible : {e}",
                   "en": "Could not check: {e}"},
     "engine": {"it": "Motore vocale", "fr": "Moteur vocal", "en": "Speech engine"},
-    "powered": {"it": "Powered by ARTURO", "fr": "Powered by ARTURO", "en": "Powered by ARTURO"},
+    "powered": {"it": "Powered by ARTURO Project", "fr": "Powered by ARTURO Project",
+                "en": "Powered by ARTURO Project"},
     "credits": {"it": "Crediti", "fr": "Crédits", "en": "Credits"},
     "close": {"it": "Chiudi", "fr": "Fermer", "en": "Close"},
     "credits_tagline": {"it": "Dettatura vocale e note dei meeting per Linux. Tutto gira sul tuo computer.",
@@ -150,9 +151,10 @@ LABELS = {
     "credits_by": {"it": "Ideata e realizzata da Giorgio Bella",
                    "fr": "Conçue et réalisée par Giorgio Bella",
                    "en": "Designed and built by Giorgio Bella"},
-    "credits_copyright": {"it": "© 2026 ARTURO Project. Powered by ARTURO — L'intelligenza del futuro.",
-                          "fr": "© 2026 ARTURO Project. Powered by ARTURO — L'intelligenza del futuro.",
-                          "en": "© 2026 ARTURO Project. Powered by ARTURO — L'intelligenza del futuro."},
+    "credits_copyright": {"it": "© 2026 ARTURO Project.", "fr": "© 2026 ARTURO Project.", "en": "© 2026 ARTURO Project."},
+    "credits_powered": {"it": "Powered by ARTURO Project — L'intelligenza del futuro.",
+                        "fr": "Powered by ARTURO Project — L'intelligenza del futuro.",
+                        "en": "Powered by ARTURO Project — L'intelligenza del futuro."},
     "credits_privacy_h": {"it": "Privacy", "fr": "Confidentialité", "en": "Privacy"},
     "credits_privacy": {
         "it": "Nessuna telemetria e nessun account. Audio, testi e note restano sul tuo computer; "
@@ -191,6 +193,7 @@ C = {   # colours of the app icon (tools/make_brand.py draws the background and 
     "bg": "#161618", "panel": "#1c1c1f", "line": "#3a3a40", "ink": "#f4f4f5", "muted": "#a1a1aa",
     "rec": "#ff4d5e", "btn": "#232327", "btn_hover": "#303036", "primary": "#f4f4f5", "primary_ink": "#0b0b0c",
     "accent": "#46ebff", "gold": "#ffc94d",
+    "arturo": "#e0b04a",   # golden brain of the ARTURO Project badge
 }
 FR_FLAG = ("#0055a4", "#ffffff", "#ef4135")
 IT_FLAG = ("#009246", "#ffffff", "#ce2b37")
@@ -561,13 +564,13 @@ class App:
                             (self.coffee_btn, "coffee"), (self.vocab_btn, "vocab"),
                             (self.update_btn, "updates")):
             self._tip(widget, key)
-        # "Powered by ARTURO" at the bottom: opens the credits
-        self.powered_item = cv.create_text(cw // 2, ch - 11, anchor="center", font=(self.f_small[0], 8),
-                                           fill=C["muted"], text=L("powered", "it"))
+        # "Powered by ARTURO Project" at the bottom, in the badge's gold: opens the credits
+        self.powered_item = cv.create_text(cw // 2, ch - 11, anchor="center", font=(self.f_small[0], 8, "bold"),
+                                           fill=C["arturo"], text=L("powered", "it"))
         cv.tag_bind(self.powered_item, "<Button-1>", lambda _e: self.show_credits())
         cv.tag_bind(self.powered_item, "<Enter>", lambda _e: (cv.itemconfigure(self.powered_item, fill=C["accent"]),
                                                               cv.configure(cursor="hand2")))
-        cv.tag_bind(self.powered_item, "<Leave>", lambda _e: (cv.itemconfigure(self.powered_item, fill=C["muted"]),
+        cv.tag_bind(self.powered_item, "<Leave>", lambda _e: (cv.itemconfigure(self.powered_item, fill=C["arturo"]),
                                                               cv.configure(cursor="")))
         self.relabel()
         root.bind("<Configure>", self._remember_position, add="+")
@@ -939,7 +942,7 @@ class App:
         if text != self.text.get("1.0", "end-1c"):
             try:
                 at_end = float(self.text.yview()[1]) >= 0.99
-            except (TypeError, ValueError, IndexError, tk.TclError):
+            except (TypeError, ValueError, IndexError, self.tk.TclError):
                 at_end = True
             self.text.configure(state="normal")
             self.text.delete("1.0", "end")
@@ -1065,6 +1068,7 @@ class App:
         text(L("credits_tagline", ui), C["ink"])
         text(L("credits_by", ui), C["accent"], top=6)
         text(L("credits_copyright", ui))
+        text(L("credits_powered", ui), C["arturo"], (self.f_small[0], 9, "bold"))
         head("credits_privacy_h")
         text(L("credits_privacy", ui))
         head("credits_license_h")

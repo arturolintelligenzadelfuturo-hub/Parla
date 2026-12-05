@@ -30,9 +30,11 @@ TEMPLATE = """# Parlà — vocabolario personale / vocabulaire personnel
 # Okta
 # Jamf
 # parla piano => Parlà
-
-Parlà
 """
+
+# Up to 0.14.1 the new file listed "Parlà" as an active word: Whisper then wrote "Parlà"
+# instead of the very common verb "parla". Such an untouched file is replaced.
+OLD_TEMPLATE = TEMPLATE.rstrip("\n") + "\n\nParlà\n"
 
 
 def vocab_path() -> Path:
@@ -41,6 +43,11 @@ def vocab_path() -> Path:
 
 def ensure_file() -> Path:
     path = vocab_path()
+    try:
+        if path.exists() and path.read_text("utf-8") == OLD_TEMPLATE:
+            path.write_text(TEMPLATE, "utf-8")
+    except OSError:
+        pass
     if not path.exists():
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(TEMPLATE, "utf-8")

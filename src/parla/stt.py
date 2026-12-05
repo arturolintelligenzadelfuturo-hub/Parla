@@ -23,7 +23,7 @@ from dataclasses import dataclass
 # A short prompt in the target language nudges Whisper towards correct
 # punctuation, accents and apostrophes ("l'ho", "c'est", "perché", "déjà").
 LANGUAGE_PROMPTS = {
-    "it": "Ciao, com'è andata? Bene, grazie. Perché no? Ecco l'elenco: uno, due, tre.",
+    "it": "Ciao, com'è andata? Bene, grazie. Perché no? Allora ci sentiamo più tardi, è già tutto pronto.",
     "fr": "Bonjour, ça va ? Très bien, merci. C'est déjà prêt, n'est-ce pas ? Voilà la liste.",
     "qc": "Bonjour, ça va bien? Oui, merci. Je t'envoie un courriel cet après-midi. On se voit en fin de semaine.",
     "en": "Hello, how are you? Fine, thanks. Here's the list: one, two, three.",
@@ -109,6 +109,11 @@ def build_prompt(language: str, vocabulary: str = "") -> str:
     if vocab:
         prompt = f"{prompt} {vocab}.".strip()
     return prompt
+
+
+# Voice detection before Whisper: the defaults cut the first and last syllable of a short
+# dictation and drop words said softly. Lower threshold, more margin around speech.
+VAD_PARAMETERS = {"threshold": 0.35, "min_silence_duration_ms": 700, "speech_pad_ms": 500}
 
 
 class Backend:
@@ -280,6 +285,7 @@ class FasterWhisperBackend(Backend):
     def transcribe(self, wav: bytes, language: str, context: str = "", words: bool = False) -> Result:
         model = self._load()
         lang = None if language == "auto" else whisper_lang(language)
+        hotwords = self._hotwords()
         # Pass decoded samples, not a file: faster-whisper would otherwise decode
         # with PyAV, whose API changed (e.g. "metadata_errors" removed in PyAV 14)
         # and breaks with the version some distributions ship.
@@ -288,11 +294,16 @@ class FasterWhisperBackend(Backend):
             language=lang,
             beam_size=5,
             vad_filter=True,
+            vad_parameters=VAD_PARAMETERS,
+            # The personal words go either in the hotwords or in the prompt, not in both:
+            # twice over, Whisper writes them even where they were not said
+            # (e.g. the verb "parla" turned into the name "Parlà").
             initial_prompt=with_context(build_prompt(language if language != "auto" else "",
-                                                     self.vocabulary), context) or None,
+                                                     "" if hotwords else self.vocabulary),
+                                        context) or None,
             condition_on_previous_text=False,
             word_timestamps=words,
-            **self._hotwords(),
+            **hotwords,
         )
         segments = [seg for seg in segments if not is_hallucination(seg)]
         text = " ".join(seg.text.strip() for seg in segments).strip()

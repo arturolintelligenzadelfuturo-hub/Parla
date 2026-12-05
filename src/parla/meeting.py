@@ -26,7 +26,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from . import audio, cleanup, config, distro, speakers
-from .i18n import base_lang, lang_name, notes_t
+from .i18n import base_lang, notes_t
 from .stt import Backend, STTError
 
 log = logging.getLogger("parla")

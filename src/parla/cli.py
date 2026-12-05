@@ -103,7 +103,7 @@ def _check(label: str, ok: bool, hint: str = "") -> bool:
 
 def cmd_doctor(_args) -> int:
     """Check the system and explain how to fix what is missing."""
-    from . import audio, distro, inject, platforms, stt
+    from . import audio, distro, inject, platforms
 
     print(f"{APP_NAME} {__version__} — system check\n")
     print(f"       system: {distro.pretty_name()} (family: {distro.family()}), Python {sys.version.split()[0]}")

@@ -4,7 +4,7 @@ Optimised for Italian and French. Speak, and the text appears where your
 cursor is; or record a meeting and get timestamped notes plus a summary.
 """
 
-__version__ = "0.14.1"
+__version__ = "0.14.2"
 APP_ID = "parla"
 APP_NAME = "Parlà"
 # Shown in the menu, window and notifications.

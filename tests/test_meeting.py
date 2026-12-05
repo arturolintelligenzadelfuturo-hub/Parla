@@ -1,6 +1,5 @@
 import array
 import shutil
-import subprocess
 
 import pytest
 

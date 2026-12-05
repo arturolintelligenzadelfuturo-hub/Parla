@@ -111,3 +111,22 @@ def test_arch_package_requires_uv():
     assert "- uv" in arch
     rpm = nfpm.split("rpm:", 1)[1].split("archlinux:", 1)[0]
     assert "- uv" in rpm
+
+
+def test_update_link_accepts_repo_spelled_differently(monkeypatch):
+    """The API answers with the repo's current spelling (parla -> Parla): keep its link."""
+    import io
+    import json as _json
+    from parla import updates
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    page = "https://github.com/arturolintelligenzadelfuturo-hub/Parla/releases/tag/v9.0.0"
+    monkeypatch.setattr(updates.urllib.request, "urlopen", lambda req, timeout: Resp(
+        _json.dumps({"tag_name": "v9.0.0", "html_url": page}).encode()))
+    assert updates.latest("arturolintelligenzadelfuturo-hub/parla") == ("9.0.0", page)

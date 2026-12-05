@@ -26,7 +26,7 @@ le note con l'ora, chi parla (**Io** / **Altri**), un riassunto, le decisioni e 
 
 ### Installazione
 
-Apri l'[ultima versione](https://github.com/arturolintelligenzadelfuturo-hub/parla/releases/latest), scarica da
+Apri l'[ultima versione](https://github.com/arturolintelligenzadelfuturo-hub/Parla/releases/latest), scarica da
 **Assets** il file per la tua distribuzione e installalo dal terminale, nella cartella dove l'hai scaricato:
 
 | Distribuzione | File | Comando |
@@ -72,7 +72,7 @@ les notes avec l'heure, qui parle, un résumé, les décisions et les actions à
 
 ### Installation
 
-Ouvre la [dernière version](https://github.com/arturolintelligenzadelfuturo-hub/parla/releases/latest), télécharge
+Ouvre la [dernière version](https://github.com/arturolintelligenzadelfuturo-hub/Parla/releases/latest), télécharge
 dans **Assets** le fichier de ta distribution et installe-le depuis le terminal, dans le dossier du téléchargement :
 
 | Distribution | Fichier | Commande |
@@ -139,7 +139,7 @@ decisions and action items at the end.
 ### Install
 
 Download the package for your distribution from the
-[latest release](https://github.com/arturolintelligenzadelfuturo-hub/parla/releases/latest),
+[latest release](https://github.com/arturolintelligenzadelfuturo-hub/Parla/releases/latest),
 then install it with your system's own tool, which also pulls the dependencies:
 
 | Distribution | Package | Command |

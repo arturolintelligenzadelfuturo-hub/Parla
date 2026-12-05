@@ -18,7 +18,7 @@ description: |
   the microphone and the call audio and writes a live transcript with a summary.
   Transcription runs on your computer (faster-whisper) or on a server in your LAN.
 vendor: ARTURO
-homepage: https://github.com/arturolintelligenzadelfuturo-hub/parla
+homepage: https://github.com/arturolintelligenzadelfuturo-hub/Parla
 license: MIT
 
 contents:

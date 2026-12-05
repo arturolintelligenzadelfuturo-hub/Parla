@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased] (0.14.2)
+
+- The GitHub repository is now `arturolintelligenzadelfuturo-hub/Parla`: the *Updates*
+  button, README and package metadata use the new name.
+- *Updates*: the release link is accepted whatever the letter case of the repository
+  name, so the button opens the exact release page again instead of "latest".
+
 ## 0.14.1 — 2026-12-05
 Fix: the speech engine did not install on Fedora and Arch when their Python is newer than 3.13
 ("pip install faster-whisper failed … ResolutionImpossible").

@@ -6,7 +6,7 @@ pkgver=0.14.1
 pkgrel=1
 pkgdesc="Voice dictation and meeting notes for Linux, tuned for Italian and French"
 arch=('any')
-url="https://github.com/arturolintelligenzadelfuturo-hub/parla"
+url="https://github.com/arturolintelligenzadelfuturo-hub/Parla"
 license=('MIT')
 depends=('python>=3.11' 'tk' 'libpulse' 'ffmpeg' 'wl-clipboard' 'xclip' 'uv')
 optdepends=('libnotify: desktop notifications'

@@ -14,7 +14,7 @@ import urllib.request
 from . import __version__
 
 # Repository whose GitHub Releases the *Updates* button checks.
-GITHUB_REPO = "arturolintelligenzadelfuturo-hub/parla"
+GITHUB_REPO = "arturolintelligenzadelfuturo-hub/Parla"
 API = "https://api.github.com/repos/{repo}/releases/latest"
 
 
@@ -43,7 +43,9 @@ def latest(repo: str = "", timeout: float = 8) -> tuple[str, str]:
         raise UpdateError(str(exc)) from exc
     tag = str(data.get("tag_name") or "")
     url = str(data.get("html_url") or "")
-    if not url.startswith(f"https://github.com/{repo}/"):
+    # GitHub owner/repo names are case-insensitive, and the API answers with the
+    # repository's current spelling (e.g. after a rename from "parla" to "Parla").
+    if not url.lower().startswith(f"https://github.com/{repo}/".lower()):
         url = f"https://github.com/{repo}/releases/latest"
     return tag.lstrip("vV"), url
 

@@ -17,6 +17,8 @@ import threading
 import wave
 from typing import Callable
 
+from . import distro
+
 SAMPLE_WIDTH = 2  # bytes, s16le
 CHANNELS = 1
 
@@ -42,13 +44,13 @@ def recorder_command(recorder: str, rate: int, device: str = "") -> list[str]:
     if device == SYSTEM_AUDIO or device.endswith(".monitor"):
         # Only PulseAudio's protocol (also served by pipewire-pulse) knows this alias.
         if not shutil.which("parecord"):
-            raise AudioError("Recording system audio needs parecord (package pulseaudio-utils)")
+            raise AudioError("Recording system audio needs parecord: " + distro.install_hint("pulse"))
         return commands["parecord"]
     if recorder == "auto":
         for name in ("parecord", "arecord", "pw-record"):
             if shutil.which(name):
                 return commands[name]
-        raise AudioError("No recorder found: install pulseaudio-utils, alsa-utils or pipewire-bin")
+        raise AudioError("No recorder found: " + distro.install_hint("recorder"))
     if recorder not in commands:
         raise AudioError(f"Unknown recorder {recorder!r}")
     if not shutil.which(recorder):

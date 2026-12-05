@@ -172,8 +172,10 @@ def test_update_check(monkeypatch):
     assert newer and version == "9.0.0"
     assert seen["url"] == "https://api.github.com/repos/someone/parla/releases/latest"
     assert url == "https://github.com/someone/parla/releases/latest"   # foreign link ignored
+    assert updates.GITHUB_REPO == "arturolintelligenzadelfuturo-hub/parla"
+    monkeypatch.setattr(updates, "GITHUB_REPO", "")
     with pytest.raises(updates.UpdateError):
-        updates.check("")                                # repository not published yet
+        updates.check("")                                # no repository configured
     with pytest.raises(updates.UpdateError):
         updates.latest("../../evil")
     assert updates.parse_version("0.10.0") > updates.parse_version("0.9.1")

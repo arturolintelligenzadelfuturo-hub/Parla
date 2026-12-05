@@ -2,7 +2,7 @@
 
 # Parlà
 
-**Voice dictation and meeting notes for Linux — tuned for Italian and French.**
+**Voice dictation and meeting notes for Linux (Debian, Ubuntu, Fedora, Arch) — tuned for Italian and French.**
 
 *Parlà* is Italian "parla" (*speak!*) wearing a French accent, like *voilà*.
 
@@ -20,13 +20,24 @@ decisions and action items at the end.
 - 🗣️ Who speaks: the transcript is split into turns, **Io** (your microphone) / **Altri** (the call)
 - 🔒 Private: transcription on your computer (faster-whisper / whisper.cpp) or on a server in your LAN;
   optional polishing and summaries with a local [Ollama](https://ollama.com) model
-- 📦 One `.deb`, no compiled Python dependencies, no root daemon, no keyboard access
+- 📦 One package (`.deb`, `.rpm` or Arch), no compiled Python dependencies, no root daemon, no keyboard access
 
-## Install (Debian 12+/Ubuntu 24.04+)
+## Install
 
-```sh
-sudo apt install ./parla_<version>_all.deb
-```
+Download the package for your distribution from the
+[latest release](https://github.com/arturolintelligenzadelfuturo-hub/parla/releases/latest),
+then install it with your system's own tool, which also pulls the dependencies:
+
+| Distribution | Package | Command |
+|---|---|---|
+| Debian 12+, Ubuntu 24.04+, Mint | `parla_<version>_all.deb` | `sudo apt install ./parla_<version>_all.deb` |
+| Fedora 41+ | `parla-<version>-1.noarch.rpm` | `sudo dnf install ./parla-<version>-1.noarch.rpm` |
+| Arch Linux, Manjaro, EndeavourOS | `parla-<version>-1-any.pkg.tar.zst` | `sudo pacman -U ./parla-<version>-1-any.pkg.tar.zst` |
+
+On Arch you can also build it from the recipe in `packaging/arch/PKGBUILD` (AUR).
+On Fedora and Arch, installing `uv` too is recommended (`sudo dnf install uv` / `sudo pacman -S uv`):
+when the system Python is newer than the one the speech engine was tested on, Parlà uses uv to
+run the engine on the tested Python.
 
 Open **Parlà** from the applications menu. The window shows the status, the
 language, a *Dictate* and a *Meeting* button, and a **Diagnostics** button
@@ -106,6 +117,10 @@ Dictate button ─► parecord ─► STT backend ─► cleanup (rules → Olla
 ```sh
 python3 -m pytest          # tests (no audio hardware needed)
 ./build-deb.sh             # -> dist/parla_<version>_all.deb
+# .rpm and Arch package (needs nfpm; GitHub Actions builds all three on every push):
+sh packaging/install.sh build/root
+PARLA_VERSION=<version> nfpm package -f packaging/nfpm.yaml -p rpm -t dist/
+PARLA_VERSION=<version> nfpm package -f packaging/nfpm.yaml -p archlinux -t dist/
 PYTHONPATH=src python3 -m parla daemon
 ```
 
@@ -167,7 +182,7 @@ permission. Forks must remove them and use their own name, logo and artwork.
 ## Offline install on another PC
 
 Everything runs locally and for free. Only the first start downloads the speech engine and model.
-For a PC without internet (same Debian/Python version):
+For a PC without internet (same distribution and Python version):
 
 ```
 parla offline-bundle ~/Desktop          # on a connected PC where Parlà already works

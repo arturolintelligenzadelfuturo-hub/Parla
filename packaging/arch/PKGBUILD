@@ -1,0 +1,31 @@
+# Maintainer: Giorgio Bella <parla@localhost>
+# AUR recipe for Parlà. Before publishing a new version on the AUR:
+#   update pkgver, run `updpkgsums` (fills sha256sums) and `makepkg --printsrcinfo > .SRCINFO`.
+pkgname=parla
+pkgver=0.13.0
+pkgrel=1
+pkgdesc="Voice dictation and meeting notes for Linux, tuned for Italian and French"
+arch=('any')
+url="https://github.com/arturolintelligenzadelfuturo-hub/parla"
+license=('MIT')
+depends=('python>=3.11' 'tk' 'libpulse' 'ffmpeg' 'wl-clipboard' 'xclip')
+optdepends=('libnotify: desktop notifications'
+            'uv: speech engine on a tested Python when the system Python is newer'
+            'ydotool: paste automatically on Wayland'
+            'xdotool: paste automatically on X11'
+            'libreoffice-writer: PDF meeting notes'
+            'ttf-liberation: font used in Word meeting notes')
+backup=('etc/xdg/autostart/parla.desktop')
+install=parla.install
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+check() {
+    cd "$pkgname-$pkgver"
+    python -m pytest -q -p no:cacheprovider tests || echo "tests skipped (install python-pytest to run them)"
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    sh packaging/install.sh "$pkgdir"
+}

@@ -1,0 +1,141 @@
+name: test-and-build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: tests (Ubuntu, Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install pytest numpy
+      - run: python -m pytest -q
+
+  test-distro:
+    name: tests (${{ matrix.distro }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian
+            image: debian:13
+            setup: apt-get update && apt-get install -y --no-install-recommends python3 python3-pytest python3-numpy python3-tk
+          - distro: fedora
+            image: fedora:latest
+            setup: dnf install -y python3 python3-pytest python3-numpy python3-tkinter
+          - distro: arch
+            image: archlinux:latest
+            setup: pacman -Syu --noconfirm python python-pytest python-numpy tk
+    container: ${{ matrix.image }}
+    steps:
+      - run: ${{ matrix.setup }}
+      - uses: actions/checkout@v4
+      - run: python3 -m pytest -q
+
+  packages:
+    needs: [test, test-distro]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write        # create the GitHub Release on tags
+      id-token: write        # build provenance attestation
+      attestations: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+      - name: Install nfpm
+        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+      - name: Build .deb (Debian, Ubuntu, Mint)
+        run: sh build-deb.sh
+      - name: Build .rpm (Fedora) and Arch package
+        run: |
+          export PARLA_VERSION=$(python3 -c 'import sys; sys.path.insert(0, "src"); import parla; print(parla.__version__)')
+          rm -rf build/root && sh packaging/install.sh build/root
+          ~/go/bin/nfpm package -f packaging/nfpm.yaml -p rpm -t dist/
+          ~/go/bin/nfpm package -f packaging/nfpm.yaml -p archlinux -t dist/
+          ls -l dist/
+      - name: Checksums
+        run: cd dist && sha256sum *.deb *.rpm *.pkg.tar.zst > SHA256SUMS && cat SHA256SUMS
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.pkg.tar.zst
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parla-packages
+          path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.pkg.tar.zst
+            dist/SHA256SUMS
+
+  install-test:
+    name: install (${{ matrix.distro }})
+    needs: packages
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: debian
+            image: debian:13
+            install: apt-get update && apt-get install -y ./pkgs/*.deb
+          - distro: ubuntu
+            image: ubuntu:24.04
+            install: apt-get update && apt-get install -y ./pkgs/*.deb
+          - distro: fedora
+            image: fedora:latest
+            install: dnf install -y ./pkgs/*.rpm
+          - distro: arch
+            image: archlinux:latest
+            install: pacman -Syu --noconfirm && pacman -U --noconfirm ./pkgs/*.pkg.tar.zst
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: parla-packages
+          path: pkgs
+      - name: Install the package with the distro's own tool (pulls the dependencies)
+        run: ${{ matrix.install }}
+      - name: Parlà starts and finds its pieces
+        run: |
+          parla --help
+          python3 -c "import tkinter" || python -c "import tkinter"
+          command -v parecord ffmpeg
+          parla doctor || true
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: install-test
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: parla-packages
+          path: dist
+      - name: GitHub Release with .deb, .rpm and Arch package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "Parlà $GITHUB_REF_NAME" --notes-file CHANGELOG.md

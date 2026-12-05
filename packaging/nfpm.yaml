@@ -1,0 +1,79 @@
+# Fedora (.rpm) and Arch Linux (.pkg.tar.zst) packages, built with nfpm (https://nfpm.goreleaser.com).
+# The .deb is still built by build-deb.sh. Both use the files laid out by packaging/install.sh:
+#   sh packaging/install.sh build/root
+#   PARLA_VERSION=0.13.0 nfpm package -f packaging/nfpm.yaml -p rpm -t dist/
+#   PARLA_VERSION=0.13.0 nfpm package -f packaging/nfpm.yaml -p archlinux -t dist/
+name: parla
+arch: all
+platform: linux
+version: ${PARLA_VERSION}
+release: 1
+section: utils
+priority: optional
+maintainer: Giorgio Bella <parla@localhost>
+description: |
+  Voice dictation and meeting notes for Linux (Italian, French, Quebec French).
+  Click Dictate, speak, click Stop: the cleaned-up text is on the clipboard,
+  ready to paste into any application, on X11 and Wayland. Meeting mode records
+  the microphone and the call audio and writes a live transcript with a summary.
+  Transcription runs on your computer (faster-whisper) or on a server in your LAN.
+vendor: ARTURO
+homepage: https://github.com/arturolintelligenzadelfuturo-hub/parla
+license: MIT
+
+contents:
+  - src: ./build/root/usr/bin/parla
+    dst: /usr/bin/parla
+  - src: ./build/root/usr/lib/parla
+    dst: /usr/lib/parla
+  - src: ./build/root/usr/lib/systemd/user/parla.service
+    dst: /usr/lib/systemd/user/parla.service
+  - src: ./build/root/usr/share/applications/parla.desktop
+    dst: /usr/share/applications/parla.desktop
+  - src: ./build/root/usr/share/icons/hicolor
+    dst: /usr/share/icons/hicolor
+  - src: ./build/root/usr/share/fonts/truetype/parla
+    dst: /usr/share/fonts/truetype/parla
+  - src: ./build/root/usr/share/doc/parla
+    dst: /usr/share/doc/parla
+  - src: ./build/root/etc/xdg/autostart/parla.desktop
+    dst: /etc/xdg/autostart/parla.desktop
+    type: config|noreplace
+
+scripts:
+  postinstall: ./packaging/common/postinstall.sh
+
+overrides:
+  rpm:
+    # Fedora: tkinter is a separate package; pactl/parecord also work with PipeWire.
+    depends:
+      - python3 >= 3.11
+      - python3-tkinter
+      - pulseaudio-utils
+      - (wl-clipboard or xclip)
+      - (ffmpeg-free or ffmpeg)
+    recommends:
+      - wl-clipboard
+      - xclip
+      - libnotify
+      - xdg-user-dirs
+      - uv
+    suggests:
+      - ydotool
+      - xdotool
+      - libreoffice-writer
+  archlinux:
+    depends:
+      - python>=3.11
+      - tk
+      - libpulse
+      - wl-clipboard
+      - xclip
+      - ffmpeg
+      - libnotify
+
+rpm:
+  group: Applications/Multimedia
+  summary: Voice dictation and meeting notes for Linux (Italian, French)
+archlinux:
+  packager: Giorgio Bella <parla@localhost>

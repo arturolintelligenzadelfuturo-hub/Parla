@@ -1,14 +1,20 @@
 """Local speech engine (faster-whisper) installed in a private venv.
 
-Debian does not package faster-whisper and blocks system-wide pip, so on
-first start Parlà creates ~/.local/share/parla/venv (with access to system
-packages) and installs faster-whisper there. The
-launcher /usr/bin/parla then always runs inside that venv.
+No distribution packages faster-whisper and they all block system-wide pip,
+so on first start Parlà creates ~/.local/share/parla/venv (with access to
+system packages) and installs faster-whisper there. The launcher
+/usr/bin/parla then runs the service inside that venv.
+
+Rolling distributions (Arch, Fedora) can ship a Python newer than the one the
+pinned engine was tested on, before faster-whisper/ctranslate2 publish wheels
+for it. Then, if uv is installed, the venv is created with uv on the tested
+Python (uv downloads it once); the window keeps using the system Python and Tk.
 """
 
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 import venv
@@ -21,6 +27,12 @@ from .config import data_dir
 # installed (no wheel for this Python/CPU): stay on the tested major version.
 FASTER_WHISPER = "faster-whisper>=1.1,<2"
 LOCK_NAME = "engine-requirements.txt"
+# Newest Python the pinned engine (data/engine-requirements.txt) was tested on.
+TESTED_PYTHON = (3, 13)
+ENGINE_PYTHON = "3.13"
+# Present in the venv when it runs on a uv-managed Python instead of the system one:
+# the launcher then opens the window with the system Python (its Tk matches the desktop).
+UV_MARKER = "parla-uv-python"
 
 
 def lock_text() -> str:
@@ -104,15 +116,47 @@ class EngineError(RuntimeError):
     pass
 
 
+def python_is_tested(version: tuple[int, int] | None = None) -> bool:
+    """True when this Python is not newer than the one the pinned engine was tested on."""
+    return (version or sys.version_info[:2]) <= TESTED_PYTHON
+
+
+def uses_uv_python() -> bool:
+    return (venv_dir() / UV_MARKER).exists()
+
+
+def create_venv(log: Callable[[str], None] = print) -> str:
+    """Create the engine venv; return "uv" or "venv" (which tool made it)."""
+    from . import distro
+
+    target = venv_dir()
+    uv = shutil.which("uv")
+    if not python_is_tested() and uv:
+        log(f"Python {sys.version.split()[0]} is newer than the tested engine: "
+            f"creating {target} with uv on Python {ENGINE_PYTHON}")
+        proc = subprocess.run([uv, "venv", "--quiet", "--seed", "--system-site-packages",
+                               "--python", ENGINE_PYTHON, str(target)], capture_output=True, text=True)
+        if proc.returncode == 0 and venv_python().exists():
+            (target / UV_MARKER).write_text(ENGINE_PYTHON + "\n")
+            return "uv"
+        log("uv could not create the venv (" + (proc.stderr or proc.stdout).strip()[-200:]
+            + "); trying with the system Python")
+    elif not python_is_tested():
+        log(f"Python {sys.version.split()[0]} is newer than the tested engine and uv is not installed; "
+            f"if the engine does not install: {distro.install_hint('uv')}")
+    log(f"creating {target}")
+    try:
+        venv.EnvBuilder(system_site_packages=True, with_pip=True, clear=False).create(target)
+    except Exception as exc:  # missing ensurepip (python3-venv) and similar
+        hint = distro.install_hint("venv")
+        raise EngineError(f"cannot create venv ({exc})" + (f"; {hint}" if hint else "")) from exc
+    return "venv"
+
+
 def install(log: Callable[[str], None] = print) -> None:
     """Create the venv and pip-install faster-whisper (needs internet, ~200 MB)."""
-    target = venv_dir()
     if not venv_python().exists():
-        log(f"creating {target}")
-        try:
-            venv.EnvBuilder(system_site_packages=True, with_pip=True, clear=False).create(target)
-        except Exception as exc:  # missing ensurepip (python3-venv) and similar
-            raise EngineError(f"cannot create venv ({exc}); install python3-venv") from exc
+        create_venv(log)
     log("installing faster-whisper (first time only, a few minutes)")
     _install_pinned(log)
     log("faster-whisper installed")
@@ -198,10 +242,9 @@ def install_bundle(archive: Path, log: Callable[[str], None] = print) -> None:
         tag = (Path(tmp) / "PYTHON").read_text().strip() if (Path(tmp) / "PYTHON").exists() else ""
         if tag and tag != _python_tag():
             raise EngineError(f"bundle made for {tag}, this PC has {_python_tag()}: make it on a PC "
-                              "with the same Debian version")
+                              "with the same distribution and Python version")
         if not venv_python().exists():
-            log(f"creating {venv_dir()}")
-            venv.EnvBuilder(system_site_packages=True, with_pip=True, clear=False).create(venv_dir())
+            create_venv(log)
         log("installing faster-whisper from the bundle (offline)")
         bundled = Path(tmp) / LOCK_NAME
         spec = ["-r", str(bundled)] if bundled.exists() else [FASTER_WHISPER]  # bundles made before 0.9.1

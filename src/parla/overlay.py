@@ -229,7 +229,8 @@ def main() -> int:
     try:
         import tkinter  # noqa: F401
     except ImportError:
-        print("The overlay needs python3-tk", file=sys.stderr)
+        from .distro import install_hint
+        print("The overlay needs tkinter: " + install_hint("tk"), file=sys.stderr)
         return 1
     Overlay().root.mainloop()
     return 0

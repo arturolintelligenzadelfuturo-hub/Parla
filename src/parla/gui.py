@@ -1105,7 +1105,8 @@ def main() -> int:
     try:
         import tkinter  # noqa: F401
     except ImportError:
-        print("The window needs python3-tk: sudo apt install python3-tk", file=sys.stderr)
+        from .distro import install_hint
+        print("The window needs tkinter: " + install_hint("tk"), file=sys.stderr)
         return 1
     App().mainloop()
     return 0

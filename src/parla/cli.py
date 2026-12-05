@@ -104,9 +104,10 @@ def _check(label: str, ok: bool, hint: str = "") -> bool:
 
 def cmd_doctor(_args) -> int:
     """Check the system and explain how to fix what is missing."""
-    from . import audio, inject, stt
+    from . import audio, distro, inject, stt
 
     print(f"{APP_NAME} {__version__} — system check\n")
+    print(f"       system: {distro.pretty_name()} (family: {distro.family()}), Python {sys.version.split()[0]}")
     try:
         cfg = config.load()
         _check(f"config {config.config_path()}", True)
@@ -124,20 +125,25 @@ def cmd_doctor(_args) -> int:
         ok &= _check("audio recorder", False, str(exc))
     if cfg["meeting"].get("source", "both") != "mic":
         _check("system audio capture for online meetings (parecord)", bool(shutil.which("parecord")),
-               "sudo apt install pulseaudio-utils   (works with PipeWire too)")
+               distro.install_hint("pulse") + "   (works with PipeWire too)")
         if shutil.which("parecord"):
             outs = audio.list_sink_monitors()
             print(f"       meeting records these audio outputs: {', '.join(outs)}")
     copy_cmd, _ = inject._clipboard_cmds()
     ok &= _check(f"clipboard tool: {copy_cmd[0] if copy_cmd else '-'}", copy_cmd is not None,
-                 "sudo apt install wl-clipboard xclip")
-    _check("notifications (notify-send)", bool(shutil.which("notify-send")), "sudo apt install libnotify-bin")
+                 distro.install_hint("clipboard"))
+    _check("notifications (notify-send)", bool(shutil.which("notify-send")), distro.install_hint("notify"))
 
     backend = cfg["stt"]["backend"]
     if backend == "faster-whisper":
         from . import engine
         _check("local speech engine (faster-whisper)", engine.is_installed(),
                "installed automatically when the service starts (needs internet once); or: parla setup-local")
+        if engine.uses_uv_python():
+            print(f"       speech engine runs on Python {engine.ENGINE_PYTHON} managed by uv")
+        elif not engine.is_installed() and not engine.python_is_tested() and not shutil.which("uv"):
+            _check(f"Python {sys.version.split()[0]} is newer than the tested engine "
+                   f"(Python {engine.ENGINE_PYTHON}): uv recommended", False, distro.install_hint("uv"))
     elif backend == "server":
         import urllib.error
         import urllib.request

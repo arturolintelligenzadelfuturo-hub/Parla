@@ -25,7 +25,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from . import audio, cleanup, config, speakers
+from . import audio, cleanup, config, distro, speakers
 from .i18n import base_lang, lang_name, notes_t
 from .stt import Backend, STTError
 
@@ -516,7 +516,7 @@ class MeetingSession:
                                                on_tracks=self._on_tracks if split else None)
         else:
             if source != "mic":
-                log.warning("parecord missing: only the microphone is recorded (sudo apt install pulseaudio-utils)")
+                log.warning("parecord missing: only the microphone is recorded (%s)", distro.install_hint("pulse"))
             self._recorder = audio.Recorder(a["recorder"], self.rate, chunk, self._on_chunk)
         if m.get("keep_audio"):
             self._wav = wave.open(str(self.path.with_suffix(".wav")), "wb")
@@ -674,7 +674,7 @@ class MeetingSession:
 def decode_file(path: Path, rate: int) -> bytes:
     """Decode any audio/video file to raw s16le mono PCM with ffmpeg."""
     if not shutil.which("ffmpeg"):
-        raise audio.AudioError("ffmpeg is needed to read audio files (sudo apt install ffmpeg)")
+        raise audio.AudioError("ffmpeg is needed to read audio files (" + distro.install_hint("ffmpeg") + ")")
     proc = subprocess.run(
         ["ffmpeg", "-nostdin", "-loglevel", "error", "-protocol_whitelist", "file,pipe",
          "-i", "file:" + str(Path(path).resolve()), "-ac", "1", "-ar", str(rate),

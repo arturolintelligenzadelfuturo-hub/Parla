@@ -4,6 +4,11 @@
 VENV="${XDG_DATA_HOME:-$HOME/.local/share}/parla/venv"
 PY=/usr/bin/python3
 [ -x "$VENV/bin/python3" ] && PY="$VENV/bin/python3"
+# A venv made by uv runs on its own Python (rolling distros with a Python newer than
+# the tested engine): the window and the overlay stay on the system Python and Tk.
+case "${1:-}" in
+    gui|overlay) [ -e "$VENV/parla-uv-python" ] && PY=/usr/bin/python3 ;;
+esac
 export PYTHONPATH="/usr/lib/parla${PYTHONPATH:+:$PYTHONPATH}"
 # Never import code from the current folder (-P); no Hugging Face usage statistics.
 export HF_HUB_DISABLE_TELEMETRY=1 DO_NOT_TRACK=1

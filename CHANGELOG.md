@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.13.0 — 2026-12-05
+- **Fedora and Arch Linux**: besides the `.deb` (Debian, Ubuntu, Mint), each release now has a
+  `.rpm` for Fedora and a package for Arch Linux, plus an AUR recipe (`packaging/arch/PKGBUILD`).
+  All packages install the same files, laid out by `packaging/install.sh`; the `.rpm` and Arch
+  package are built with nfpm (`packaging/nfpm.yaml`), the `.deb` still with `build-deb.sh`.
+- `parla doctor` and every "install X" message now recognise the distribution (Debian/Ubuntu,
+  Fedora, Arch, openSUSE) and give the right command: `apt`, `dnf`, `pacman` or `zypper`.
+- Speech engine on rolling distributions: if the system Python is newer than the one the engine
+  was tested on (3.13) and `uv` is installed, the private venv is created by uv on Python 3.13;
+  the window keeps using the system Python and Tk. Without uv, `parla doctor` says how to get it.
+- The *Updates* button now checks the GitHub releases of `arturolintelligenzadelfuturo-hub/parla`.
+- GitHub Actions: tests on Python 3.11–3.13 and inside Debian, Fedora and Arch containers;
+  build of `.deb`, `.rpm` and Arch package; install test of each package with the distribution's
+  own tool; Release with all three packages on `v*` tags. Workflows moved to `.github/`.
+
 ## 0.12.5 — 2026-12-04
 - Credits: the city is no longer shown; only the author's name remains.
 - Vocabulary examples and tests no longer use personal names or places (Montréal, Vancouver, Kubernetes instead).

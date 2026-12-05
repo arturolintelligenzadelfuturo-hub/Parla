@@ -1,0 +1,7 @@
+post_install() {
+    echo "  Parlà: apri/ouvre « Parlà » dal menu. Al primo avvio scarica il motore vocale."
+    echo "  Controllo / vérification: parla doctor"
+}
+post_upgrade() {
+    echo "  Parlà aggiornato / mis à jour: chiudi e riapri Parlà / ferme et rouvre Parlà."
+}

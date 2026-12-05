@@ -13,8 +13,8 @@ import urllib.request
 
 from . import __version__
 
-# Set when the GitHub repository is published, e.g. "giorgiobella/parla".
-GITHUB_REPO = ""
+# Repository whose GitHub Releases the *Updates* button checks.
+GITHUB_REPO = "arturolintelligenzadelfuturo-hub/parla"
 API = "https://api.github.com/repos/{repo}/releases/latest"
 
 

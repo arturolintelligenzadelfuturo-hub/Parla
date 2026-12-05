@@ -6,7 +6,8 @@
 🇫🇷 **Dictée vocale et notes de réunion pour Linux, en italien et en français.**<br>
 ⚜️ **Avec le français du Québec.**
 
-*Parlà* è "parla" con l'accento francese, come *voilà*. · *Parlà*, c'est « parla » (*parle !*) avec l'accent français, comme *voilà*.
+🇮🇹 *Il nome:* **Parlà** nasce dalla fusione di **Parla** (italiano, "parla!") e **Voilà** (francese, "ecco!"): l'italiano con l'accento francese, come le due lingue dell'app.<br>
+🇫🇷 *Le nom :* **Parlà** est la fusion de **Parla** (italien, « parle ! ») et de **Voilà** : l'italien avec l'accent français, comme les deux langues de l'appli.
 
 [🇮🇹 Italiano](#-italiano) · [🇫🇷 Français](#-français) · [⚜️ Québec](#️-français-du-québec) · [🇬🇧 English](#-english)
 

@@ -7,8 +7,11 @@ system packages) and installs faster-whisper there. The Linux launcher
 
 Rolling distributions (Arch, Fedora) can ship a Python newer than the one the
 pinned engine was tested on, before faster-whisper/ctranslate2 publish wheels
-for it. Then, if uv is installed, the venv is created with uv on the tested
-Python (uv downloads it once); the window keeps using the system Python and Tk.
+for it. Then the venv is created with uv on the tested Python (uv downloads it
+once); the window keeps using the system Python and Tk. The .rpm and the Arch
+package depend on uv; if it is still missing (package installed with rpm -i,
+another distribution) Parlà fetches uv itself from PyPI into a private folder.
+A venv left over from a failed attempt on the system Python is rebuilt.
 """
 
 from __future__ import annotations
@@ -33,6 +36,8 @@ ENGINE_PYTHON = "3.13"
 # Present in the venv when it runs on a uv-managed Python instead of the system one:
 # the launcher then opens the window with the system Python (its Tk matches the desktop).
 UV_MARKER = "parla-uv-python"
+# Private copy of uv fetched from PyPI when no uv is installed on the system.
+UV_TOOL_DIR = "uv-tool"
 
 
 def lock_text() -> str:
@@ -101,6 +106,19 @@ def in_venv() -> bool:
     return Path(sys.prefix).resolve() == venv_dir().resolve()
 
 
+def must_restart_in_venv() -> bool:
+    """True when the engine venv exists but this process does not run on its Python.
+
+    Covers the first install (process on the system Python) and a venv rebuilt
+    with uv while the process still runs on the old interpreter of that folder.
+    """
+    if not venv_python().exists():
+        return False
+    if not in_venv():
+        return True
+    return uses_uv_python() and sys.version_info[:2] != tuple(int(x) for x in ENGINE_PYTHON.split("."))
+
+
 def is_installed() -> bool:
     try:
         import faster_whisper  # noqa: F401
@@ -117,6 +135,14 @@ class EngineError(RuntimeError):
     pass
 
 
+class EngineNeedsUv(EngineError):
+    """The system Python is too new for the engine and uv could not be found or fetched."""
+
+    def __init__(self, hint: str, detail: str = "") -> None:
+        self.hint = hint
+        super().__init__(f"the speech engine needs uv on this system: {hint}" + (f" ({detail})" if detail else ""))
+
+
 def python_is_tested(version: tuple[int, int] | None = None) -> bool:
     """True when this Python is not newer than the one the pinned engine was tested on."""
     return (version or sys.version_info[:2]) <= TESTED_PYTHON
@@ -126,13 +152,58 @@ def uses_uv_python() -> bool:
     return (venv_dir() / UV_MARKER).exists()
 
 
+def _uv_tool_dir() -> Path:
+    return data_dir() / UV_TOOL_DIR
+
+
+def _bootstrap_uv(log: Callable[[str], None]) -> str | None:
+    """Fetch uv from PyPI into a private venv (the uv wheel works on any Python). None if impossible."""
+    target = _uv_tool_dir()
+    uv = _tool_python(target).parent / "uv"
+    if uv.exists():
+        return str(uv)
+    log(f"uv is not installed: fetching it into {target}")
+    try:
+        venv.EnvBuilder(with_pip=True, clear=True).create(target)
+        py = _tool_python(target)
+        if not py.exists():
+            return None
+        proc = subprocess.run([str(py), "-m", "pip", "install", "--disable-pip-version-check", "--quiet",
+                               "--only-binary=:all:", "uv"], capture_output=True, text=True)
+    except Exception as exc:  # noqa: BLE001 - no ensurepip, no internet, ...
+        log(f"could not fetch uv ({exc})")
+        return None
+    if proc.returncode != 0 or not uv.exists():
+        log("could not fetch uv (" + (proc.stderr or proc.stdout).strip()[-200:] + ")")
+        return None
+    return str(uv)
+
+
+def _tool_python(target: Path) -> Path:
+    from .platforms import current
+    return current().venv_python(target)
+
+
+def find_uv(log: Callable[[str], None] = print, fetch: bool = True) -> str | None:
+    """uv from the system, else Parlà's private copy (fetched from PyPI when `fetch`)."""
+    uv = shutil.which("uv")
+    if uv:
+        return uv
+    private = _tool_python(_uv_tool_dir()).parent / "uv"
+    if private.exists():
+        return str(private)
+    return _bootstrap_uv(log) if fetch else None
+
+
 def create_venv(log: Callable[[str], None] = print) -> str:
     """Create the engine venv; return "uv" or "venv" (which tool made it)."""
     from . import distro
 
     target = venv_dir()
-    uv = shutil.which("uv")
-    if not python_is_tested() and uv:
+    if not python_is_tested():
+        uv = find_uv(log)
+        if not uv:
+            raise EngineNeedsUv(distro.install_hint("uv"), f"Python {sys.version.split()[0]}")
         log(f"Python {sys.version.split()[0]} is newer than the tested engine: "
             f"creating {target} with uv on Python {ENGINE_PYTHON}")
         proc = subprocess.run([uv, "venv", "--quiet", "--seed", "--system-site-packages",
@@ -140,11 +211,10 @@ def create_venv(log: Callable[[str], None] = print) -> str:
         if proc.returncode == 0 and venv_python().exists():
             (target / UV_MARKER).write_text(ENGINE_PYTHON + "\n")
             return "uv"
-        log("uv could not create the venv (" + (proc.stderr or proc.stdout).strip()[-200:]
-            + "); trying with the system Python")
-    elif not python_is_tested():
-        log(f"Python {sys.version.split()[0]} is newer than the tested engine and uv is not installed; "
-            f"if the engine does not install: {distro.install_hint('uv')}")
+        # Usually no internet to download Python: the system Python cannot run the engine anyway.
+        shutil.rmtree(target, ignore_errors=True)
+        raise EngineError(f"uv could not prepare Python {ENGINE_PYTHON} for the speech engine "
+                          "(internet needed the first time): " + (proc.stderr or proc.stdout).strip()[-200:])
     log(f"creating {target}")
     try:
         venv.EnvBuilder(system_site_packages=True, with_pip=True, clear=False).create(target)
@@ -154,8 +224,21 @@ def create_venv(log: Callable[[str], None] = print) -> str:
     return "venv"
 
 
+def _venv_on_untested_python() -> bool:
+    """A venv made with the system Python while that Python is newer than the tested one.
+
+    Left behind by Parlà 0.13/0.14 when uv was missing: faster-whisper cannot be
+    installed there, so it must be rebuilt with uv instead of being reused forever.
+    """
+    return venv_python().exists() and not uses_uv_python() and not python_is_tested()
+
+
 def install(log: Callable[[str], None] = print) -> None:
     """Create the venv and pip-install faster-whisper (needs internet, ~200 MB)."""
+    if _venv_on_untested_python():
+        log(f"rebuilding {venv_dir()}: it was made with Python {sys.version.split()[0]}, "
+            f"too new for the speech engine")
+        shutil.rmtree(venv_dir(), ignore_errors=True)
     if not venv_python().exists():
         create_venv(log)
     log("installing faster-whisper (first time only, a few minutes)")

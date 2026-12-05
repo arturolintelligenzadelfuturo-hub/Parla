@@ -36,6 +36,11 @@ MESSAGES = {
         "fr": "Je mets à jour le moteur vocal pour la nouvelle version de Parlà…",
         "en": "Updating the speech engine for the new Parlà version…",
     },
+    "engine_needs_uv": {
+        "it": "Il motore vocale ha bisogno di uv su questo sistema. Apri un terminale, esegui: {cmd} — poi riavvia Parlà.",
+        "fr": "Le moteur vocal a besoin de uv sur ce système. Ouvre un terminal, lance : {cmd} — puis redémarre Parlà.",
+        "en": "The speech engine needs uv on this system. Open a terminal, run: {cmd} — then restart Parlà.",
+    },
     "engine_installing": {
         "it": "Primo avvio: installo il motore vocale (qualche minuto)…",
         "fr": "Premier démarrage : j'installe le moteur vocal (quelques minutes)…",

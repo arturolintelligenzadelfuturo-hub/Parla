@@ -142,9 +142,10 @@ def cmd_doctor(_args) -> int:
                "installed automatically when the service starts (needs internet once); or: parla setup-local")
         if engine.uses_uv_python():
             print(f"       speech engine runs on Python {engine.ENGINE_PYTHON} managed by uv")
-        elif not engine.is_installed() and not engine.python_is_tested() and not shutil.which("uv"):
+        elif not engine.is_installed() and not engine.python_is_tested() and not engine.find_uv(fetch=False):
             _check(f"Python {sys.version.split()[0]} is newer than the tested engine "
-                   f"(Python {engine.ENGINE_PYTHON}): uv recommended", False, distro.install_hint("uv"))
+                   f"(Python {engine.ENGINE_PYTHON}): uv needed (Parlà tries to fetch it by itself)",
+                   False, distro.install_hint("uv"))
     elif backend == "server":
         import urllib.error
         import urllib.request

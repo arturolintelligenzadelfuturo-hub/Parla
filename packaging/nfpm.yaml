@@ -52,6 +52,9 @@ overrides:
       - pulseaudio-utils
       - (wl-clipboard or xclip)
       - (ffmpeg-free or ffmpeg)
+    # uv runs the speech engine on Python 3.13 when Fedora ships a newer Python.
+    # Recommended (installed by dnf by default), not required, so RHEL/Rocky still install;
+    # without it Parlà fetches uv from PyPI on first start.
     recommends:
       - wl-clipboard
       - xclip
@@ -71,6 +74,7 @@ overrides:
       - xclip
       - ffmpeg
       - libnotify
+      - uv
 
 rpm:
   group: Applications/Multimedia

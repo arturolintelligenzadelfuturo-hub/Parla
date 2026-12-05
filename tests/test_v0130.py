@@ -119,9 +119,10 @@ def test_new_python_without_uv_says_how_to_get_it(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "TESTED_PYTHON", (3, 0))
     monkeypatch.setattr(engine.shutil, "which", lambda name: None)
     monkeypatch.setattr(engine.venv.EnvBuilder, "create", lambda self, target: None)
-    logs = []
-    assert engine.create_venv(logs.append) == "venv"
-    assert any("uv" in m for m in logs)
+    # 0.14.1: no fallback to the system Python (the engine cannot install there).
+    with pytest.raises(engine.EngineNeedsUv) as err:
+        engine.create_venv(lambda m: None)
+    assert "uv" in str(err.value)
 
 
 # -------------------------------------------------------------- launcher ---

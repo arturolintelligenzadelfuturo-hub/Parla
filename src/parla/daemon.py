@@ -512,7 +512,7 @@ def _prepare_engine_locked(controller: Controller) -> None:
                 return
             except engine.EngineError as exc:  # e.g. offline: keep the engine that works
                 log.warning("engine update postponed: %s", exc)
-        if not engine.in_venv() and engine.venv_python().exists():
+        if engine.must_restart_in_venv():
             try:
                 import faster_whisper  # noqa: F401
             except ImportError:
@@ -538,6 +538,11 @@ def _prepare_engine_locked(controller: Controller) -> None:
         controller.engine, controller.engine_message = "ready", ""
         controller._notify(t("engine_ready", controller.ui))
         log.info("model loaded")
+    except engine.EngineNeedsUv as exc:
+        controller.engine = "error"
+        controller.engine_message = t("engine_needs_uv", controller.ui, cmd=exc.hint)
+        controller._error(controller.engine_message)
+        log.error("%s", exc)
     except (engine.EngineError, stt.STTError, Exception) as exc:  # noqa: BLE001
         controller.engine = "error"
         controller.engine_message = str(exc)

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.14.1 — 2026-12-05
+Fix: the speech engine did not install on Fedora and Arch when their Python is newer than 3.13
+("pip install faster-whisper failed … ResolutionImpossible").
+- The Arch package now depends on `uv`; the `.rpm` keeps recommending it (dnf installs it by default).
+- If `uv` is still missing (package installed with `rpm -i`, other distributions), Parlà fetches
+  its own copy of uv from PyPI into `~/.local/share/parla/uv-tool` on first start.
+- A speech-engine folder left behind by 0.13/0.14 on the too-new system Python is rebuilt with uv
+  automatically: no command to type, Parlà repairs itself on the next start.
+- Parlà no longer falls back to the system Python when uv cannot prepare Python 3.13 (it could
+  never work there): it shows the real reason instead, e.g. no internet on first start.
+- If uv really cannot be found or fetched, the window shows a clear message in Italian, French
+  or English with the exact command for the distribution (`sudo dnf install uv`, `sudo pacman -S uv`)
+  instead of the pip error.
+
 ## 0.14.0 — 2026-12-05
 Nothing changes for the user: this version prepares Parlà for Windows.
 - New `parla/platforms/` layer: everything that depends on the operating system goes through

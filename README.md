@@ -125,10 +125,12 @@ PYTHONPATH=src python3 -m parla daemon
 ```
 
 Layout: `src/parla/` (`audio`, `stt`, `cleanup`, `inject`, `meeting`,
-`daemon`, `cli`), `packaging/`, `tests/`.
+`daemon`, `cli`), `src/parla/platforms/` (everything that depends on the operating system:
+`linux.py`, `windows.py` in progress), `packaging/`, `tests/`.
 
 ## Roadmap
 
+- Windows 10/11 version (dictation first, then meetings and an installer)
 - Tray icon with recording indicator
 - Telling the other participants apart by voice (today they are all "Altri")
 - Web version (browser dictation + meeting notes) sharing the same server

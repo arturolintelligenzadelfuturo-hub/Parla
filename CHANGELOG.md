@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.14.0 — 2026-12-05
+Nothing changes for the user: this version prepares Parlà for Windows.
+- New `parla/platforms/` layer: everything that depends on the operating system goes through
+  one interface (`base.py`): paths, opening files, notifications and sounds, clipboard and
+  paste keys, the audio recorder command and the list of outputs to record in meetings, the
+  local connection between window and service, start at login, install hints.
+- `platforms/linux.py` holds the Linux code that was spread across `inject.py`, `notify.py`,
+  `audio.py`, `config.py`, `daemon.py` and `gui.py` (same behaviour as 0.13).
+- `platforms/windows.py`: first part of the Windows version (paths in AppData, opening files,
+  local connection over 127.0.0.1 with a random token, start at login in the registry).
+  Clipboard, paste and audio come in 0.15.
+- The control socket is created under a temporary name and renamed once it listens, so a
+  window or command that sees it can always connect.
+- A test makes sure no Linux tool name appears outside `platforms/` (and `distro.py`).
+
 ## 0.13.0 — 2026-12-05
 - **Fedora and Arch Linux**: besides the `.deb` (Debian, Ubuntu, Mint), each release now has a
   `.rpm` for Fedora and a package for Arch Linux, plus an AUR recipe (`packaging/arch/PKGBUILD`).

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import grp
 import os
 import shutil
 import subprocess
@@ -104,7 +103,7 @@ def _check(label: str, ok: bool, hint: str = "") -> bool:
 
 def cmd_doctor(_args) -> int:
     """Check the system and explain how to fix what is missing."""
-    from . import audio, distro, inject, stt
+    from . import audio, distro, inject, platforms, stt
 
     print(f"{APP_NAME} {__version__} — system check\n")
     print(f"       system: {distro.pretty_name()} (family: {distro.family()}), Python {sys.version.split()[0]}")
@@ -129,10 +128,12 @@ def cmd_doctor(_args) -> int:
         if shutil.which("parecord"):
             outs = audio.list_sink_monitors()
             print(f"       meeting records these audio outputs: {', '.join(outs)}")
-    copy_cmd, _ = inject._clipboard_cmds()
-    ok &= _check(f"clipboard tool: {copy_cmd[0] if copy_cmd else '-'}", copy_cmd is not None,
-                 distro.install_hint("clipboard"))
-    _check("notifications (notify-send)", bool(shutil.which("notify-send")), distro.install_hint("notify"))
+    clip = platforms.current().clipboard_tool()
+    ok &= _check(f"clipboard tool: {clip or '-'}", clip is not None,
+                 platforms.current().install_hint("clipboard"))
+    notifier = platforms.current().notifier_tool()
+    if notifier != "":
+        _check(f"notifications ({notifier or '-'})", bool(notifier), platforms.current().install_hint("notify"))
 
     backend = cfg["stt"]["backend"]
     if backend == "faster-whisper":
@@ -290,7 +291,7 @@ def main(argv: list[str] | None = None) -> int:
     # Transcripts, recordings, logs and the control socket are private: other local
     # users must not read them (Debian 12 homes are world-readable by default).
     os.umask(0o077)
-    # No Hugging Face usage statistics (also set by /usr/bin/parla).
+    # No Hugging Face usage statistics (also set by the Linux launcher).
     os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
     os.environ.setdefault("DO_NOT_TRACK", "1")
     args = build_parser().parse_args(argv)

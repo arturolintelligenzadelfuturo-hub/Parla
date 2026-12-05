@@ -249,10 +249,8 @@ def L(label_id: str, ui: str, /, **kw) -> str:
 
 
 def open_path(path: Path | str) -> None:
-    try:
-        subprocess.Popen(["xdg-open", str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except OSError:
-        pass
+    from .platforms import current
+    current().open_path(path)
 
 
 def pick_font(tkfont, root, candidates: list[str], fallback: str) -> str:
@@ -983,8 +981,8 @@ class App:
         box.insert("1.0", "…")
 
         def work():
-            cmd = ["/usr/bin/parla"] if os.path.exists("/usr/bin/parla") else [sys.executable, "-P", "-m", "parla"]
-            out = subprocess.run(cmd + ["doctor"], capture_output=True, text=True)
+            from .platforms import parla_command
+            out = subprocess.run(parla_command() + ["doctor"], capture_output=True, text=True)
             self.root.after(0, lambda: (box.delete("1.0", "end"), box.insert("1.0", out.stdout + out.stderr)))
         threading.Thread(target=work, daemon=True).start()
 

@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import copy
 import os
-import shutil
-import subprocess
 import tomllib
 from importlib import resources
 from pathlib import Path
@@ -14,17 +12,19 @@ from . import APP_ID
 
 
 def config_dir() -> Path:
-    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
-    return Path(base) / APP_ID
+    from .platforms import current
+    return current().config_home() / APP_ID
 
 
 def data_dir() -> Path:
-    base = os.environ.get("XDG_DATA_HOME") or os.path.expanduser("~/.local/share")
-    return Path(base) / APP_ID
+    from .platforms import current
+    return current().data_home() / APP_ID
 
 
 def _check_private_dir(path: Path) -> None:
     """Refuse a directory owned by someone else or open to other users (e.g. planted in /tmp)."""
+    if os.name != "posix":
+        return  # Windows: the folder is inside the user's own AppData
     st = path.lstat()
     import stat
     if not stat.S_ISDIR(st.st_mode) or st.st_uid != os.getuid():
@@ -34,12 +34,12 @@ def _check_private_dir(path: Path) -> None:
 
 
 def runtime_dir() -> Path:
-    base = os.environ.get("XDG_RUNTIME_DIR")
-    if not base:
-        base = f"/tmp/{APP_ID}-{os.getuid()}"
-        os.makedirs(base, mode=0o700, exist_ok=True)
-        _check_private_dir(Path(base))
-    path = Path(base) / APP_ID
+    from .platforms import current
+
+    base = current().runtime_home()
+    if os.name == "posix" and not os.environ.get("XDG_RUNTIME_DIR"):
+        _check_private_dir(base)  # fallback folder in /tmp: make sure it is ours
+    path = base / APP_ID
     path.mkdir(parents=True, exist_ok=True, mode=0o700)
     _check_private_dir(path)
     return path
@@ -118,16 +118,8 @@ def validate(cfg: dict) -> None:
 
 
 def documents_dir() -> Path:
-    if shutil.which("xdg-user-dir"):
-        try:
-            out = subprocess.run(
-                ["xdg-user-dir", "DOCUMENTS"], capture_output=True, text=True, timeout=2
-            ).stdout.strip()
-            if out and out != os.path.expanduser("~"):
-                return Path(out)
-        except (OSError, subprocess.SubprocessError):
-            pass
-    return Path.home() / "Documents"
+    from .platforms import current
+    return current().documents_dir()
 
 
 def notes_dir(cfg: dict) -> Path:

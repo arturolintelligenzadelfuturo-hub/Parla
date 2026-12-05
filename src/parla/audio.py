@@ -17,7 +17,6 @@ import threading
 import wave
 from typing import Callable
 
-from . import distro
 
 SAMPLE_WIDTH = 2  # bytes, s16le
 CHANNELS = 1
@@ -32,30 +31,9 @@ SYSTEM_AUDIO = "@DEFAULT_MONITOR@"
 
 
 def recorder_command(recorder: str, rate: int, device: str = "") -> list[str]:
-    """Return the command that streams raw s16le mono PCM to stdout."""
-    commands = {
-        "parecord": ["parecord", "--raw", "--format=s16le", f"--rate={rate}", "--channels=1"]
-        + ([f"--device={device}"] if device else []),
-        "arecord": ["arecord", "-q", "-t", "raw", "-f", "S16_LE", "-r", str(rate), "-c", "1"]
-        + (["-D", device] if device else []) + ["-"],
-        "pw-record": ["pw-record", "--format", "s16", "--rate", str(rate), "--channels", "1"]
-        + (["--target", device] if device else []) + ["-"],
-    }
-    if device == SYSTEM_AUDIO or device.endswith(".monitor"):
-        # Only PulseAudio's protocol (also served by pipewire-pulse) knows this alias.
-        if not shutil.which("parecord"):
-            raise AudioError("Recording system audio needs parecord: " + distro.install_hint("pulse"))
-        return commands["parecord"]
-    if recorder == "auto":
-        for name in ("parecord", "arecord", "pw-record"):
-            if shutil.which(name):
-                return commands[name]
-        raise AudioError("No recorder found: " + distro.install_hint("recorder"))
-    if recorder not in commands:
-        raise AudioError(f"Unknown recorder {recorder!r}")
-    if not shutil.which(recorder):
-        raise AudioError(f"Recorder {recorder!r} is not installed")
-    return commands[recorder]
+    """Return the command that streams raw s16le mono PCM to stdout (see platforms/)."""
+    from .platforms import current
+    return current().recorder_command(recorder, rate, device)
 
 
 DENOISE_FILTER = "highpass=f=80,afftdn=nr=12:nf=-30,lowpass=f=7600"
@@ -243,22 +221,9 @@ def mix(a: bytes, b: bytes) -> bytes:
 
 
 def list_sink_monitors() -> list[str]:
-    """Monitor sources of every audio output (speakers, headphones, Bluetooth, HDMI...).
-
-    Calls often do not play on the *default* output: Telegram, Signal or Teams
-    can be set to the headphones while the default is the speakers, and a
-    Bluetooth headset becomes a new output when the call starts (hands-free
-    profile). Listening to all of them catches the other person anyway.
-    Falls back to the default monitor when pactl is not available."""
-    if not shutil.which("pactl"):
-        return [SYSTEM_AUDIO]
-    try:
-        out = subprocess.run(["pactl", "list", "short", "sinks"], capture_output=True, text=True,
-                             timeout=3).stdout
-    except (OSError, subprocess.SubprocessError):
-        return [SYSTEM_AUDIO]
-    names = parse_sinks(out)
-    return [f"{n}.monitor" for n in names] or [SYSTEM_AUDIO]
+    """Every audio output to record for "the other people in the call" (see platforms/)."""
+    from .platforms import current
+    return current().system_audio_sources()
 
 
 def parse_sinks(text: str) -> list[str]:

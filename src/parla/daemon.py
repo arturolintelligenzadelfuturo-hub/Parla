@@ -139,7 +139,9 @@ class Controller:
         import subprocess
         import sys
 
-        cmd = ["/usr/bin/parla"] if os.path.exists("/usr/bin/parla") else [sys.executable, "-P", "-m", "parla"]
+        from .platforms import parla_command
+
+        cmd = parla_command()
         try:
             self._overlay = subprocess.Popen(cmd + ["overlay"], stdout=subprocess.DEVNULL,
                                              stderr=subprocess.DEVNULL, start_new_session=True)
@@ -366,31 +368,28 @@ class Controller:
 # ------------------------------------------------------------------ socket --
 
 def serve_socket(controller: Controller, path: Path, stop: threading.Event) -> None:
-    # Bind under a temporary name and rename once listening: whoever sees the
-    # socket file can connect to it straight away (no "connection refused" race).
-    tmp = path.with_name(path.name + ".new")
-    tmp.unlink(missing_ok=True)
-    srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    srv.bind(str(tmp))
-    os.chmod(tmp, 0o600)
-    srv.listen(8)
-    os.replace(tmp, path)
+    from .platforms import current
+
+    plat = current()
+    srv = plat.ipc_listen(path)  # Unix socket on Linux (see platforms/)
     srv.settimeout(0.5)
     while not stop.is_set():
         try:
             conn, _ = srv.accept()
         except TimeoutError:
             continue
-        threading.Thread(target=_serve_one, args=(controller, conn), daemon=True).start()
+        threading.Thread(target=_serve_one, args=(controller, conn, srv), daemon=True).start()
     srv.close()
-    path.unlink(missing_ok=True)
+    plat.ipc_close(path)
 
 
-def _serve_one(controller: Controller, conn: socket.socket) -> None:
+def _serve_one(controller: Controller, conn: socket.socket, server: socket.socket | None = None) -> None:
+    from .platforms import current
+
     with conn:
         conn.settimeout(5)
         try:
-            data = conn.recv(65536).decode("utf-8")
+            data = current().ipc_receive(conn, server).decode("utf-8")
             request = json.loads(data or "{}")
             if not isinstance(request, dict) or not isinstance(request.get("cmd", ""), str):
                 raise ValueError("bad request")
@@ -406,13 +405,9 @@ def _serve_one(controller: Controller, conn: socket.socket) -> None:
 
 def send(cmd: str, arg: str | None = None, timeout: float = 600) -> dict:
     """Client side: send a command to the running daemon."""
-    path = config.socket_path()
-    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    sock.settimeout(timeout)
-    try:
-        sock.connect(str(path))
-    except (FileNotFoundError, ConnectionRefusedError) as exc:
-        raise ConnectionError("Parlà is not running") from exc
+    from .platforms import current
+
+    sock = current().ipc_connect(config.socket_path(), timeout)
     with sock:
         sock.sendall(json.dumps({"cmd": cmd, "arg": arg}).encode("utf-8"))
         sock.shutdown(socket.SHUT_WR)
@@ -436,8 +431,9 @@ def spawn_background(wait: float = 8.0) -> bool:
     """Start the daemon detached (used by the CLI and the window). True if it answers."""
     if is_running():
         return True
-    launcher = "/usr/bin/parla" if os.path.exists("/usr/bin/parla") else None
-    cmd = [launcher, "daemon"] if launcher else [sys.executable, "-P", "-m", "parla", "daemon"]
+    from .platforms import parla_command
+
+    cmd = parla_command() + ["daemon"]
     with open(log_path(), "ab") as out:
         subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True)
     deadline = time.monotonic() + wait

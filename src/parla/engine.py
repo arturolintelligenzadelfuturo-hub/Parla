@@ -2,8 +2,8 @@
 
 No distribution packages faster-whisper and they all block system-wide pip,
 so on first start Parlà creates ~/.local/share/parla/venv (with access to
-system packages) and installs faster-whisper there. The launcher
-/usr/bin/parla then runs the service inside that venv.
+system packages) and installs faster-whisper there. The Linux launcher
+(packaging/files/parla) then runs the service inside that venv.
 
 Rolling distributions (Arch, Fedora) can ship a Python newer than the one the
 pinned engine was tested on, before faster-whisper/ctranslate2 publish wheels
@@ -93,7 +93,8 @@ def venv_dir() -> Path:
 
 
 def venv_python() -> Path:
-    return venv_dir() / "bin" / "python3"
+    from .platforms import current
+    return current().venv_python(venv_dir())
 
 
 def in_venv() -> bool:

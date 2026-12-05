@@ -106,6 +106,7 @@ def test_new_python_uses_uv(tmp_path, monkeypatch):
 
 def test_tested_python_uses_stdlib_venv(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+    monkeypatch.setattr(engine, "TESTED_PYTHON", (3, 99))  # Fedora/Arch CI run a newer Python
     monkeypatch.setattr(engine.shutil, "which", lambda name: "/usr/bin/uv")
     made = []
     monkeypatch.setattr(engine.venv.EnvBuilder, "create", lambda self, target: made.append(target))

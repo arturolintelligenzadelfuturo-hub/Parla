@@ -11,4 +11,4 @@
 
 Verifica / Vérification / Verify: `sha256sum -c SHA256SUMS --ignore-missing`
 
-☕ [paypal.me/ArturoDelFuturo](https://paypal.me/ArturoDelFuturo) · Powered by ARTURO — L'intelligenza del futuro
+☕ [paypal.me/ArturoDelFuturo](https://paypal.me/ArturoDelFuturo) · Powered by ARTURO Project — L'intelligenza del futuro

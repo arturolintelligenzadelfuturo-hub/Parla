@@ -143,10 +143,10 @@ def test_session_labels_who_speaks(tmp_path):
 
 def test_custom_names(tmp_path):
     cfg = make_cfg(tmp_path)
-    cfg["meeting"]["name_me"] = "Giorgio"
+    cfg["meeting"]["name_me"] = "Marco"
     segs = [meeting.Segment(0, "Ciao.", speakers.ME), meeting.Segment(4, "Salve.", speakers.OTHERS)]
     md = meeting.render_notes("t", datetime(2026, 1, 1), 8, "it", segs, None, cfg)
-    assert "Giorgio:** Ciao." in md and "Altri:** Salve." in md
+    assert "Marco:** Ciao." in md and "Altri:** Salve." in md
 
 
 def test_french_labels():
@@ -201,9 +201,9 @@ def test_preview_keeps_the_newest_part():
 
 
 def test_preview_final_shows_the_summary():
-    summ = meeting.Summary(["Parlato del budget."], ["Si compra il NAS."], ["Giorgio manda il preventivo."])
+    summ = meeting.Summary(["Parlato del budget."], ["Si compra il NAS."], ["Marco manda il preventivo."])
     text = meeting.preview_text([], "it", summary=summ)
-    assert "• Parlato del budget." in text and "DECISIONI" in text and "☐ Giorgio manda il preventivo." in text
+    assert "• Parlato del budget." in text and "DECISIONI" in text and "☐ Marco manda il preventivo." in text
 
 
 def test_status_reports_the_last_meeting(tmp_path):

@@ -10,7 +10,7 @@ version: ${PARLA_VERSION}
 release: 1
 section: utils
 priority: optional
-maintainer: Giorgio Bella <parla@localhost>
+maintainer: ARTURO Project <parla@localhost>
 description: |
   Voice dictation and meeting notes for Linux (Italian, French, Quebec French).
   Click Dictate, speak, click Stop: the cleaned-up text is on the clipboard,
@@ -80,4 +80,4 @@ rpm:
   group: Applications/Multimedia
   summary: Voice dictation and meeting notes for Linux (Italian, French)
 archlinux:
-  packager: Giorgio Bella <parla@localhost>
+  packager: ARTURO Project <parla@localhost>

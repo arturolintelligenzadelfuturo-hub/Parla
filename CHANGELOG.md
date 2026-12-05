@@ -6,6 +6,11 @@
   button, README and package metadata use the new name.
 - *Updates*: the release link is accepted whatever the letter case of the repository
   name, so the button opens the exact release page again instead of "latest".
+- Release notes on GitHub now hold only the new version (from `release-notes/vX.Y.Z.md`, in
+  Italian, French, Québec French and English, or else that version's CHANGELOG section) plus an
+  install table, instead of the whole CHANGELOG (`tools/release_notes.sh`).
+- Copyright holder and package maintainer: ARTURO Project. The ARTURO portrait is now
+  `assets/arturo-ritratto.png`; old donation links are matched by hash.
 
 ## 0.14.1 — 2026-12-05
 Fix: the speech engine did not install on Fedora and Arch when their Python is newer than 3.13
@@ -67,15 +72,15 @@ Nothing changes for the user: this version prepares Parlà for Windows.
 - Window background: the full picture is gone; only the round ARTURO badge remains, very faint
   behind the text box, as a recognition mark.
 - "Powered by ARTURO" at the bottom of the window: a click opens the **Credits** window with the
-  ARTURO artwork, version, author (© 2026 Giorgio Bella), licences, thanks to the open-source
+  ARTURO artwork, version, author (© 2026 ARTURO Project), licences, thanks to the open-source
   projects used, and the coffee button.
 
 ## 0.12.2 — 2026-12-04
-- New window background: Giorgio with headphones holding the ARTURO badge, Canadian maple leaf
-  behind, very faint and fading out at the edges. Source image in `assets/arturo-giorgio.png`.
+- New window background: the ARTURO portrait with headphones and badge, Canadian maple leaf
+  behind, very faint and fading out at the edges. Source image in `assets/arturo-ritratto.png`.
 - "Offrimi un caffè" button now opens https://paypal.me/ArturoDelFuturo (an old link still saved in
   `config.toml` is replaced automatically).
-- License notes: TWS is no longer listed; the ARTURO logo and artwork are Giorgio Bella's personal
+- License notes: TWS is no longer listed; the ARTURO logo and artwork are ARTURO Project's
   property, all rights reserved, outside the MIT license.
 
 ## 0.12.1 — 2026-12-04

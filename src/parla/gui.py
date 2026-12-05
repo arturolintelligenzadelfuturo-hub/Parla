@@ -16,6 +16,7 @@ Actions run in worker threads; Tk is only touched from the main thread.
 
 from __future__ import annotations
 
+import hashlib
 import os
 import queue
 import subprocess
@@ -146,12 +147,12 @@ LABELS = {
     "credits_tagline": {"it": "Dettatura vocale e note dei meeting per Linux. Tutto gira sul tuo computer.",
                         "fr": "Dictée vocale et notes de réunion pour Linux. Tout tourne sur ton ordinateur.",
                         "en": "Voice dictation and meeting notes for Linux. Everything runs on your computer."},
-    "credits_by": {"it": "Ideata e realizzata da Giorgio Bella",
-                   "fr": "Conçue et réalisée par Giorgio Bella",
-                   "en": "Designed and built by Giorgio Bella"},
-    "credits_copyright": {"it": "© 2026 Giorgio Bella. Powered by ARTURO — L'intelligenza del futuro.",
-                          "fr": "© 2026 Giorgio Bella. Powered by ARTURO — L'intelligenza del futuro.",
-                          "en": "© 2026 Giorgio Bella. Powered by ARTURO — L'intelligenza del futuro."},
+    "credits_by": {"it": "Ideata e realizzata da ARTURO Project",
+                   "fr": "Conçue et réalisée par ARTURO Project",
+                   "en": "Designed and built by ARTURO Project"},
+    "credits_copyright": {"it": "© 2026 ARTURO Project. Powered by ARTURO — L'intelligenza del futuro.",
+                          "fr": "© 2026 ARTURO Project. Powered by ARTURO — L'intelligenza del futuro.",
+                          "en": "© 2026 ARTURO Project. Powered by ARTURO — L'intelligenza del futuro."},
     "credits_privacy_h": {"it": "Privacy", "fr": "Confidentialité", "en": "Privacy"},
     "credits_privacy": {
         "it": "Nessuna telemetria e nessun account. Audio, testi e note restano sul tuo computer; "
@@ -163,11 +164,11 @@ LABELS = {
     "credits_license_h": {"it": "Licenza", "fr": "Licence", "en": "License"},
     "credits_license": {
         "it": "Codice: licenza MIT, libero e open source. Logo e grafica ARTURO: proprietà personale di "
-              "Giorgio Bella, tutti i diritti riservati; non si possono copiare, riusare né cedere.",
+              "ARTURO Project, tutti i diritti riservati; non si possono copiare, riusare né cedere.",
         "fr": "Code : licence MIT, libre et open source. Logo et visuel ARTURO : propriété personnelle de "
-              "Giorgio Bella, tous droits réservés ; ils ne peuvent être ni copiés, ni réutilisés, ni cédés.",
+              "ARTURO Project, tous droits réservés ; ils ne peuvent être ni copiés, ni réutilisés, ni cédés.",
         "en": "Code: MIT license, free and open source. ARTURO logo and artwork: personal property of "
-              "Giorgio Bella, all rights reserved; they may not be copied, reused or transferred."},
+              "ARTURO Project, all rights reserved; they may not be copied, reused or transferred."},
     "credits_thanks_h": {"it": "Componenti open source", "fr": "Composants open source",
                          "en": "Open-source components"},
     "credits_system_h": {"it": "Sistema", "fr": "Système", "en": "System"},
@@ -232,8 +233,15 @@ LANGUAGES = (("it", "Italiano"), ("fr", "Français"), ("qc", "Québec"))
 PRECISION = (("small", "fast"), ("medium", "balanced"), ("large-v3-turbo", "max"))
 LED = {"off": "#3f3f46", "rec": "#ff3b30", "rec_dim": "#5c1714", "busy": "#f5a524"}
 DONATE_URL = "https://paypal.me/ArturoDelFuturo"
-# Old links that may still be saved in an existing config.toml: replaced by DONATE_URL
-OLD_DONATE_URLS = {"https://paypal.me/GiorgioBella382"}
+
+
+def _sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+# sha256 of old "buy me a coffee" links that may still be saved in a config.toml; they are
+# replaced by DONATE_URL. Kept as hashes so no personal handle appears in the code.
+OLD_DONATE_HASHES = {"31d375d81f95ab55c4c54d9a3d47915ae1f44d2a6d0f5fa3369ae37a62c3f1f8"}
 W = 500          # content width in px
 PAD = 26         # inner margin
 
@@ -699,7 +707,7 @@ class App:
 
     def donate(self) -> None:
         url = str(self.cfg["general"].get("donate_url") or DONATE_URL).strip()
-        if url.rstrip("/") in OLD_DONATE_URLS or not url.startswith("https://"):
+        if _sha256(url.rstrip("/")) in OLD_DONATE_HASHES or not url.startswith("https://"):
             url = DONATE_URL
         open_path(url)
 

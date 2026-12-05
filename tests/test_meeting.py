@@ -39,7 +39,7 @@ def test_extractive_summary_italian():
     segs = [
         meeting.Segment(0, "Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato."),
         meeting.Segment(30, "Abbiamo deciso di usare Debian su tutti i laptop."),
-        meeting.Segment(60, "Giorgio deve mandare il preventivo entro venerdì. Va bene."),
+        meeting.Segment(60, "Marco deve mandare il preventivo entro venerdì. Va bene."),
     ]
     s = meeting.extractive_summary(segs, "it")
     assert any("Debian" in d for d in s.decisions)

@@ -1,17 +1,17 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Parlà (parla)
-Source: https://github.com/<UTENTE>/parla
+Source: https://github.com/arturolintelligenzadelfuturo-hub/Parla
 
 Files: *
-Copyright: 2026 Giorgio Bella and Parlà contributors
+Copyright: 2026 ARTURO Project and Parlà contributors
 License: MIT
 
 Files: usr/lib/parla/parla/data/crediti.png
-Copyright: 2026 Giorgio Bella
+Copyright: 2026 ARTURO Project
 License: all-rights-reserved
- The ARTURO logo and artwork are the personal property of Giorgio Bella.
+ The ARTURO logo and artwork are the property of ARTURO Project.
  They are not covered by the MIT license and may not be copied, reused,
- modified, sold or transferred without his written permission.
+ modified, sold or transferred without written permission from ARTURO Project.
 
 Files: usr/share/fonts/truetype/parla/Montserrat-Bold.ttf
 Copyright: 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat)

@@ -48,7 +48,7 @@ def test_spoken_punctuation_disabled_keeps_words():
 
 def test_polish_without_llm_and_disabled():
     cfg = config.defaults()
-    assert polish("ehm ciao virgola Giorgio", "it", cfg) == "Ciao, Giorgio"
+    assert polish("ehm ciao virgola Marco", "it", cfg) == "Ciao, Marco"
     cfg["cleanup"]["enabled"] = False
     assert polish("  ehm ciao ", "it", cfg) == "ehm ciao"
 

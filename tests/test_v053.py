@@ -198,7 +198,8 @@ def test_credits_and_donate_link(cfg, monkeypatch):
     assert (gui.DATA / "crediti.png").exists()
     opened = []
     monkeypatch.setattr(gui, "open_path", opened.append)
-    app.cfg["general"]["donate_url"] = "https://paypal.me/GiorgioBella382"
+    monkeypatch.setattr(gui, "OLD_DONATE_HASHES", {gui._sha256("https://paypal.me/OldHandle")})
+    app.cfg["general"]["donate_url"] = "https://paypal.me/OldHandle"
     app.donate()
     assert opened == ["https://paypal.me/ArturoDelFuturo"]
     for lang in ("it", "fr", "en"):

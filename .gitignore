@@ -1,0 +1,9 @@
+build/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+# pacchetti compilati: vanno nelle Release di GitHub, non nel codice
+*.deb
+# script personale di pulizia del NUC
+reinstalla-pulito.sh

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Parlà launcher: uses the private venv created by `parla setup-local`
+# (with faster-whisper) when present, otherwise the system Python.
+VENV="${XDG_DATA_HOME:-$HOME/.local/share}/parla/venv"
+PY=/usr/bin/python3
+[ -x "$VENV/bin/python3" ] && PY="$VENV/bin/python3"
+export PYTHONPATH="/usr/lib/parla${PYTHONPATH:+:$PYTHONPATH}"
+# Never import code from the current folder (-P); no Hugging Face usage statistics.
+export HF_HUB_DISABLE_TELEMETRY=1 DO_NOT_TRACK=1
+exec "$PY" -P -m parla "$@"

@@ -1,0 +1,27 @@
+Package: parla
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3 (>= 3.11), python3-venv, python3-tk, pulseaudio-utils, wl-clipboard | xclip | xsel, ffmpeg
+Recommends: fontconfig, wl-clipboard, xclip, libnotify-bin, xdg-user-dirs, sound-theme-freedesktop
+Suggests: ydotool, xdotool, libreoffice-writer
+Installed-Size: @SIZE@
+Maintainer: Giorgio Bella <parla@localhost>
+Conflicts: parlapiano
+Replaces: parlapiano
+Description: voice dictation and meeting notes for Linux (Italian, French, Quebec French)
+ Parlà (Italian "parla" with a French accent) turns your voice into text:
+ click Dictate, speak, click Stop and the cleaned-up text is on the clipboard,
+ ready to paste into any application, on X11 and Wayland. It never reads the
+ keyboard and needs no special permissions.
+ .
+ Meeting mode records the microphone and the call audio, writes a live
+ timestamped transcript in Markdown that says who speaks, and adds a summary
+ with decisions and
+ action items, also as a Word document and PDF with the Parlà logo.
+ .
+ Tuned for Italian, French and Quebec French: spoken punctuation ("virgola", "point
+ d'interrogation", "vai a capo"), filler removal (ehm, euh) and French
+ typography. Transcription runs locally (faster-whisper, whisper.cpp) or on
+ a server in your LAN; optional polishing with a local Ollama model.

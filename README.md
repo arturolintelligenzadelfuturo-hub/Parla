@@ -1,0 +1,182 @@
+<p align="center"><img src="packaging/files/icons/parla-128.png" width="96" alt="Parlà icon"></p>
+
+# Parlà
+
+**Voice dictation and meeting notes for Linux — tuned for Italian and French.**
+
+*Parlà* is Italian "parla" (*speak!*) wearing a French accent, like *voilà*.
+
+Click *Dictate*, speak, click *Stop and copy*: the cleaned-up text is on the clipboard,
+ready to paste with Ctrl+V in any application, on X11 and Wayland (GNOME, KDE, Sway, Hyprland…).
+Parlà never reads your keyboard and needs no special permissions.
+Start a meeting and get a live, timestamped Markdown transcript with a summary,
+decisions and action items at the end.
+
+- 🇮🇹 🇫🇷 ⚜️ Italian, French and Québec French (Québec vocabulary hints and OQLF punctuation); switch in the window or with `parla lang qc`. English and auto-detection remain available from the command line.
+- 🔴 Recording lights next to *Dictate* and *Record meeting*: blinking red = recording, orange = processing
+- 🗣️ Spoken punctuation: *virgola, punto interrogativo, vai a capo* / *virgule, point d'interrogation, à la ligne*
+- 🧹 Removes *ehm, uhm / euh, heu* and stutters; French typography (`ça va ?` with a narrow no-break space)
+- 📝 Meeting mode: microphone **+ call audio** (Meet, Zoom, Teams), notes in `~/Documents/Parla`
+- 🗣️ Who speaks: the transcript is split into turns, **Io** (your microphone) / **Altri** (the call)
+- 🔒 Private: transcription on your computer (faster-whisper / whisper.cpp) or on a server in your LAN;
+  optional polishing and summaries with a local [Ollama](https://ollama.com) model
+- 📦 One `.deb`, no compiled Python dependencies, no root daemon, no keyboard access
+
+## Install (Debian 12+/Ubuntu 24.04+)
+
+```sh
+sudo apt install ./parla_<version>_all.deb
+```
+
+Open **Parlà** from the applications menu. The window shows the status, the
+language, a *Dictate* and a *Meeting* button, and a **Diagnostics** button
+that checks everything and tells you what to fix (`parla doctor` in a terminal).
+
+The background service starts with every desktop session (XDG autostart:
+GNOME, KDE, Xfce, Cinnamon, MATE…) and also on demand from the window or any
+`parla` command. Logs: `~/.local/state/parla/parla.log`.
+
+**First start:** Parlà installs its offline speech engine (faster-whisper) in
+`~/.local/share/parla/venv` and downloads the model (~500 MB, `small`).
+This needs internet once and takes a few minutes; the window shows progress.
+
+Where transcription runs:
+
+| Option | Setting (`parla config --edit`) | Good for |
+|---|---|---|
+| **Local** (default, offline) | `[stt] backend = "faster-whisper"`, `model = "small"` | any laptop; `small` ≈ real-time on 4 CPU cores |
+| **LAN server** | `backend = "server"`, `server_url = "http://nuc.local:8000/v1/audio/transcriptions"` | light laptops + one stronger machine (e.g. a home-lab NUC with GPU) |
+| whisper.cpp | `backend = "whisper-cpp"` | if you already built whisper.cpp |
+
+A LAN server can be any OpenAI-compatible transcription endpoint, for example
+[speaches](https://github.com/speaches-ai/speaches):
+`docker run -d -p 8000:8000 ghcr.io/speaches-ai/speaches:latest-cpu`
+
+## Use
+
+| Action | How |
+|---|---|
+| Dictate | *Dictate* button → speak → *Stop and copy* → Ctrl+V where you want the text |
+| Dictate from a desktop shortcut | bind `parla toggle` in your desktop's keyboard settings (text goes to the clipboard, or is pasted if `ydotool`/`xdotool` is installed) |
+| Change language | buttons in the window, or `parla lang it\|fr\|qc\|en\|auto` |
+| Paste the last dictation again | `parla paste-last` |
+| Meeting | `parla meeting start "Weekly"` … `parla meeting stop` (or the *Meeting* button / right-click the Parlà icon) |
+| Notes from a recording | `parla transcribe call.m4a --notes -l fr` |
+| Plain transcription of a file | `parla transcribe memo.ogg` |
+| Settings | `parla config --edit` (`~/.config/parla/config.toml`) |
+
+### Spoken commands
+
+| Italiano | Français | Result |
+|---|---|---|
+| virgola | virgule | `,` |
+| punto *(at the end)* / punto fermo | point *(at the end)* / point final | `.` |
+| punto interrogativo | point d'interrogation | `?` |
+| punto esclamativo | point d'exclamation | `!` |
+| punto e virgola | point-virgule | `;` |
+| simbolo due punti | deux-points | `:` |
+| vai a capo / nuova riga | à la ligne / nouvelle ligne | new line |
+| punto a capo | point à la ligne | `.` + new line |
+| nuovo paragrafo | nouveau paragraphe | blank line |
+| apri / chiudi parentesi | ouvrez / fermez la parenthèse | `( )` |
+| apri / chiudi virgolette | ouvrez / fermez les guillemets | `« »` |
+
+Phrases that are also ordinary speech are deliberately conservative:
+*"il punto è che…"* or *"è a capo del team"* are left untouched.
+
+## How it works
+
+```
+Dictate button ─► parecord ─► STT backend ─► cleanup (rules → Ollama) ─► clipboard
+                                  │
+            faster-whisper │ LAN server │ whisper.cpp
+```
+
+- **No keyboard access**: Parlà does not read `/dev/input` and creates no virtual keyboard.
+  The text goes to the clipboard; accents work on any keyboard layout.
+- **Meeting audio**: microphone + the monitor of *every* audio output (speakers, headphones,
+  Bluetooth, HDMI), so Teams, Signal, Telegram, Zoom or Meet work without per-app setup, even
+  when the call plays on headphones that are not the default output. Outputs that appear during
+  the call (a Bluetooth headset switching to call mode) are picked up within a few seconds.
+- **Meetings** are cut into ~30 s chunks *at the quietest moment* so words aren't split,
+  transcribed in the background and appended live to the Markdown file.
+
+## Develop
+
+```sh
+python3 -m pytest          # tests (no audio hardware needed)
+./build-deb.sh             # -> dist/parla_<version>_all.deb
+PYTHONPATH=src python3 -m parla daemon
+```
+
+Layout: `src/parla/` (`audio`, `stt`, `cleanup`, `inject`, `meeting`,
+`daemon`, `cli`), `packaging/`, `tests/`.
+
+## Roadmap
+
+- Tray icon with recording indicator
+- Telling the other participants apart by voice (today they are all "Altri")
+- Web version (browser dictation + meeting notes) sharing the same server
+- Per-application profiles (terminal = raw text, mail = email style)
+
+## Updates / Aggiornamenti
+
+| What | Who updates it |
+|---|---|
+| System packages (python3, ffmpeg, pulseaudio-utils, xclip…) | Debian/Ubuntu with `apt upgrade` (automatic if `unattended-upgrades` is on) |
+| Speech engine in `~/.local/share/parla/venv` | Parlà itself: each new version pins tested versions (`src/parla/data/engine-requirements.txt`) and updates the engine at the next start |
+| Parlà | You: the *Updates* button in the window tells you when a new release is on GitHub |
+| Whisper models | Never needed: they are data, not code |
+
+## Sicurezza e privacy / Security
+
+Tutto gira in locale, nessuna telemetria, nessun accesso alla tastiera. Dettagli e come segnalare una vulnerabilità: [SECURITY.md](SECURITY.md).
+
+## Recording meetings: ask first / Registrare riunioni: chiedi prima
+
+Parlà records the other people in a call. Tell them before you start, and ask for their
+consent: laws on recording conversations differ between countries, states and provinces,
+and many workplaces have their own rules. You are responsible for how you use recordings
+and transcripts.
+
+Parlà registra anche le altre persone della chiamata. Avvisale e chiedi il consenso prima di
+iniziare: le leggi sulla registrazione cambiano da paese a paese.
+
+Parlà enregistre aussi les autres personnes de l'appel. Préviens-les et demande leur accord
+avant de commencer : les lois sur l'enregistrement varient selon les pays et les provinces.
+
+## License
+
+MIT for the code (see [LICENSE](LICENSE)).
+
+The ARTURO logo ("AIRTURO – L'intelligenza del futuro") and the ARTURO artwork (`assets/arturo-badge.png`,
+`assets/arturo-giorgio.png`, `src/parla/data/crediti.png`) are the personal property of
+Giorgio Bella, © 2026, all rights reserved. They are **not** covered by the MIT license and may not be
+copied, reused, modified, sold or transferred, in Parlà forks or anywhere else, without his written
+permission. Forks must remove them and use their own name, logo and artwork.
+
+## Accuracy, vocabulary, noise
+
+- **Precision** buttons in the window: *Veloce* (`small`), *Bilanciata* (`medium`), *Massima* (`large-v3-turbo`).
+  Each model is downloaded once into `~/.local/share/parla/models`, then everything runs offline.
+- **Vocabulary** button: `~/.config/parla/vocabolario.txt`, one name or term per line, plus fixes
+  `wrong => right`. Words are passed to Whisper as prompt/hotwords; fixes run after transcription.
+- **Noise reduction**: ffmpeg's built-in filters (`highpass`, `afftdn`, `lowpass`) clean the audio before
+  transcription. Turn off with `[audio] denoise = false`.
+
+## Offline install on another PC
+
+Everything runs locally and for free. Only the first start downloads the speech engine and model.
+For a PC without internet (same Debian/Python version):
+
+```
+parla offline-bundle ~/Desktop          # on a connected PC where Parlà already works
+sudo apt install ./parla_*.deb          # on the offline PC
+parla offline-install parla-offline-py311.tar.gz
+```
+
+## Support
+
+Parlà is free and open source. If it helps you, you can [buy me a coffee](https://paypal.me/ArturoDelFuturo) ☕
+
+The window title uses Montserrat Bold (SIL Open Font License 1.1), shipped in the package.

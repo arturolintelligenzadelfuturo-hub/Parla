@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+if [ "$1" = "remove" ]; then
+    pkill -u "$(logname 2>/dev/null || echo root)" -f "parla daemon" 2>/dev/null || true
+fi
+# Bytecode written by Python (e.g. when root ran parla) is not owned by the package.
+if [ -d /usr/lib/parla ]; then
+    find /usr/lib/parla -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
+fi
+exit 0

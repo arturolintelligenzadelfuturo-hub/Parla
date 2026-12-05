@@ -1,0 +1,23 @@
+# Versioni del motore vocale installate nella cartella privata ~/.local/share/parla/venv.
+# Bloccate su quelle provate (Debian 13, Python 3.13, dicembre 2026).
+# Dependabot segnala le nuove versioni e le falle; ogni nuova versione di Parlà
+# aggiorna il motore degli utenti a questo elenco al primo avvio.
+faster-whisper==1.2.1
+ctranslate2==4.9.1
+av==19.0.2
+tokenizers==0.23.3
+onnxruntime==1.32.0
+huggingface-hub==2.5.0
+hf-xet==1.8.0
+httpx2==2.17.0
+httpcore2==2.17.0
+anyio==4.16.0
+h11==0.16.0
+idna==3.20
+truststore==0.10.5
+filelock==4.3.2
+fsspec==2026.9.0
+flatbuffers==25.12.19
+protobuf==7.36.2
+click==8.5.1
+typing-extensions==4.16.0

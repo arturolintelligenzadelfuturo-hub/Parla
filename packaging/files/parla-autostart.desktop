@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Parlà (service)
+Comment=Background service for Parlà dictation
+Comment[it]=Servizio in background per la dettatura Parlà
+Comment[fr]=Service d'arrière-plan pour la dictée Parlà
+Exec=parla daemon
+Icon=parla
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=3
+X-KDE-autostart-after=panel

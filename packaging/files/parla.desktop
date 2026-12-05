@@ -1,0 +1,28 @@
+[Desktop Entry]
+Type=Application
+Name=Parlà
+GenericName=Voice dictation
+GenericName[it]=Dettatura vocale
+GenericName[fr]=Dictée vocale
+Comment=Dictation and meeting notes in Italian, French and English
+Comment[it]=Dettatura e note dei meeting in italiano, francese e inglese
+Comment[fr]=Dictée et notes de réunion en italien, français et anglais
+Exec=parla gui
+Icon=parla
+Terminal=false
+StartupWMClass=parla
+Categories=Utility;Accessibility;Office;
+Keywords=dictation;meeting;notes;voice;speech;dettatura;riunione;voce;dictée;réunion;voix;
+Actions=Dictate;Meeting;
+
+[Desktop Action Dictate]
+Name=Start/stop dictation
+Name[it]=Avvia/ferma dettatura
+Name[fr]=Démarrer/arrêter la dictée
+Exec=parla toggle
+
+[Desktop Action Meeting]
+Name=Start/stop meeting
+Name[it]=Avvia/ferma meeting
+Name[fr]=Démarrer/arrêter la réunion
+Exec=parla meeting toggle

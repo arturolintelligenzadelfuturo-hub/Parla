@@ -1,0 +1,103 @@
+# Parlà - configuration
+# Copy to ~/.config/parla/config.toml (done automatically on first run).
+
+[general]
+# Language of dictation: "it", "fr" or "qc" (Québec French).
+# Also accepted, not shown in the window: "en", "auto" (auto-detect).
+language = "it"
+# Language of UI messages and notifications: "it", "fr" or "en".
+ui_language = "it"
+# Link opened by the "Buy me a coffee" button (PayPal donation).
+donate_url = "https://paypal.me/ArturoDelFuturo"
+# Floating sound-wave indicator while you dictate.
+overlay = true
+# Send desktop notifications (notify-send).
+notifications = true
+
+[audio]
+# Recorder: "auto", "pw-record" (PipeWire), "arecord" (ALSA) or "parecord" (PulseAudio).
+recorder = "auto"
+sample_rate = 16000
+# Background noise reduction with ffmpeg before transcription (offline).
+denoise = true
+# Ignore recordings shorter than this (seconds) - avoids accidental taps.
+min_seconds = 0.4
+
+[stt]
+# Speech-to-text backend:
+#   "faster-whisper" - local and offline, on this computer (installed automatically on first start)
+#   "server"         - an OpenAI-compatible server, e.g. on your LAN home lab
+#                      (faster-whisper-server / speaches / whisper.cpp server)
+#   "whisper-cpp"    - local whisper.cpp command-line binary
+backend = "faster-whisper"
+# Local model: tiny, base, small, medium, large-v3, large-v3-turbo.
+# In the window: Veloce = small, Bilanciata = medium, Massima = large-v3-turbo.
+# "small" is a good compromise on CPU for Italian/French.
+model = "small"
+device = "cpu"          # "cpu" or "cuda"
+compute_type = "int8"   # "int8" on CPU, "float16" on GPU
+# Server backend
+server_url = "http://localhost:8000/v1/audio/transcriptions"
+server_model = "Systran/faster-whisper-small"
+api_key = ""
+# whisper.cpp backend
+whisper_cpp_bin = "whisper-cli"
+whisper_cpp_model = "~/.local/share/parla/models/ggml-small.bin"
+# Domain words that help recognition (names, jargon), comma separated.
+# Easier: the "Vocabolario" button in the window (file ~/.config/parla/vocabolario.txt).
+vocabulary = ""
+# Below this confidence (0..1) the little face looks doubtful and Parlà says
+# "I may have misheard, check the text". 0 = never.
+doubt_below = 0.5
+
+[cleanup]
+# Rule-based cleanup: remove fillers (ehm, cioè / euh, bah), fix spacing,
+# capitalisation and spoken punctuation ("virgola", "point", "a capo"...).
+enabled = true
+spoken_punctuation = true
+# French typography: narrow no-break space before ; : ! ? and inside « ».
+french_spacing = true
+# Optional LLM polishing with Ollama (local or on the LAN).
+llm = false
+ollama_url = "http://localhost:11434"
+ollama_model = "llama3.2"
+# Style for LLM polishing: "plain", "email", "message".
+style = "plain"
+
+[output]
+# How text reaches the focused window:
+#   "paste" - copy to clipboard, then press Ctrl+V (best for accents, works on Wayland with ydotool)
+#   "type"  - type key by key (ydotool / xdotool)
+#   "clipboard" - only copy, you paste yourself
+method = "paste"
+# Paste shortcut. Terminals usually need "ctrl+shift+v".
+paste_keys = "ctrl+v"
+# Add a trailing space after each dictation.
+trailing_space = true
+# Restore the previous clipboard content after pasting.
+restore_clipboard = true
+
+[meeting]
+# Folder for meeting notes (Markdown). Empty = <your Documents folder>/Parla.
+notes_dir = ""
+# What to record: "both" = microphone + system audio (online calls: Meet, Zoom, Teams),
+# "mic" = microphone only (meeting in a room), "system" = only what the speakers play.
+source = "both"
+# Length of each audio chunk transcribed during a meeting (seconds).
+chunk_seconds = 30
+# Generate a summary (Ollama if cleanup.llm settings reachable, otherwise extractive).
+summary = true
+# Keep the WAV recording of the meeting next to the notes.
+keep_audio = false
+# Online calls: mark who speaks in the transcript, "Io" (your microphone) or
+# "Altri" (what the call plays). Works only with source = "both".
+speaker_labels = true
+# Names used for the two sides. Empty = "Io"/"Altri" (Moi/Autres, Me/Others).
+name_me = ""
+name_others = ""
+# At the end, also save the notes as a Word document with the Parlà logo (.docx, to read
+# and correct) and as PDF (made by LibreOffice, if installed).
+document = true
+pdf = true
+# Longest wait for the Ollama summary, per part of the meeting (seconds).
+summary_timeout = 900

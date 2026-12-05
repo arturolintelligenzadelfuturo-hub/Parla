@@ -22,7 +22,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install pytest numpy
+      - run: pip install pytest numpy pillow
       - run: python -m pytest -q
 
   test-distro:
@@ -34,13 +34,13 @@ jobs:
         include:
           - distro: debian
             image: debian:13
-            setup: apt-get update && apt-get install -y --no-install-recommends python3 python3-pytest python3-numpy python3-tk
+            setup: apt-get update && apt-get install -y --no-install-recommends python3 python3-pytest python3-numpy python3-pil python3-tk
           - distro: fedora
             image: fedora:latest
-            setup: dnf install -y python3 python3-pytest python3-numpy python3-tkinter
+            setup: dnf install -y python3 python3-pytest python3-numpy python3-pillow python3-tkinter
           - distro: arch
             image: archlinux:latest
-            setup: pacman -Syu --noconfirm python python-pytest python-numpy tk
+            setup: pacman -Syu --noconfirm python python-pytest python-numpy python-pillow tk
     container: ${{ matrix.image }}
     steps:
       - run: ${{ matrix.setup }}

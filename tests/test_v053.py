@@ -161,7 +161,7 @@ def test_window_smoke(cfg, monkeypatch):
 
 def test_brand_assets_present():
     """Icon, title P and background exist with the sizes the window expects."""
-    from PIL import Image
+    Image = pytest.importorskip("PIL.Image")
     data = Path(__file__).resolve().parents[1] / "src/parla/data"
     assert Image.open(data / "sfondo.png").size == (552, 698)
     p = Image.open(data / "titolo.png")

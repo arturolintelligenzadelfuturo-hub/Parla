@@ -366,12 +366,15 @@ class Controller:
 # ------------------------------------------------------------------ socket --
 
 def serve_socket(controller: Controller, path: Path, stop: threading.Event) -> None:
-    if path.exists():
-        path.unlink()
+    # Bind under a temporary name and rename once listening: whoever sees the
+    # socket file can connect to it straight away (no "connection refused" race).
+    tmp = path.with_name(path.name + ".new")
+    tmp.unlink(missing_ok=True)
     srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-    srv.bind(str(path))
-    os.chmod(path, 0o600)
+    srv.bind(str(tmp))
+    os.chmod(tmp, 0o600)
     srv.listen(8)
+    os.replace(tmp, path)
     srv.settimeout(0.5)
     while not stop.is_set():
         try:

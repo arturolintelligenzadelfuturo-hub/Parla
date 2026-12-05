@@ -22,7 +22,45 @@ decisions and action items at the end.
   optional polishing and summaries with a local [Ollama](https://ollama.com) model
 - 📦 One package (`.deb`, `.rpm` or Arch), no compiled Python dependencies, no root daemon, no keyboard access
 
-## Install
+## 🇮🇹 In italiano
+
+**Parlà** trasforma la tua voce in testo: premi *Detta*, parla, premi *Ferma e copia* e incolla con Ctrl+V
+in qualsiasi programma. In modalità *Riunione* registra il microfono e l'audio della chiamata e scrive le note
+con riassunto, decisioni e cose da fare. Tutto gira sul tuo computer: niente cloud, niente abbonamento.
+
+**Installazione:** apri l'[ultima versione](https://github.com/arturolintelligenzadelfuturo-hub/parla/releases/latest),
+scarica da **Assets** il file per la tua distribuzione e installalo dal terminale nella cartella dove l'hai scaricato:
+
+| Distribuzione | File | Comando |
+|---|---|---|
+| Debian, Ubuntu, Mint | `parla_<versione>_all.deb` | `sudo apt install ./parla_<versione>_all.deb` |
+| Fedora | `parla-<versione>-1.noarch.rpm` | `sudo dnf install ./parla-<versione>-1.noarch.rpm` |
+| Arch, Manjaro, EndeavourOS | `parla-<versione>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<versione>-1-any.pkg.tar.zst` |
+
+Poi apri **Parlà** dal menu. Al primo avvio scarica il motore vocale (serve internet una volta, qualche minuto).
+Se qualcosa non va: `parla doctor` ti dice cosa manca e come installarlo.
+
+## 🇫🇷 En français
+
+**Parlà** transforme ta voix en texte : clique sur *Dicter*, parle, clique sur *Arrêter et copier* et colle avec
+Ctrl+V dans n'importe quel logiciel. En mode *Réunion*, il enregistre le micro et le son de l'appel et rédige les
+notes avec un résumé, les décisions et les actions. Tout fonctionne sur ton ordinateur : pas de cloud, pas d'abonnement.
+
+**Installation :** ouvre la [dernière version](https://github.com/arturolintelligenzadelfuturo-hub/parla/releases/latest),
+télécharge dans **Assets** le fichier de ta distribution et installe-le depuis le terminal, dans le dossier du téléchargement :
+
+| Distribution | Fichier | Commande |
+|---|---|---|
+| Debian, Ubuntu, Mint | `parla_<version>_all.deb` | `sudo apt install ./parla_<version>_all.deb` |
+| Fedora | `parla-<version>-1.noarch.rpm` | `sudo dnf install ./parla-<version>-1.noarch.rpm` |
+| Arch, Manjaro, EndeavourOS | `parla-<version>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<version>-1-any.pkg.tar.zst` |
+
+Ensuite, ouvre **Parlà** depuis le menu. Au premier démarrage, le moteur vocal est téléchargé (internet une seule
+fois, quelques minutes). En cas de souci : `parla doctor` indique ce qui manque et comment l'installer.
+
+## 🇬🇧 In English
+
+### Install
 
 Download the package for your distribution from the
 [latest release](https://github.com/arturolintelligenzadelfuturo-hub/parla/releases/latest),

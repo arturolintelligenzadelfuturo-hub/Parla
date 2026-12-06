@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.3 — 2026-12-05
+Fix: on a fresh Fedora the speech engine did not install ("uv could not prepare Python 3.13 …
+Python downloads are set to 'never'"). Fedora's uv is configured never to download Python.
+- If the distribution has its own Python 3.13 (Fedora: `python3.13`, openSUSE: `python313`),
+  Parlà builds the speech engine with it: no download, no uv needed. The `.rpm` now recommends
+  `python3.13`, so dnf installs it together with Parlà.
+- Otherwise uv is allowed to download Python 3.13 for this one step, even when the system
+  setting says "never".
+- If both are impossible, the window says in one short line what to install
+  (on Fedora: `sudo dnf install python3.13`); `parla doctor` gives the same command.
+- The engine/error line in the window is cut to two lines: long messages no longer cover "LINGUA".
+
 ## 0.14.2 — 2026-12-05
 
 Look

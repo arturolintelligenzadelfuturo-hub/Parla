@@ -377,6 +377,16 @@ HELP = {
 }
 
 
+
+# The engine/error line has room for two lines above "LINGUA": longer messages
+# (full details are in the log and in "parla doctor") are cut so they never overlap.
+SHORT_LINE_MAX = 110
+
+
+def short_line(text: str, limit: int = SHORT_LINE_MAX) -> str:
+    text = " ".join(str(text).split())
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
 class App:
     def __init__(self):
         import tkinter as tk
@@ -872,13 +882,13 @@ class App:
         msg = st.get("engine_message") or ""
         self._show_progress(st.get("progress") if st.get("engine") in ("downloading", "loading") else None)
         if st.get("engine") != "ready" and msg:
-            self._set(self.engine_item, f"{L('engine', ui)}: {msg}")
+            self._set(self.engine_item, short_line(f"{L('engine', ui)}: {msg}"))
         elif self.flash:
             self._set(self.engine_item, self.flash)
         elif st.get("notice"):
             self._set(self.engine_item, st["notice"])
         else:
-            self._set(self.engine_item, f"{st['last_error']}" if st.get("last_error") else "")
+            self._set(self.engine_item, short_line(st["last_error"]) if st.get("last_error") else "")
         if st.get("model") in self.prec_buttons and st["model"] != self.model:
             self.model = st["model"]
             self.relabel()

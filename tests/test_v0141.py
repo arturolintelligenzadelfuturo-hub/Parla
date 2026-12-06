@@ -25,7 +25,7 @@ def _make_python(target: Path) -> None:
 def test_old_venv_on_untested_python_is_rebuilt_with_uv(newer_python, monkeypatch):
     _make_python(engine.venv_dir())                        # left by 0.14.0 without uv
     (engine.venv_dir() / "junk").write_text("x")
-    monkeypatch.setattr(engine.shutil, "which", lambda name: "/usr/bin/uv")
+    monkeypatch.setattr(engine.shutil, "which", lambda name: "/usr/bin/uv" if name == "uv" else None)
     calls = []
 
     def run(cmd, *a, **kw):
@@ -48,12 +48,12 @@ def test_uv_venv_is_not_rebuilt(newer_python):
 
 
 def test_uv_failure_does_not_fall_back_to_system_python(newer_python, monkeypatch):
-    monkeypatch.setattr(engine.shutil, "which", lambda name: "/usr/bin/uv")
+    monkeypatch.setattr(engine.shutil, "which", lambda name: "/usr/bin/uv" if name == "uv" else None)
     monkeypatch.setattr(engine.subprocess, "run",
                         lambda cmd, *a, **kw: subprocess.CompletedProcess(cmd, 1, "", "network unreachable"))
     made = []
     monkeypatch.setattr(engine.venv.EnvBuilder, "create", lambda self, target: made.append(target))
-    with pytest.raises(engine.EngineError, match="network unreachable"):
+    with pytest.raises(engine.EngineError, match="Python 3.13 is missing"):
         engine.create_venv(lambda m: None)
     assert not made and not engine.venv_dir().exists()
 

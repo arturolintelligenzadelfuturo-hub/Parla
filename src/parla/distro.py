@@ -40,11 +40,14 @@ PACKAGES: dict[str, dict[str, str | None]] = {
     "notify": {DEBIAN: "libnotify-bin", FEDORA: "libnotify", ARCH: "libnotify", SUSE: "libnotify-tools"},
     "ffmpeg": {DEBIAN: "ffmpeg", FEDORA: "ffmpeg-free", ARCH: "ffmpeg", SUSE: "ffmpeg"},
     "uv": {DEBIAN: None, FEDORA: "uv", ARCH: "uv", SUSE: "uv"},
+    # Python of the tested speech engine (engine.ENGINE_PYTHON), when the system one is newer.
+    "engine-python": {DEBIAN: None, FEDORA: "python3.13", ARCH: None, SUSE: "python313"},
 }
 
 # Shown when the family has no package for a feature that is still missing.
 _FALLBACK = {
     "uv": "pipx install uv   (uv: https://docs.astral.sh/uv/)",
+    "engine-python": "uv python install 3.13",
 }
 
 

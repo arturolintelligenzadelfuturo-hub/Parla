@@ -195,26 +195,54 @@ def find_uv(log: Callable[[str], None] = print, fetch: bool = True) -> str | Non
     return _bootstrap_uv(log) if fetch else None
 
 
+def system_engine_python() -> str | None:
+    """The distribution's own interpreter of the tested version (e.g. /usr/bin/python3.13), if any."""
+    return shutil.which("python" + ENGINE_PYTHON)
+
+
+def _engine_python_hint() -> str:
+    from . import distro
+
+    return distro.install_hint("engine-python") or distro.install_hint("uv")
+
+
 def create_venv(log: Callable[[str], None] = print) -> str:
     """Create the engine venv; return "uv" or "venv" (which tool made it)."""
     from . import distro
 
     target = venv_dir()
     if not python_is_tested():
+        # 1) The distribution's own Python 3.13 (Fedora: python3.13, openSUSE: python313):
+        #    no download and no uv needed.
+        own = system_engine_python()
+        if own:
+            log(f"Python {sys.version.split()[0]} is newer than the tested engine: "
+                f"creating {target} with {own}")
+            proc = subprocess.run([own, "-m", "venv", "--system-site-packages", str(target)],
+                                  capture_output=True, text=True)
+            if proc.returncode == 0 and venv_python().exists():
+                (target / UV_MARKER).write_text(ENGINE_PYTHON + "\n")
+                return "python" + ENGINE_PYTHON
+            log(f"{own} could not create the venv: " + (proc.stderr or proc.stdout).strip()[-200:])
+            shutil.rmtree(target, ignore_errors=True)
+        # 2) uv downloads Python 3.13 once. Fedora's uv is configured with
+        #    python-downloads = "never": the environment variable overrides it for this call only.
         uv = find_uv(log)
         if not uv:
-            raise EngineNeedsUv(distro.install_hint("uv"), f"Python {sys.version.split()[0]}")
+            raise EngineNeedsUv(_engine_python_hint(), f"Python {sys.version.split()[0]}")
         log(f"Python {sys.version.split()[0]} is newer than the tested engine: "
             f"creating {target} with uv on Python {ENGINE_PYTHON}")
+        env = dict(os.environ, UV_PYTHON_DOWNLOADS="automatic")
         proc = subprocess.run([uv, "venv", "--quiet", "--seed", "--system-site-packages",
-                               "--python", ENGINE_PYTHON, str(target)], capture_output=True, text=True)
+                               "--python", ENGINE_PYTHON, str(target)], capture_output=True, text=True, env=env)
         if proc.returncode == 0 and venv_python().exists():
             (target / UV_MARKER).write_text(ENGINE_PYTHON + "\n")
             return "uv"
-        # Usually no internet to download Python: the system Python cannot run the engine anyway.
         shutil.rmtree(target, ignore_errors=True)
-        raise EngineError(f"uv could not prepare Python {ENGINE_PYTHON} for the speech engine "
-                          "(internet needed the first time): " + (proc.stderr or proc.stdout).strip()[-200:])
+        log("uv venv failed: " + (proc.stderr or proc.stdout).strip()[-300:])
+        raise EngineError(f"Python {ENGINE_PYTHON} is missing for the speech engine. "
+                          f"Install it with: {_engine_python_hint()} (or connect to the internet) "
+                          "and restart Parlà")
     log(f"creating {target}")
     try:
         venv.EnvBuilder(system_site_packages=True, with_pip=True, clear=False).create(target)

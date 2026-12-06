@@ -1,6 +1,10 @@
 # Changelog
 
-## 0.14.3 — 2026-12-05
+## 0.14.4 — 2026-12-05
+Same fix as 0.14.3, which was never published with packages (its automatic tests failed on Fedora):
+the window message now says Python 3.13 is missing and gives the command for the distribution.
+
+## 0.14.3 — 2026-12-05 (not released)
 Fix: on a fresh Fedora the speech engine did not install ("uv could not prepare Python 3.13 …
 Python downloads are set to 'never'"). Fedora's uv is configured never to download Python.
 - If the distribution has its own Python 3.13 (Fedora: `python3.13`, openSUSE: `python313`),

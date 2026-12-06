@@ -37,9 +37,9 @@ MESSAGES = {
         "en": "Updating the speech engine for the new Parlà version…",
     },
     "engine_needs_uv": {
-        "it": "Il motore vocale ha bisogno di uv su questo sistema. Apri un terminale, esegui: {cmd} — poi riavvia Parlà.",
-        "fr": "Le moteur vocal a besoin de uv sur ce système. Ouvre un terminal, lance : {cmd} — puis redémarre Parlà.",
-        "en": "The speech engine needs uv on this system. Open a terminal, run: {cmd} — then restart Parlà.",
+        "it": "Al motore vocale manca Python 3.13 su questo sistema. Apri un terminale, esegui: {cmd} — poi riavvia Parlà.",
+        "fr": "Il manque Python 3.13 au moteur vocal sur ce système. Ouvre un terminal, lance : {cmd} — puis redémarre Parlà.",
+        "en": "The speech engine needs Python 3.13 on this system. Open a terminal, run: {cmd} — then restart Parlà.",
     },
     "engine_installing": {
         "it": "Primo avvio: installo il motore vocale (qualche minuto)…",

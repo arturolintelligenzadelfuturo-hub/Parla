@@ -83,7 +83,9 @@ def test_no_uv_at_all_raises_a_clear_error(newer_python, monkeypatch):
     monkeypatch.setattr(engine.venv.EnvBuilder, "create", lambda self, target: None)  # no python made
     with pytest.raises(engine.EngineNeedsUv) as err:
         engine.create_venv(lambda m: None)
-    assert "uv" in err.value.hint
+    # Fedora/openSUSE: install the distribution's Python 3.13; elsewhere: get uv (or uv's Python).
+    assert err.value.hint == engine._engine_python_hint()
+    assert "python3.13" in err.value.hint or "python313" in err.value.hint or "uv" in err.value.hint
 
 
 def test_needs_uv_message_in_every_language():

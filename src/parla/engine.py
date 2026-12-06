@@ -136,11 +136,11 @@ class EngineError(RuntimeError):
 
 
 class EngineNeedsUv(EngineError):
-    """The system Python is too new for the engine and uv could not be found or fetched."""
+    """The system Python is too new for the engine; no Python 3.13 and no uv to get one."""
 
     def __init__(self, hint: str, detail: str = "") -> None:
         self.hint = hint
-        super().__init__(f"the speech engine needs uv on this system: {hint}" + (f" ({detail})" if detail else ""))
+        super().__init__(f"the speech engine needs Python 3.13 or uv on this system: {hint}" + (f" ({detail})" if detail else ""))
 
 
 def python_is_tested(version: tuple[int, int] | None = None) -> bool:

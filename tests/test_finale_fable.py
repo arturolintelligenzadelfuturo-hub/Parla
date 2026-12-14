@@ -426,3 +426,37 @@ def test_p16_prerm_does_not_fall_back_to_root():
     assert "echo root" not in text
     assert "SUDO_USER" in text
     assert subprocess.run(["sh", "-n", str(path)]).returncode == 0
+
+
+# ---- P19: worker threads hand Tk work to the main thread through the queue ----
+
+def test_p19_poll_runs_queued_calls_and_survives_their_errors():
+    import queue
+    from parla import gui
+
+    class Stub:
+        results = queue.Queue()
+        busy = True
+        status = None
+
+        class root:
+            @staticmethod
+            def after(ms, fn):
+                pass
+
+        def _write_position(self):
+            pass
+
+        poll = None
+
+    stub, ran = Stub(), []
+    stub.results.put(("call", lambda: 1 / 0))
+    stub.results.put(("call", lambda: ran.append("ok")))
+    gui.App.poll(stub)
+    assert ran == ["ok"]
+
+
+def test_p19_no_tk_call_from_worker_threads():
+    import inspect
+    from parla import gui
+    assert "root.after(0" not in inspect.getsource(gui)

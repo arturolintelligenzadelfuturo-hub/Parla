@@ -841,7 +841,12 @@ class App:
                 kind, value = self.results.get_nowait()
             except queue.Empty:
                 break
-            if kind == "status":
+            if kind == "call":      # a Tk action requested by a worker thread
+                try:
+                    value()
+                except Exception:   # e.g. the diagnostics window was closed meanwhile
+                    pass
+            elif kind == "status":
                 self.show_status(value)
             elif kind == "error":
                 self._flash(f"{L('engine', self.ui)}: {value}")
@@ -990,7 +995,7 @@ class App:
                 newer, url = False, ""
                 msg = (L("upd_norepo", self.ui) if str(exc) == "no repository configured"
                        else L("upd_error", self.ui, e=str(exc)[:80]))
-            self.root.after(0, lambda: (self._flash(msg, 6000), open_path(url) if newer else None))
+            self.results.put(("call", lambda: (self._flash(msg, 6000), open_path(url) if newer else None)))
         threading.Thread(target=work, daemon=True).start()
 
     def doctor(self) -> None:
@@ -1005,7 +1010,7 @@ class App:
         def work():
             from .platforms import parla_command
             out = subprocess.run(parla_command() + ["doctor"], capture_output=True, text=True)
-            self.root.after(0, lambda: (box.delete("1.0", "end"), box.insert("1.0", out.stdout + out.stderr)))
+            self.results.put(("call", lambda: (box.delete("1.0", "end"), box.insert("1.0", out.stdout + out.stderr))))
         threading.Thread(target=work, daemon=True).start()
 
     def show_help(self) -> None:

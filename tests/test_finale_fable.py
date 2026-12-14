@@ -165,3 +165,52 @@ def test_p2_run_refuses_cleanly_when_locked(tmp_path, monkeypatch):
     finally:
         srv.close()
         holder.ipc_close(config.socket_path())
+
+
+# ---- P5: an unusable notes_dir must not make status() fail ----
+
+def test_p5_status_survives_bad_notes_dir(tmp_path):
+    from parla import daemon
+    blocker = tmp_path / "file"
+    blocker.write_text("x")
+    cfg = config.defaults()
+    cfg["general"]["notifications"] = False
+    cfg["meeting"]["notes_dir"] = str(blocker / "sub")      # a file in the way: mkdir fails
+    ctl = daemon.Controller(cfg)
+    st = ctl.status()
+    assert st["state"] == "idle"
+    assert st["notes_dir"] is None
+
+
+# ---- P10: finishing a dictation must not reset a meeting that started meanwhile ----
+
+def test_p10_process_keeps_meeting_state(monkeypatch):
+    from parla import daemon
+    cfg = config.defaults()
+    cfg["general"]["notifications"] = False
+    ctl = daemon.Controller(cfg)
+    ctl.state = "transcribing"
+    ctl.meeting = object()          # a meeting was started in the meantime
+    ctl.state = "meeting"
+    ctl._process(b"")               # "no audio" path, then the finally block
+    assert ctl.state == "meeting"
+    ctl.meeting = None
+    ctl.state = "transcribing"
+    ctl._process(b"")
+    assert ctl.state == "idle"
+
+
+# ---- P18: no hard dependency on signal.SIGUSR1 (missing on Windows) ----
+
+def test_p18_sigusr1_guarded(monkeypatch):
+    import importlib
+    import signal
+    from parla import daemon
+    monkeypatch.delattr(signal, "SIGUSR1")
+    try:
+        mod = importlib.reload(daemon)
+        assert mod.RESTART_SIGNAL is None
+        assert mod.request_restart() is False       # nothing to send: no AttributeError
+    finally:
+        monkeypatch.undo()
+        importlib.reload(daemon)

@@ -215,7 +215,9 @@ class Controller:
             log.exception("unexpected error")
             self._error(repr(exc))
         finally:
-            self.state = "idle"
+            with self._lock:
+                if self.meeting is None:     # a meeting started meanwhile keeps its own state
+                    self.state = "idle"
 
     # ----------------------------------------------------------- language --
     def set_language(self, lang: str | None = None) -> str:
@@ -316,6 +318,12 @@ class Controller:
         except Exception:      # never let the window break the recording
             return ""
 
+    def _notes_dir(self) -> str | None:
+        try:
+            return str(config.notes_dir(self.cfg))
+        except OSError:     # unwritable folder: status must still answer
+            return None
+
     def status(self) -> dict:
         return {
             "face": self.face(),
@@ -336,7 +344,7 @@ class Controller:
             "last_notes_preview": self.last_notes_preview,
             "last_text": self.last_text,
             "last_error": self.last_error,
-            "notes_dir": str(config.notes_dir(self.cfg)),
+            "notes_dir": self._notes_dir(),
         }
 
     def handle(self, request: dict) -> dict:
@@ -493,6 +501,18 @@ def _download_if_needed(controller: Controller) -> None:
     log.info("model %s downloaded", name)
 
 
+# SIGUSR1 asks the main thread to re-exec inside the engine venv (it does not exist on Windows).
+RESTART_SIGNAL = getattr(signal, "SIGUSR1", None)
+
+
+def request_restart() -> bool:
+    if RESTART_SIGNAL is None:
+        log.warning("restart requested but not supported on this system")
+        return False
+    os.kill(os.getpid(), RESTART_SIGNAL)
+    return True
+
+
 def _prepare_engine_locked(controller: Controller) -> None:
     try:
         if not engine.is_installed():
@@ -508,7 +528,7 @@ def _prepare_engine_locked(controller: Controller) -> None:
             try:
                 engine.update(log.info)
                 log.info("restarting with the updated engine")
-                os.kill(os.getpid(), signal.SIGUSR1)
+                request_restart()
                 return
             except engine.EngineError as exc:  # e.g. offline: keep the engine that works
                 log.warning("engine update postponed: %s", exc)
@@ -517,7 +537,7 @@ def _prepare_engine_locked(controller: Controller) -> None:
                 import faster_whisper  # noqa: F401
             except ImportError:
                 log.info("restarting inside the engine venv")
-                os.kill(os.getpid(), signal.SIGUSR1)  # main thread re-execs
+                request_restart()  # main thread re-execs
                 return
         _download_if_needed(controller)
         controller.engine = "loading"
@@ -575,7 +595,8 @@ def run(cfg: dict) -> int:
 
     signal.signal(signal.SIGTERM, shutdown)
     signal.signal(signal.SIGINT, shutdown)
-    signal.signal(signal.SIGUSR1, restart_in_venv)
+    if RESTART_SIGNAL is not None:
+        signal.signal(RESTART_SIGNAL, restart_in_venv)
 
     sock_thread = threading.Thread(
         target=serve_socket, args=(controller, config.socket_path(), stop, srv), daemon=True

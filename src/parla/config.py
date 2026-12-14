@@ -89,8 +89,11 @@ def load(path: Path | None = None) -> dict:
     cfg = defaults()
     path = path or config_path()
     if path.exists():
-        with open(path, "rb") as fh:
-            cfg = _merge(cfg, tomllib.load(fh))
+        try:
+            with open(path, "rb") as fh:
+                cfg = _merge(cfg, tomllib.load(fh))
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
+            raise ConfigError(f"{path} is not valid TOML: {exc}") from exc
     validate(cfg)
     return cfg
 

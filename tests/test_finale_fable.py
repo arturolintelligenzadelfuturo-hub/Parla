@@ -264,3 +264,24 @@ def test_p9_hash_inside_word_is_kept():
     words, fixes = vocab.parse("C# => c sharp\nF#\n# a comment\nword # trailing comment\n  # indented\n")
     assert fixes == [("C#", "c sharp")]
     assert words == ["c sharp", "F#", "word"]
+
+
+# ---- P11: a broken config.toml gives a clear one-line error ----
+
+def test_p11_broken_toml_is_config_error(tmp_path):
+    bad = tmp_path / "config.toml"
+    bad.write_text("[general\nlanguage = \n")
+    with pytest.raises(config.ConfigError) as exc:
+        config.load(bad)
+    assert str(bad) in str(exc.value)
+
+
+def test_p11_cli_prints_one_line(tmp_path, monkeypatch, capsys):
+    from parla import cli
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    bad = config.config_path()
+    bad.parent.mkdir(parents=True, exist_ok=True)
+    bad.write_text("[general\nlanguage = \n")
+    assert cli.main(["daemon"]) == 1
+    err = capsys.readouterr().err.strip()
+    assert err.startswith("config error:") and "\n" not in err

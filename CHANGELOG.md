@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased — finale by Fable
+Fixes from a full code audit (version number unchanged).
+- Meetings: an unexpected error in the speech engine no longer stops the transcription for the rest of
+  the meeting (the chunk is skipped, the error is shown); a failed start no longer leaves a stuck
+  worker or empty notes/audio files behind; starting a meeting while a dictation is being written
+  no longer resets the meeting state.
+- Two services started together no longer steal each other's socket: a lock file makes the second one
+  stop with a clear message, and a service only removes its own socket.
+- Clipboard: "copied" is reported only if xclip / wl-copy really worked.
+- A failing audio callback no longer stops the recorder; the window no longer says "service not
+  running" when the notes folder is not writable.
+- Cleanup: "20 mm" keeps its unit; URLs and e-mail addresses are no longer split or capitalised;
+  "that that" and "had had" are kept.
+- Vocabulary: replacements with a backslash (`C:\Users`) work; `#` inside a word (`C#`) is not a comment.
+- A broken `config.toml` gives a one-line error instead of a traceback.
+- Québec French uses the French texts of the window (and the French language names).
+- Server backend: the API key is never sent to another host after a redirect; a web page (captive
+  portal) or odd JSON answer is an error instead of dictated text; the update check survives odd JSON.
+- Packaging: Arch PKGBUILD finds the source folder whatever its case and no longer hides failing tests;
+  the Debian `prerm` stops only the daemon of the user who removes the package.
+- README: no more "right-click the Parlà icon" (there is no tray icon).
+- The window no longer touches Tk from worker threads (Updates, Diagnostics); `SIGUSR1` is optional
+  so the module loads on Windows.
+- Not done: pinning of Python dependencies.
+
 ## 0.14.4 — 2026-12-05
 Same fix as 0.14.3, which was never published with packages (its automatic tests failed on Fedora):
 the window message now says Python 3.13 is missing and gives the command for the distribution.

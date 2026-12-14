@@ -21,13 +21,14 @@ import urllib.request
 NNBSP = " "  # narrow no-break space used in French typography
 
 FILLERS = {
-    "it": ["ehm+", "uhm+", "ehh+", "ahm+", "mh+", "mm+h*", "hmm+"],
-    "fr": ["euh+", "heu+", "hum+", "hmm+", "mm+h*", "ben euh"],
-    "en": ["uh+", "um+", "erm+", "hmm+", "mm+h*"],
+    "it": ["ehm+", "uhm+", "ehh+", "ahm+", "mh+", "mmm+h*|mm+h+", "hmm+"],
+    "fr": ["euh+", "heu+", "hum+", "hmm+", "mmm+h*|mm+h+", "ben euh"],
+    "en": ["uh+", "um+", "erm+", "hmm+", "mmm+h*|mm+h+"],
 }
 
 # Words that may legitimately appear twice in a row.
-DOUBLE_OK = {"nous", "vous", "che", "là", "si", "sì", "no", "très", "molto", "pian", "piano", "via"}
+DOUBLE_OK = {"nous", "vous", "che", "là", "si", "sì", "no", "très", "molto", "pian", "piano", "via",
+             "that", "had"}
 
 # (spoken phrase regex, replacement). Longer phrases first. Kept conservative
 # to avoid eating real words: e.g. bare "punto" only at the very end.
@@ -142,6 +143,29 @@ def _trailing_point(text: str, word: str, not_after: tuple[str, ...]) -> str:
     return text[:m.start()] + "."
 
 
+# URLs and e-mail addresses must come out exactly as spoken/typed: spacing and capital
+# letters after "?", "." ... inside them would break the link. They are swapped for a
+# placeholder while the text is tidied and put back afterwards.
+_LINK = re.compile(r"(?i)(?:\b[a-z][a-z0-9+.-]*://|\bwww\.)\S*[^\s.,;:!?…)»\]\"']"
+                   r"|[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def _protect(text: str) -> tuple[str, list[str]]:
+    kept: list[str] = []
+
+    def keep(match: re.Match) -> str:
+        kept.append(match.group(0))
+        return "\ue000" + chr(0xE100 + len(kept) - 1) + "\ue001"
+
+    return _LINK.sub(keep, text), kept
+
+
+def _restore(text: str, kept: list[str]) -> str:
+    if not kept:
+        return text
+    return re.sub("\ue000(.)\ue001", lambda m: kept[ord(m.group(1)) - 0xE100], text)
+
+
 def _tidy(text: str) -> str:
     # Horizontal whitespace only; newlines are meaningful.
     text = re.sub(r"[ \t ]+", " ", text)
@@ -219,11 +243,12 @@ def clean(
     text = _remove_stutters(text)
     if spoken_punctuation:
         text = _spoken_punctuation(text, lang)
+    text, kept = _protect(text)
     text = _tidy(text)
     text = _capitalise(text)
     if french_spacing:
         text = typography(text, variant)
-    return text
+    return _restore(text, kept)
 
 
 # ---------------------------------------------------------------- Ollama ---

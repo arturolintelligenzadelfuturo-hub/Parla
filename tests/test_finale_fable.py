@@ -214,3 +214,36 @@ def test_p18_sigusr1_guarded(monkeypatch):
     finally:
         monkeypatch.undo()
         importlib.reload(daemon)
+
+
+# ---- P6: cleanup must keep units, URLs and e-mail addresses ----
+
+@pytest.mark.parametrize("lang", ["it", "fr", "en", "auto"])
+def test_p6_mm_unit_survives(lang):
+    from parla import cleanup
+    out = cleanup.clean("un tubo da 20 mm di diametro", lang)
+    assert "20 mm" in out
+
+
+@pytest.mark.parametrize("lang", ["it", "fr", "en"])
+def test_p6_real_fillers_still_removed(lang):
+    from parla import cleanup
+    assert cleanup.clean("allora mmmh vediamo", lang) == "Allora vediamo"
+    assert "mmm" not in cleanup.clean("ok mmmm va bene", lang)
+
+
+@pytest.mark.parametrize("lang", ["it", "fr", "qc", "en"])
+def test_p6_urls_and_emails_untouched(lang):
+    from parla import cleanup
+    for token in ("http://x.com/?q=ciao", "https://example.org/a.B/c?x=1&y=Z", "www.Example.com/Path?Q=1",
+                  "info@Example.Com"):
+        out = cleanup.clean("vai su " + token + " subito", lang)
+        assert token in out, (lang, out)
+    out = cleanup.clean("scrivi a info@Example.Com. Grazie", "en")
+    assert "info@Example.Com." in out and out.endswith("Grazie")
+
+
+def test_p6_english_legit_doubles():
+    from parla import cleanup
+    assert cleanup.clean("i know that that is true", "en") == "I know that that is true"
+    assert cleanup.clean("she had had enough", "en") == "She had had enough"

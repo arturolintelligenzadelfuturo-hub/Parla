@@ -285,3 +285,14 @@ def test_p11_cli_prints_one_line(tmp_path, monkeypatch, capsys):
     assert cli.main(["daemon"]) == 1
     err = capsys.readouterr().err.strip()
     assert err.startswith("config error:") and "\n" not in err
+
+
+# ---- P12: Québec French uses the French texts ----
+
+def test_p12_qc_falls_back_to_french():
+    from parla import gui, i18n
+    assert i18n.lang_name("fr", "qc") == i18n.lang_name("fr", "fr")
+    assert i18n.lang_name("it", "qc") == i18n.lang_name("it", "fr")
+    key = next(k for k, v in gui.LABELS.items() if v.get("fr") and v["fr"] != v["en"] and "{" not in v["fr"])
+    assert gui.L(key, "qc") == gui.LABELS[key]["fr"]
+    assert gui.L(key, "fr") == gui.LABELS[key]["fr"]

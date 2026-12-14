@@ -141,4 +141,5 @@ def notes_t(key: str, lang: str) -> str:
 
 
 def lang_name(code: str, ui_lang: str) -> str:
-    return LANG_NAMES.get(code, {}).get(ui_lang, code)
+    names = LANG_NAMES.get(code, {})
+    return names.get(ui_lang) or names.get(base_lang(ui_lang)) or code

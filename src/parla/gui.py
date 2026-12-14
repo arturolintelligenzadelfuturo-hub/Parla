@@ -255,7 +255,8 @@ def window_file() -> Path:
 
 
 def L(label_id: str, ui: str, /, **kw) -> str:
-    text = LABELS[label_id].get(ui) or LABELS[label_id]["en"]
+    table = LABELS[label_id]
+    text = table.get(ui) or table.get("fr" if ui == "qc" else ui) or table["en"]
     return text.format(**kw) if kw else text
 
 

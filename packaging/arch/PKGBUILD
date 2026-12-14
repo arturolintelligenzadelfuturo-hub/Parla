@@ -14,17 +14,19 @@ optdepends=('libnotify: desktop notifications'
             'xdotool: paste automatically on X11'
             'libreoffice-writer: PDF meeting notes'
             'ttf-liberation: font used in Word meeting notes')
+checkdepends=('python-pytest' 'python-numpy' 'python-pillow')
 backup=('etc/xdg/autostart/parla.desktop')
 install=parla.install
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
 sha256sums=('SKIP')
 
 check() {
-    cd "$pkgname-$pkgver"
-    python -m pytest -q -p no:cacheprovider tests || echo "tests skipped (install python-pytest to run them)"
+    # the GitHub tarball of the repository "Parla" extracts to Parla-$pkgver (or parla-$pkgver)
+    cd "$srcdir"/[Pp]arla-"$pkgver"
+    python -m pytest -q -p no:cacheprovider tests
 }
 
 package() {
-    cd "$pkgname-$pkgver"
+    cd "$srcdir"/[Pp]arla-"$pkgver"
     sh packaging/install.sh "$pkgdir"
 }

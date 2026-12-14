@@ -401,3 +401,28 @@ def test_p14_updates_latest_non_dict_json(monkeypatch):
     monkeypatch.setattr(updates.urllib.request, "urlopen", lambda req, timeout: Resp())
     with pytest.raises(updates.UpdateError):
         updates.latest("a/b")
+
+
+# ---- P7 / P15 / P16: packaging and documentation ----
+
+ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
+
+
+def test_p7_pkgbuild_robust_and_honest():
+    text = (ROOT / "packaging/arch/PKGBUILD").read_text()
+    assert "|| echo" not in text
+    assert text.count('cd "$srcdir"/[Pp]arla-"$pkgver"') == 2
+    assert 'cd "$pkgname-$pkgver"' not in text
+
+
+def test_p15_readme_has_no_tray_icon_instruction():
+    text = (ROOT / "README.md").read_text()
+    assert "right-click the Parl" not in text
+
+
+def test_p16_prerm_does_not_fall_back_to_root():
+    path = ROOT / "packaging/debian/prerm"
+    text = path.read_text()
+    assert "echo root" not in text
+    assert "SUDO_USER" in text
+    assert subprocess.run(["sh", "-n", str(path)]).returncode == 0

@@ -185,7 +185,7 @@ A LAN server can be any OpenAI-compatible transcription endpoint, for example
 | Dictate from a desktop shortcut | bind `parla toggle` in your desktop's keyboard settings (text goes to the clipboard, or is pasted if `ydotool`/`xdotool` is installed) |
 | Change language | buttons in the window, or `parla lang it\|fr\|qc\|en\|auto` |
 | Paste the last dictation again | `parla paste-last` |
-| Meeting | `parla meeting start "Weekly"` … `parla meeting stop` (or the *Meeting* button / right-click the Parlà icon) |
+| Meeting | `parla meeting start "Weekly"` … `parla meeting stop` (or the *Record meeting* button in the Parlà window) |
 | Notes from a recording | `parla transcribe call.m4a --notes -l fr` |
 | Plain transcription of a file | `parla transcribe memo.ogg` |
 | Settings | `parla config --edit` (`~/.config/parla/config.toml`) |

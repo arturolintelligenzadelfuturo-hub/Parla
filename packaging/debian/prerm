@@ -1,7 +1,17 @@
 #!/bin/sh
 set -e
 if [ "$1" = "remove" ]; then
-    pkill -u "$(logname 2>/dev/null || echo root)" -f "parla daemon" 2>/dev/null || true
+    # Stop the daemon of the user who is removing the package. Under sudo without a tty
+    # logname fails: use SUDO_USER, and never fall back to root (or to every user).
+    parla_user="${SUDO_USER:-$(logname 2>/dev/null || true)}"
+    if [ -n "$parla_user" ] && [ "$parla_user" != "root" ] && parla_uid="$(id -u "$parla_user" 2>/dev/null)"; then
+        if command -v runuser >/dev/null 2>&1 && [ -d "/run/user/$parla_uid" ]; then
+            runuser -u "$parla_user" -- env XDG_RUNTIME_DIR="/run/user/$parla_uid" \
+                systemctl --user stop parla.service >/dev/null 2>&1 || true
+        fi
+        # exact command line only: "parla daemon" or "python -m parla daemon", not any process that mentions it
+        pkill -u "$parla_uid" -f '(^|[ /])parla daemon$' 2>/dev/null || true
+    fi
 fi
 # Bytecode written by Python (e.g. when root ran parla) is not owned by the package.
 if [ -d /usr/lib/parla ]; then

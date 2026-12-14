@@ -95,3 +95,35 @@ def test_p8_reader_survives_callback_error(monkeypatch):
     rec._thread.join(timeout=5)
     rec._proc.wait(timeout=5)
     assert len(got) >= 2
+
+
+# ---- P3: clipboard tool failures must raise, not report "copied" ----
+
+def _linux_with_tool(monkeypatch, tmp_path, script):
+    from parla.platforms import linux
+    tool = tmp_path / "faketool"
+    tool.write_text(script)
+    tool.chmod(0o755)
+    monkeypatch.setattr(linux, "clipboard_cmds", lambda: ([str(tool)], None))
+    return linux.LinuxPlatform()
+
+
+def test_p3_copy_raises_when_tool_fails(monkeypatch, tmp_path):
+    from parla.inject import InjectError
+    plat = _linux_with_tool(monkeypatch, tmp_path, "#!/bin/sh\ncat >/dev/null\nexit 1\n")
+    with pytest.raises(InjectError):
+        plat.copy("ciao")
+
+
+def test_p3_copy_raises_when_tool_dies_before_reading(monkeypatch, tmp_path):
+    from parla.inject import InjectError
+    plat = _linux_with_tool(monkeypatch, tmp_path, "#!/bin/sh\nexit 3\n")
+    with pytest.raises(InjectError):
+        plat.copy("x" * 1_000_000)      # bigger than the pipe buffer: write hits a broken pipe
+
+
+def test_p3_copy_ok_when_tool_succeeds_or_keeps_serving(monkeypatch, tmp_path):
+    plat = _linux_with_tool(monkeypatch, tmp_path, "#!/bin/sh\ncat >/dev/null\nexit 0\n")
+    plat.copy("ciao")
+    plat = _linux_with_tool(monkeypatch, tmp_path, "#!/bin/sh\ncat >/dev/null\nsleep 3\n")
+    plat.copy("ciao")                   # still running after the wait = forked selection server

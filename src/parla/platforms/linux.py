@@ -205,12 +205,19 @@ class LinuxPlatform(Platform):
         # wl-copy / xclip fork to serve the selection; don't wait for them to exit.
         proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         assert proc.stdin
-        proc.stdin.write(text.encode("utf-8"))
-        proc.stdin.close()
         try:
-            proc.wait(timeout=1.5)
+            proc.stdin.write(text.encode("utf-8"))
+            proc.stdin.close()
+        except OSError as exc:      # BrokenPipeError: the tool died before reading
+            proc.kill()
+            proc.wait()
+            raise _inject_error(f"Clipboard tool {cmd[0]} failed: {exc}") from exc
+        try:
+            code = proc.wait(timeout=1.5)
         except subprocess.TimeoutExpired:
-            pass
+            return                  # still running: it forked to serve the selection
+        if code != 0:
+            raise _inject_error(f"Clipboard tool {cmd[0]} failed (exit status {code})")
 
     def read_clipboard(self) -> str | None:
         _, cmd = clipboard_cmds()

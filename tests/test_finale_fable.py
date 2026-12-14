@@ -127,3 +127,41 @@ def test_p3_copy_ok_when_tool_succeeds_or_keeps_serving(monkeypatch, tmp_path):
     plat.copy("ciao")
     plat = _linux_with_tool(monkeypatch, tmp_path, "#!/bin/sh\ncat >/dev/null\nsleep 3\n")
     plat.copy("ciao")                   # still running after the wait = forked selection server
+
+
+# ---- P2: two daemons must not steal each other's socket ----
+
+def test_p2_second_listener_refused_and_first_keeps_socket(tmp_path):
+    from parla.platforms.linux import LinuxPlatform
+    addr = tmp_path / "control.sock"
+    first, second = LinuxPlatform(), LinuxPlatform()
+    srv1 = first.ipc_listen(addr)
+    ino = os.stat(addr).st_ino
+    with pytest.raises(OSError, match="already running"):
+        second.ipc_listen(addr)
+    assert os.stat(addr).st_ino == ino
+    second.ipc_close(addr)                  # not the owner: must not delete the socket
+    assert addr.exists()
+    srv1.close()
+    first.ipc_close(addr)
+    assert not addr.exists()
+    # after a clean shutdown a new daemon can start
+    srv3 = second.ipc_listen(addr)
+    srv3.close()
+    second.ipc_close(addr)
+
+
+def test_p2_run_refuses_cleanly_when_locked(tmp_path, monkeypatch):
+    from parla import daemon
+    from parla.platforms.linux import LinuxPlatform
+    monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "c"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "d"))
+    holder = LinuxPlatform()
+    srv = holder.ipc_listen(config.socket_path())
+    monkeypatch.setattr(daemon, "is_running", lambda: False)    # the race: ping saw nothing yet
+    try:
+        assert daemon.run(config.defaults()) == 1
+    finally:
+        srv.close()
+        holder.ipc_close(config.socket_path())

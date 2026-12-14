@@ -8,6 +8,7 @@ xdg-open, and optional key tools (ydotool, xdotool, wtype). Parlà never reads
 
 from __future__ import annotations
 
+import fcntl
 import os
 import shutil
 import socket
@@ -118,6 +119,8 @@ class LinuxPlatform(Platform):
 
     def __init__(self) -> None:
         self._last_notification: str | None = None
+        self._ipc_lock = None           # lock file held while this process owns the socket
+        self._ipc_inode: int | None = None
 
     # ------------------------------------------------------------- paths ---
     def config_home(self) -> Path:
@@ -287,15 +290,31 @@ class LinuxPlatform(Platform):
 
     # --------------------------------------------------------------- IPC ---
     def ipc_listen(self, address: Path) -> socket.socket:
+        # A lock file held for the daemon's whole life makes a second daemon refuse to start
+        # instead of replacing the first one's socket (two daemons started together).
+        lock = open(address.with_name(address.name + ".lock"), "a")
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            lock.close()
+            raise OSError("another Parlà service is already running (lock held: "
+                          f"{lock.name})") from exc
         # Bind under a temporary name and rename once listening: whoever sees the
         # socket file can connect to it straight away (no "connection refused" race).
         tmp = address.with_name(address.name + ".new")
         tmp.unlink(missing_ok=True)
         srv = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
-        srv.bind(str(tmp))
-        os.chmod(tmp, 0o600)
-        srv.listen(8)
-        os.replace(tmp, address)
+        try:
+            srv.bind(str(tmp))
+            os.chmod(tmp, 0o600)
+            srv.listen(8)
+            inode = os.stat(tmp).st_ino
+            os.replace(tmp, address)
+        except OSError:
+            srv.close()
+            lock.close()
+            raise
+        self._ipc_lock, self._ipc_inode = lock, inode
         return srv
 
     def ipc_connect(self, address: Path, timeout: float) -> socket.socket:
@@ -309,7 +328,16 @@ class LinuxPlatform(Platform):
         return sock
 
     def ipc_close(self, address: Path) -> None:
-        address.unlink(missing_ok=True)
+        # only remove a socket this process created (never another daemon's)
+        if self._ipc_lock is None:
+            return
+        try:
+            if os.stat(address).st_ino == self._ipc_inode:
+                address.unlink(missing_ok=True)
+        except FileNotFoundError:
+            pass
+        self._ipc_lock.close()          # releases the lock
+        self._ipc_lock = self._ipc_inode = None
 
     # ---------------------------------------------------------- autostart ---
     # The package installs /etc/xdg/autostart/parla.desktop; a user turns it off with a

@@ -366,11 +366,12 @@ class Controller:
 
 # ------------------------------------------------------------------ socket --
 
-def serve_socket(controller: Controller, path: Path, stop: threading.Event) -> None:
+def serve_socket(controller: Controller, path: Path, stop: threading.Event, srv=None) -> None:
     from .platforms import current
 
     plat = current()
-    srv = plat.ipc_listen(path)  # Unix socket on Linux (see platforms/)
+    if srv is None:
+        srv = plat.ipc_listen(path)  # Unix socket on Linux (see platforms/)
     srv.settimeout(0.5)
     while not stop.is_set():
         try:
@@ -553,6 +554,14 @@ def run(cfg: dict) -> int:
     if is_running():
         log.info("already running")
         return 0
+    from .platforms import current
+    try:
+        # listen before anything else: a second daemon started at the same moment must refuse here
+        srv = current().ipc_listen(config.socket_path())
+    except OSError as exc:
+        log.error("cannot start: %s", exc)
+        print(f"parla: {exc}", file=sys.stderr)
+        return 1
     controller = Controller(cfg)
     stop = threading.Event()
     reexec = threading.Event()
@@ -569,7 +578,7 @@ def run(cfg: dict) -> int:
     signal.signal(signal.SIGUSR1, restart_in_venv)
 
     sock_thread = threading.Thread(
-        target=serve_socket, args=(controller, config.socket_path(), stop), daemon=True
+        target=serve_socket, args=(controller, config.socket_path(), stop, srv), daemon=True
     )
     sock_thread.start()
     threading.Thread(target=_prepare_engine, args=(controller,), daemon=True).start()

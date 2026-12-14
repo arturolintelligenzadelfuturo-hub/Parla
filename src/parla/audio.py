@@ -10,6 +10,7 @@ from __future__ import annotations
 import array
 import collections
 import io
+import logging
 import math
 import shutil
 import subprocess
@@ -17,6 +18,7 @@ import threading
 import wave
 from typing import Callable
 
+log = logging.getLogger("parla")
 
 SAMPLE_WIDTH = 2  # bytes, s16le
 CHANNELS = 1
@@ -185,7 +187,10 @@ class Recorder:
                 else:
                     chunk = None
             if chunk is not None:
-                self.on_chunk(chunk)
+                try:
+                    self.on_chunk(chunk)
+                except Exception:   # a callback bug must not stop the recording
+                    log.exception("audio: on_chunk callback failed")
 
     def stop(self) -> bytes:
         """Stop recording and return all captured PCM.
@@ -458,10 +463,13 @@ class MixRecorder:
         del self._pending[:size], self._pending_mic[:size], self._pending_out[:size]
         if not chunk:
             return
-        if self.on_tracks:
-            self.on_tracks(chunk, mic, out)
-        elif self.on_chunk:
-            self.on_chunk(chunk)
+        try:
+            if self.on_tracks:
+                self.on_tracks(chunk, mic, out)
+            elif self.on_chunk:
+                self.on_chunk(chunk)
+        except Exception:   # a callback bug must not stop the recording
+            log.exception("audio: chunk callback failed")
 
     def _housekeeping(self) -> None:
         next_scan = self._time() + self.rescan

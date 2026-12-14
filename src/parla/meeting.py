@@ -526,7 +526,18 @@ class MeetingSession:
         self._write_live()
         self._worker.start()
         self._t0 = time.monotonic()
-        self._recorder.start()
+        try:
+            self._recorder.start()
+        except Exception:
+            # do not leak the worker thread or leave empty notes/audio files behind
+            self._queue.put(None)
+            self._worker.join(timeout=2)
+            if self._wav is not None:
+                self._wav.close()
+                self._wav = None
+            for suffix in (".wav", ".md"):
+                self.path.with_suffix(suffix).unlink(missing_ok=True)
+            raise
         if isinstance(self._recorder, audio.MixRecorder):
             log.info("meeting: recording microphone=%s, outputs=%s", self._recorder.use_mic,
                      ", ".join(self._recorder.system_sources) or "none")
@@ -586,7 +597,16 @@ class MeetingSession:
             start, pcm, tracks = item
             if audio.is_silence(pcm):
                 continue
-            new = self._process(start, pcm, tracks)
+            try:
+                new = self._process(start, pcm, tracks)
+            except Exception as exc:    # a backend bug must not kill the worker: the meeting goes on
+                log.exception("meeting: chunk at %.0fs not transcribed", start)
+                if self.on_error:
+                    try:
+                        self.on_error(str(exc))
+                    except Exception:
+                        log.exception("meeting: on_error callback failed")
+                continue
             if new:
                 with self._lock:
                     self.segments.extend(new)

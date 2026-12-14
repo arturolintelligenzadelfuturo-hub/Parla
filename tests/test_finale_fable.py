@@ -1,0 +1,97 @@
+"""Regression tests for the "finale by Fable" audit fixes (P1 ... P19)."""
+import array
+import glob
+import os
+import subprocess
+import sys
+import threading
+import time
+
+import pytest
+
+from parla import audio, config, meeting, stt
+
+RATE = 16000
+
+
+def loud(seconds=2, amp=8000):
+    return array.array("h", [amp, -amp] * int(RATE * seconds)).tobytes()
+
+
+def make_cfg(tmp_path, **meeting_opts):
+    cfg = config.defaults()
+    cfg["meeting"]["notes_dir"] = str(tmp_path / "notes")
+    cfg["meeting"].update(meeting_opts)
+    return cfg
+
+
+# ---- P1: unexpected backend exceptions must not kill the meeting worker ----
+
+class BoomOnce(stt.Backend):
+    def __init__(self):
+        self.calls = 0
+
+    def transcribe(self, wav, language, context="", words=False):
+        self.calls += 1
+        if self.calls == 1:
+            raise RuntimeError("CTranslate2 failure")
+        return stt.Result("hello world")
+
+
+def test_p1_worker_survives_unexpected_backend_exception(tmp_path):
+    errs = []
+    backend = BoomOnce()
+    s = meeting.MeetingSession(make_cfg(tmp_path), backend, "t", on_error=errs.append)
+    s._worker.start()
+    for _ in range(3):
+        s._enqueue(loud())
+    time.sleep(0.5)
+    assert s._worker.is_alive()
+    assert any("CTranslate2" in e for e in errs)
+    s._queue.put(None)
+    s._worker.join(timeout=3)
+    assert backend.calls == 3
+    assert len(s.segments) == 2
+
+
+# ---- P4: a failing recorder must not leak the worker thread or files ----
+
+def test_p4_failed_start_cleans_up(tmp_path, monkeypatch):
+    class BadRec:
+        def __init__(self, *a, **k):
+            pass
+
+        def start(self):
+            raise audio.AudioError("no microphone")
+
+    monkeypatch.setattr(audio, "Recorder", BadRec)
+    cfg = make_cfg(tmp_path, keep_audio=True, source="mic")
+    n0 = threading.active_count()
+    s = meeting.MeetingSession(cfg, stt.Backend(), "t")
+    with pytest.raises(audio.AudioError):
+        s.start()
+    time.sleep(0.2)
+    assert threading.active_count() == n0
+    assert glob.glob(str(tmp_path / "notes" / "*")) == []
+    assert s._wav is None
+
+
+# ---- P8: an on_chunk exception must not kill the reader thread ----
+
+def test_p8_reader_survives_callback_error(monkeypatch):
+    monkeypatch.setattr(audio, "recorder_command", lambda *a, **k: ["true"])
+    got = []
+
+    def cb(chunk):
+        got.append(chunk)
+        if len(got) == 1:
+            raise ValueError("callback bug")
+
+    rec = audio.Recorder("auto", RATE, 0.01, cb)
+    rec.cmd = [sys.executable, "-c",
+               "import sys,time\nfor i in range(5):\n sys.stdout.buffer.write(b'\\x01\\x02'*400);"
+               "sys.stdout.buffer.flush();time.sleep(0.05)"]
+    rec.start()
+    rec._thread.join(timeout=5)
+    rec._proc.wait(timeout=5)
+    assert len(got) >= 2

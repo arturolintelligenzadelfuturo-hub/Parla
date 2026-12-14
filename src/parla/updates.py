@@ -41,6 +41,8 @@ def latest(repo: str = "", timeout: float = 8) -> tuple[str, str]:
             data = json.loads(resp.read(200_000).decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
         raise UpdateError(str(exc)) from exc
+    if not isinstance(data, dict):
+        raise UpdateError("unexpected answer from GitHub")
     tag = str(data.get("tag_name") or "")
     url = str(data.get("html_url") or "")
     # GitHub owner/repo names are case-insensitive, and the API answers with the

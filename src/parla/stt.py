@@ -12,10 +12,12 @@ from pathlib import Path
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import tempfile
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from dataclasses import dataclass
@@ -317,6 +319,21 @@ class FasterWhisperBackend(Backend):
                                  seg.text.strip()) for seg in segments])
 
 
+class _SameHostRedirect(urllib.request.HTTPRedirectHandler):
+    """Follow redirects only within the same host: the API key must not leave the server
+    the user configured."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old = urllib.parse.urlsplit(req.full_url)
+        new = urllib.parse.urlsplit(urllib.parse.urljoin(req.full_url, newurl))
+        if (new.scheme, new.netloc.lower()) != (old.scheme, old.netloc.lower()):
+            return None         # urllib then raises HTTPError for the redirect
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_OPENER = urllib.request.build_opener(_SameHostRedirect)
+
+
 class ServerBackend(Backend):
     """OpenAI-compatible /v1/audio/transcriptions endpoint.
 
@@ -370,8 +387,12 @@ class ServerBackend(Backend):
         if self.api_key:
             req.add_header("Authorization", f"Bearer {self.api_key}")
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            with _OPENER.open(req, timeout=self.timeout) as resp:
                 raw = resp.read().decode("utf-8")
+                ctype = resp.headers.get_content_type() if resp.headers else ""
+            if ctype == "text/html":
+                raise STTError(f"{self.url} answered with a web page, not a transcription "
+                               "(captive portal or wrong address?)")
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", "replace")[:300]
             raise STTError(f"Server error {exc.code}: {detail}") from exc
@@ -384,7 +405,12 @@ class ServerBackend(Backend):
         try:
             data = json.loads(raw)
         except json.JSONDecodeError:
+            if re.match(r"\s*<(?:!doctype|html|head|body)\b", raw, re.I):
+                raise STTError("the server answered with a web page, not a transcription "
+                               "(captive portal or wrong address?)") from None
             return Result(text=raw.strip())
+        if not isinstance(data, dict):
+            raise STTError("unexpected answer from the transcription server")
         lang = data.get("language")
         # Some servers return full names ("italian"); normalise to ISO codes.
         names = {"italian": "it", "french": "fr", "english": "en"}

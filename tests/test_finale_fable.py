@@ -296,3 +296,108 @@ def test_p12_qc_falls_back_to_french():
     key = next(k for k, v in gui.LABELS.items() if v.get("fr") and v["fr"] != v["en"] and "{" not in v["fr"])
     assert gui.L(key, "qc") == gui.LABELS[key]["fr"]
     assert gui.L(key, "fr") == gui.LABELS[key]["fr"]
+
+
+# ---- P13: the API key must not follow a redirect to another host ----
+
+def _serve(handler_cls):
+    import socketserver
+    srv = socketserver.TCPServer(("127.0.0.1", 0), handler_cls)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv
+
+
+def test_p13_authorization_not_sent_to_other_host():
+    import http.server
+    seen = {}
+
+    class Target(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen["auth"] = self.headers.get("Authorization")
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"text":"ok"}')
+
+        do_POST = do_GET
+
+        def log_message(self, *a):
+            pass
+
+    target = _serve(Target)
+
+    class Redirector(Target):
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            self.send_response(302)
+            self.send_header("Location", "http://localhost:%d/x" % target.server_address[1])
+            self.end_headers()
+
+    first = _serve(Redirector)
+    try:
+        be = stt.ServerBackend("http://127.0.0.1:%d/v1/audio/transcriptions" % first.server_address[1],
+                               "m", api_key="SECRET-KEY")
+        with pytest.raises(stt.STTError):
+            be.transcribe(b"RIFF", "it")
+        assert "auth" not in seen
+    finally:
+        first.shutdown()
+        target.shutdown()
+
+
+def test_p13_same_host_redirect_still_works():
+    import http.server
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            if self.path.endswith("/old"):
+                self.send_response(302)
+                self.send_header("Location", "/v1/new")
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"text":"ciao"}')
+
+        do_GET = do_POST        # urllib follows a 302 of a POST with a GET
+
+        def log_message(self, *a):
+            pass
+
+    srv = _serve(H)
+    try:
+        be = stt.ServerBackend("http://127.0.0.1:%d/v1/old" % srv.server_address[1], "m", api_key="K")
+        assert be.transcribe(b"RIFF", "it").text == "ciao"
+    finally:
+        srv.shutdown()
+
+
+# ---- P14: a web page (captive portal) is not dictated text; updates survive odd JSON ----
+
+def test_p14_html_response_is_an_error():
+    with pytest.raises(stt.STTError):
+        stt.ServerBackend.parse_response("<!DOCTYPE html><html><body>Please log in</body></html>")
+    with pytest.raises(stt.STTError):
+        stt.ServerBackend.parse_response("  <html><head></head></html>")
+    with pytest.raises(stt.STTError):
+        stt.ServerBackend.parse_response("[1, 2]")
+    assert stt.ServerBackend.parse_response("ciao a tutti\n").text == "ciao a tutti"
+    assert stt.ServerBackend.parse_response('{"text": "ok"}').text == "ok"
+
+
+def test_p14_updates_latest_non_dict_json(monkeypatch):
+    from parla import updates
+
+    class Resp:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, n):
+            return b"[1, 2, 3]"
+
+    monkeypatch.setattr(updates.urllib.request, "urlopen", lambda req, timeout: Resp())
+    with pytest.raises(updates.UpdateError):
+        updates.latest("a/b")

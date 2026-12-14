@@ -58,7 +58,8 @@ def parse(text: str) -> tuple[list[str], list[tuple[str, str]]]:
     words: list[str] = []
     fixes: list[tuple[str, str]] = []
     for raw in text.splitlines():
-        line = raw.split("#", 1)[0].strip() if not raw.lstrip().startswith("#") else ""
+        # "#" starts a comment at the line start or after a space, not inside a word ("C#")
+        line = re.split(r"(?:^|\s)#", raw, maxsplit=1)[0].strip()
         if not line:
             continue
         if "=>" in line:
@@ -98,5 +99,5 @@ class Vocabulary:
     def apply(self, text: str) -> str:
         self.refresh()
         for wrong, right in self.fixes:
-            text = re.sub(r"(?i)(?<!\w)" + re.escape(wrong) + r"(?!\w)", right, text)
+            text = re.sub(r"(?i)(?<!\w)" + re.escape(wrong) + r"(?!\w)", lambda _m, r=right: r, text)
         return text

@@ -247,3 +247,20 @@ def test_p6_english_legit_doubles():
     from parla import cleanup
     assert cleanup.clean("i know that that is true", "en") == "I know that that is true"
     assert cleanup.clean("she had had enough", "en") == "She had had enough"
+
+
+# ---- P9: vocabulary replacement is literal; '#' only starts a comment after whitespace ----
+
+def test_p9_backslash_in_replacement():
+    from parla import vocab
+    v = vocab.Vocabulary.__new__(vocab.Vocabulary)
+    v.fixes = [("foo", "C:\\Users\\me"), ("bar", "\\1 x")]
+    v.refresh = lambda: None
+    assert v.apply("say foo and bar") == "say C:\\Users\\me and \\1 x"
+
+
+def test_p9_hash_inside_word_is_kept():
+    from parla import vocab
+    words, fixes = vocab.parse("C# => c sharp\nF#\n# a comment\nword # trailing comment\n  # indented\n")
+    assert fixes == [("C#", "c sharp")]
+    assert words == ["c sharp", "F#", "word"]

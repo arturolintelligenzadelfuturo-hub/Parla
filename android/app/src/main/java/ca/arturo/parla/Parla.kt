@@ -73,6 +73,8 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
         fun onLevel(level: Float, mood: Recorder.Meter.Mood) {}
         fun onText(text: String)
         fun onMessage(message: String)
+        /** False for a password or private field: the text is not kept as "last text". */
+        fun keepsHistory(): Boolean = true
     }
 
     var state = State.IDLE
@@ -127,7 +129,7 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
             Parla.main.post {
                 set(State.IDLE)
                 result.onSuccess { text ->
-                    Parla.setLastText(ctx, text)
+                    if (listener.keepsHistory()) Parla.setLastText(ctx, text)
                     listener.onText(text)
                 }.onFailure { listener.onMessage(it.message ?: "") }
             }

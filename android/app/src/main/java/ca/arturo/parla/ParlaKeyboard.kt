@@ -45,7 +45,7 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
         left.addView(key("🌐") { switchKeyboard() }, LinearLayout.LayoutParams(-1, dp(52f)).apply { topMargin = dp(8f) })
         row.addView(left, LinearLayout.LayoutParams(0, -2, 1f))
 
-        logo = WaveLogoView(this).apply { setOnClickListener { dictation.toggle() } }
+        logo = WaveLogoView(this).apply { setOnClickListener { toggle() } }
         row.addView(logo, LinearLayout.LayoutParams(dp(124f), dp(124f)).apply { leftMargin = dp(10f); rightMargin = dp(10f) })
 
         val right = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -58,6 +58,21 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
         root.addView(space, LinearLayout.LayoutParams(-1, dp(46f)).apply { topMargin = dp(10f) })
         refresh()
         return root
+    }
+
+    /** The field the dictation started in: the text goes there and nowhere else. */
+    private var target: String? = null
+    private var targetPrivate = false
+
+    private fun fieldKey(info: EditorInfo?): String? =
+        info?.let { "${it.packageName}/${it.fieldId}/${it.inputType}" }
+
+    private fun toggle() {
+        if (dictation.state == Dictation.State.IDLE) {
+            target = fieldKey(currentInputEditorInfo)
+            targetPrivate = isPrivate(currentInputEditorInfo)
+        }
+        dictation.toggle()
     }
 
     private fun key(label: String, repeat: Boolean = false, action: () -> Unit): TextView =
@@ -154,7 +169,30 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
         }
     }
 
+    override fun keepsHistory(): Boolean = !targetPrivate
+
+    private fun isPrivate(info: EditorInfo?): Boolean {
+        if (info == null) return false
+        val type = info.inputType
+        val cls = type and android.text.InputType.TYPE_MASK_CLASS
+        val variation = type and android.text.InputType.TYPE_MASK_VARIATION
+        val password = (cls == android.text.InputType.TYPE_CLASS_TEXT && variation in setOf(
+            android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD,
+            android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+            android.text.InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)) ||
+            (cls == android.text.InputType.TYPE_CLASS_NUMBER &&
+                variation == android.text.InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+        val incognito = (info.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) != 0
+        return password || incognito
+    }
+
     override fun onText(text: String) {
+        // Closed the keyboard or moved to another field (or app) while transcribing:
+        // never type the dictation somewhere else.
+        if (target == null || fieldKey(currentInputEditorInfo) != target) {
+            if (::status.isInitialized) status.text = t("field_changed")
+            return
+        }
         val ic = currentInputConnection ?: return
         // A space before, unless the text starts a line or already follows one (the desktop adds one after).
         val before = ic.getTextBeforeCursor(1, 0)?.toString() ?: ""

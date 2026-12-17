@@ -69,6 +69,10 @@ object I18n {
             "To dictate in any app, turn on the Parlà keyboard: Settings > System > Keyboards."),
         "keyboard_open" to tr("Attiva la tastiera", "Activer le clavier", "Turn on the keyboard"),
         "keyboard_switch" to tr("Scegli tastiera", "Choisir le clavier", "Pick keyboard"),
+        "field_changed" to tr(
+            "Testo non inserito: il campo è cambiato. Lo trovi nell'app Parlà.",
+            "Texte non inséré : le champ a changé. Tu le retrouves dans l'app Parlà.",
+            "Text not inserted: the field changed. You will find it in the Parlà app."),
         "keyboard_hint" to tr("Tocca il logo e parla", "Touche le logo et parle", "Tap the logo and speak"),
         "keyboard_open_app" to tr(
             "Apri Parlà una volta per consentire il microfono e scaricare il modello.",

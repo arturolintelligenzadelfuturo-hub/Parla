@@ -134,12 +134,25 @@ class Recorder(
     }
 
     companion object {
-        /** Same threshold as the desktop (audio.is_silence). */
-        fun isSilence(samples: FloatArray, threshold: Float = 0.006f): Boolean {
+        /**
+         * Same rule as the desktop (audio.is_silence): judged on short frames (~0.13 s), not on
+         * the average of the whole piece, so a few seconds of soft voice in a 30 s meeting
+         * chunk are not thrown away. About 0.4 s above the threshold counts as speech.
+         */
+        fun isSilence(samples: FloatArray, threshold: Float = 0.006f, frame: Int = 2048, minFrames: Int = 3): Boolean {
             if (samples.isEmpty()) return true
-            var sum = 0.0
-            for (v in samples) sum += v * v
-            return sqrt(sum / samples.size) < threshold
+            var loud = 0
+            var frames = 0
+            var i = 0
+            while (i < samples.size) {
+                val end = minOf(samples.size, i + frame)
+                var sum = 0.0
+                for (j in i until end) sum += samples[j] * samples[j]
+                if (sqrt(sum / (end - i)) >= threshold) loud++
+                frames++
+                i = end
+            }
+            return loud < minOf(minFrames, frames)
         }
     }
 }

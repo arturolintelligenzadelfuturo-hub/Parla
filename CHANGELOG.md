@@ -17,6 +17,13 @@ Update
 - After a package update the service of the previous version kept running (old engine, no Parakeet
   download): the package now stops it, and the window restarts a service from an older Parlà by itself.
 
+Automatic updates
+- Once a day Parlà looks at the GitHub releases. A newer version is downloaded for this Linux (.deb, .rpm
+  or Arch package), checked against the SHA-256 the release publishes, and installed only when you press
+  "Installa ora" (the system asks your password; the package is checked again as root just before).
+  "Più tardi" and "Salta questa versione" are there too; never during a dictation or a meeting.
+  Turn it off from the ⋯ menu (Aggiornamenti automatici) or with [updates] auto = false.
+
 New window (variant B)
 - Midnight-blue background, the cyan of the logo's wave as the only accent, "Parlà" at the top.
 - Six controls in sight: language, ⋯ menu, Dettatura | Riunione, the big button, Copia, Note, Vocabolario.

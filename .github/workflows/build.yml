@@ -62,7 +62,7 @@ jobs:
         with:
           go-version: stable
       - name: Install nfpm
-        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@latest
+        run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.49.2   # pinned: the Go checksum database verifies it
       - name: Build .deb (Debian, Ubuntu, Mint)
         run: sh build-deb.sh
       - name: Build .rpm (Fedora) and Arch package

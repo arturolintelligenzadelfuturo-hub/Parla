@@ -107,3 +107,8 @@ document = true
 pdf = true
 # Longest wait for the Ollama summary, per part of the meeting (seconds).
 summary_timeout = 900
+
+[updates]
+# Once a day, check the GitHub releases for a newer Parlà. If there is one, the package is
+# downloaded and checked (SHA-256); it is installed only when you say yes (password asked).
+auto = true

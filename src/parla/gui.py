@@ -21,9 +21,11 @@ import hashlib
 import math
 import os
 import queue
+import shutil
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 from . import APP_NAME, __version__, config
@@ -136,10 +138,27 @@ LABELS = {
     "doctor": {"it": "Diagnosi", "fr": "Diagnostic", "en": "Diagnostics"},
     "log": {"it": "Log", "fr": "Journal", "en": "Log"},
     "updates": {"it": "Aggiornamenti", "fr": "Mises à jour", "en": "Updates"},
-    "tip_updates": {"it": "Controlla su GitHub se c'è una versione nuova (solo quando premi, nessun dato inviato).",
-                    "fr": "Vérifie sur GitHub s'il y a une nouvelle version (seulement quand tu cliques, aucune donnée envoyée).",
-                    "en": "Check GitHub for a newer version (only when you click, no data sent)."},
+    "tip_updates": {"it": "Controlla su GitHub se c'è una versione nuova (da solo una volta al giorno, se attivo; nessun dato tuo inviato).",
+                    "fr": "Vérifie sur GitHub s'il y a une nouvelle version (tout seul une fois par jour, si activé ; aucune donnée envoyée).",
+                    "en": "Check GitHub for a newer version (once a day by itself, if on; none of your data is sent)."},
     "upd_checking": {"it": "Controllo…", "fr": "Vérification…", "en": "Checking…"},
+    "upd_available": {"it": "C'è Parlà {v}: menu ⋯ > Aggiornamenti", "fr": "Parlà {v} est sortie : menu ⋯ > Mises à jour",
+                      "en": "Parlà {v} is out: ⋯ menu > Updates"},
+    "upd_auto": {"it": "Aggiornamenti automatici", "fr": "Mises à jour automatiques", "en": "Automatic updates"},
+    "upd_downloading": {"it": "Scarico Parlà {v}…", "fr": "Je télécharge Parlà {v}…", "en": "Downloading Parlà {v}…"},
+    "upd_ready_title": {"it": "Parlà {v} è pronta", "fr": "Parlà {v} est prête", "en": "Parlà {v} is ready"},
+    "upd_ready_body": {"it": "La nuova versione è scaricata e controllata (SHA-256).\nInstallarla adesso? Il sistema ti chiederà la password.",
+                       "fr": "La nouvelle version est téléchargée et vérifiée (SHA-256).\nL'installer maintenant ? Le système te demandera le mot de passe.",
+                       "en": "The new version is downloaded and checked (SHA-256).\nInstall it now? The system will ask for your password."},
+    "upd_install": {"it": "Installa ora", "fr": "Installer", "en": "Install now"},
+    "upd_later": {"it": "Più tardi", "fr": "Plus tard", "en": "Later"},
+    "upd_skip": {"it": "Salta questa versione", "fr": "Ignorer cette version", "en": "Skip this version"},
+    "upd_installing": {"it": "Installo l'aggiornamento…", "fr": "J'installe la mise à jour…", "en": "Installing the update…"},
+    "upd_done": {"it": "Aggiornata a {v}: riavvio Parlà…", "fr": "Mise à jour {v} faite : je relance Parlà…",
+                 "en": "Updated to {v}: restarting Parlà…"},
+    "upd_failed": {"it": "Installazione non riuscita: puoi farla dal terminale con: {cmd}",
+                   "fr": "Installation impossible : fais-la dans le terminal avec : {cmd}",
+                   "en": "Install failed: in a terminal, run: {cmd}"},
     "upd_none": {"it": "Hai già l'ultima versione ({v})", "fr": "Tu as déjà la dernière version ({v})",
                  "en": "You have the latest version ({v})"},
     "upd_new": {"it": "Nuova versione {v}: apro la pagina per scaricarla", "fr": "Nouvelle version {v} : j'ouvre la page de téléchargement",
@@ -270,6 +289,8 @@ LISTEN_STYLE = os.environ.get("PARLA_LISTEN_STYLE", "logo-radiale")
 MOOD_SETTLE = 0.7   # a new voice mood must last this long before the window shows it
 MOOD_HOLD = 1.5     # ...and the shown one stays at least this long
 LABEL_HOLD = 1.0    # the status line ("Trascrivo…", "Pronto") stays at least this long
+AUTO_UPDATE_FIRST_MS = 30_000        # first automatic update check, after the window settled
+AUTO_UPDATE_EVERY_MS = 3600_000      # then look every hour whether a daily check is due
 LOGO_BARS = 76            # bars around the logo (logo-radiale)
 LOGO_BAR_GAP = 9          # space between the logo's edge and the bars
 LOGO_BAR_MAX = 20         # longest bar, px
@@ -357,6 +378,21 @@ def window_file() -> Path:
 def L(label_id: str, ui: str, /, **kw) -> str:
     text = LABELS[label_id].get(ui) or LABELS[label_id]["en"]
     return text.format(**kw) if kw else text
+
+
+def installed_from_package() -> bool:
+    """True when this Parlà came from the .deb/.rpm/Arch package (not a source checkout)."""
+    here = Path(__file__).resolve()
+    return str(here).startswith(("/usr/lib/", "/usr/share/", "/opt/"))
+
+
+def log_line(text: str) -> None:
+    """One line in Parlà's log (the window has no logger of its own)."""
+    try:
+        with open(log_path(), "a", encoding="utf-8") as fh:
+            fh.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} INFO window: {text}\n")
+    except OSError:
+        pass
 
 
 def open_path(path: Path | str) -> None:
@@ -776,6 +812,7 @@ class App:
         root.protocol("WM_DELETE_WINDOW", self.close)
         threading.Thread(target=self._ensure_service, daemon=True).start()
         root.after(300, self.poll)
+        root.after(AUTO_UPDATE_FIRST_MS, self._auto_update_tick)
 
     def _load_ui(self) -> dict:
         """The embossed images of data/ui (tools/make_reload.py); {} when missing (flat look)."""
@@ -1058,6 +1095,9 @@ class App:
         menu.add_command(label=L("log", ui), command=lambda: open_path(log_path()))
         menu.add_command(label=L("help_menu", ui), command=self.show_help)
         menu.add_command(label=f"{L('updates', ui)} · v{__version__}", command=self.check_updates)
+        from . import updates
+        self.auto_upd_var = self.tk.BooleanVar(value=updates.auto_enabled(self.cfg))
+        menu.add_checkbutton(label=L("upd_auto", ui), variable=self.auto_upd_var, command=self.toggle_auto_updates)
         menu.add_separator()
         menu.add_command(label=L("coffee", ui), command=self.donate, foreground=C["gold"],
                          **({"image": self._cup, "compound": "left"} if self._cup is not None else {}))
@@ -1454,21 +1494,168 @@ class App:
     def open_notes(self) -> None:
         open_path(self.notes_folder())
 
-    def check_updates(self) -> None:
+    # ------------------------------------------------------------ updates --
+    def toggle_auto_updates(self) -> None:
+        on = bool(self.auto_upd_var.get())
+        self.cfg.setdefault("updates", {})["auto"] = on
+        try:
+            config.save_value("updates", "auto", "true" if on else "false")
+        except OSError:
+            pass
+
+    def _auto_update_tick(self) -> None:
+        """Every hour: if automatic updates are on and a day has passed, look for a new release."""
         from . import updates
 
-        self._flash(L("upd_checking", self.ui), 8000)
+        self.root.after(AUTO_UPDATE_EVERY_MS, self._auto_update_tick)
+        if updates.auto_enabled(self.cfg) and updates.due(updates.load_state()):
+            self.check_updates(manual=False)
+
+    def check_updates(self, manual: bool = True) -> None:
+        """Ask GitHub for the latest release; a newer one is downloaded, checked and offered."""
+        from . import distro, updates
+
+        if getattr(self, "_upd_busy", False):
+            return
+        self._upd_busy = True
+        if manual:
+            self._flash(L("upd_checking", self.ui), 8000)
+
+        def say(msg, ms=6000):
+            self.root.after(0, lambda: self._flash(msg, ms))
 
         def work():
             try:
-                newer, version, url = updates.check()
-                msg = L("upd_new" if newer else "upd_none", self.ui, v=version if newer else __version__)
+                rel = updates.release()
+                updates.save_state(last_check=time.time())
+                version = rel["version"]
+                if not updates.is_newer(version):
+                    if manual:
+                        say(L("upd_none", self.ui, v=__version__))
+                    return
+                if not manual and updates.load_state().get("skipped") == version:
+                    return
+                fam = distro.family()
+                if not installed_from_package() or updates.package_name(version, fam) is None:
+                    # from source / a Linux without a package: tell, and open the page only on a click
+                    if manual:
+                        say(L("upd_new", self.ui, v=version))
+                        self.root.after(0, lambda: open_path(rel["url"]))
+                    elif updates.load_state().get("told") != version:
+                        updates.save_state(told=version)
+                        say(L("upd_available", self.ui, v=version), 12000)
+                    return
+                if manual:
+                    say(L("upd_downloading", self.ui, v=version), 15000)
+                path = updates.download(rel, fam)
+                sha = hashlib.sha256(path.read_bytes()).hexdigest()    # the file just checked
+                self.root.after(0, lambda: self._offer_update(version, path, fam, sha))
             except updates.UpdateError as exc:
-                newer, url = False, ""
-                msg = (L("upd_norepo", self.ui) if str(exc) == "no repository configured"
-                       else L("upd_error", self.ui, e=str(exc)[:80]))
-            self.root.after(0, lambda: (self._flash(msg, 6000), open_path(url) if newer else None))
+                if manual:
+                    say(L("upd_norepo", self.ui) if str(exc) == "no repository configured"
+                        else L("upd_error", self.ui, e=str(exc)[:80]))
+                else:
+                    log_line(f"automatic update check: {exc}")
+            except Exception as exc:  # noqa: BLE001 - never leave "Downloading…" on screen
+                log_line(f"update check failed: {exc!r}")
+                if manual:
+                    say(L("upd_error", self.ui, e=str(exc)[:80]))
+            finally:
+                self._upd_busy = False
         threading.Thread(target=work, daemon=True).start()
+
+    def _offer_update(self, version: str, path, fam: str, sha: str, retry: bool = False) -> None:
+        """Ask before installing; never in the middle of a dictation or a meeting."""
+        from . import updates
+
+        if getattr(self, "_upd_waiting", False) and not retry:
+            return                                   # already waiting for the end of a recording
+        if self._live():
+            self._upd_waiting = True
+            self.root.after(60_000, lambda: self._offer_update(version, path, fam, sha, retry=True))
+            return
+        self._upd_waiting = False
+        if getattr(self, "_upd_win", None) is not None:
+            self._upd_win.lift()
+            return
+        tk, ui = self.tk, self.ui
+        win = self._upd_win = tk.Toplevel(self.root, bg=C["bg"])
+        win.title(APP_NAME)
+        win.transient(self.root)
+        win.resizable(False, False)
+        tk.Label(win, text=L("upd_ready_title", ui, v=version), bg=C["bg"], fg=C["ink"],
+                 font=self.f_status).pack(padx=24, pady=(20, 6))
+        tk.Label(win, text=L("upd_ready_body", ui), bg=C["bg"], fg=C["muted"], justify="center",
+                 font=self.f_small).pack(padx=24, pady=(0, 14))
+        row = tk.Frame(win, bg=C["bg"])
+        row.pack(padx=20, pady=(0, 18))
+
+        def close():
+            self._upd_win = None
+            win.destroy()
+
+        def install():
+            close()
+            self._install_update(version, path, fam, sha)
+
+        def skip():
+            updates.save_state(skipped=version)
+            close()
+
+        for key, cmd, accent in (("upd_install", install, True), ("upd_later", close, False),
+                                 ("upd_skip", skip, False)):
+            tk.Button(row, text=L(key, ui), command=cmd, relief="flat", bd=0, padx=14, pady=6,
+                      bg=C["accent"] if accent else C["panel"], fg=C["bg"] if accent else C["ink"],
+                      activebackground=C["accent"] if accent else C["line"],
+                      activeforeground=C["bg"] if accent else C["ink"],
+                      highlightthickness=0).pack(side="left", padx=5)
+        win.protocol("WM_DELETE_WINDOW", close)
+        try:                                   # centred over the Parlà window
+            win.update_idletasks()
+            x = self.root.winfo_rootx() + (self.root.winfo_width() - win.winfo_reqwidth()) // 2
+            y = self.root.winfo_rooty() + 140
+            win.geometry(f"+{max(0, x)}+{max(0, y)}")
+            win.lift()
+        except tk.TclError:
+            pass
+
+    def _install_update(self, version: str, path, fam: str, sha: str) -> None:
+        from . import updates
+
+        self._flash(L("upd_installing", self.ui), 120_000)
+
+        try:
+            by_hand = "sudo " + " ".join(updates.installer(fam) + [str(path)])
+        except updates.UpdateError:
+            by_hand = str(path)
+
+        def work():
+            ok = False
+            try:
+                cmd = updates.install_command(path, fam, sha)
+                if shutil.which("pkexec"):
+                    ok = subprocess.run(cmd, stdin=subprocess.DEVNULL, check=False).returncode == 0
+            except (OSError, updates.UpdateError) as exc:
+                log_line(f"update install: {exc}")
+            if ok:
+                self.root.after(0, lambda: self._restart_after_update(version))
+            else:
+                self.root.after(0, lambda: self._flash(L("upd_failed", self.ui, cmd=by_hand), 20_000))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _restart_after_update(self, version: str) -> None:
+        """The package stopped the old service; start the new window (and with it the service)."""
+        from .platforms import parla_command
+
+        self._flash(L("upd_done", self.ui, v=version), 5000)
+        cmd = parla_command() + ["gui"]
+        try:
+            subprocess.Popen(["sh", "-c", 'sleep 2; exec "$@"', "parla-restart"] + cmd,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+        except OSError:
+            return
+        self.root.after(800, self.close)
 
     def doctor(self) -> None:
         tk = self.tk

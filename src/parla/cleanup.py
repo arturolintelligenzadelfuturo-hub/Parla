@@ -293,14 +293,19 @@ def is_local_host(host: str | None) -> bool:
     """This PC or the home network: localhost, 127.x, ::1, private LAN addresses, *.local."""
     import ipaddress
 
-    host = (host or "").strip("[]").lower()
-    if host in ("localhost", "localhost.localdomain") or host.endswith((".localhost", ".local")):
+    host = (host or "").strip("[]").lower().rstrip(".")
+    if not host:
+        return False
+    if host in ("localhost", "localhost.localdomain") or host.endswith((".localhost", ".local", ".lan")):
         return True
     try:
         ip = ipaddress.ip_address(host)
     except ValueError:
-        return False
-    return ip.is_loopback or ip.is_private or ip.is_link_local
+        return "." not in host            # a bare LAN name ("nas", "ollama-pc")
+    if ip.version == 6 and ip.ipv4_mapped:  # ::ffff:a.b.c.d (some Python 3.12 call all of them private)
+        ip = ip.ipv4_mapped
+    return (ip.is_loopback or ip.is_private or ip.is_link_local
+            or ip in ipaddress.ip_network("100.64.0.0/10"))   # Tailscale / CGNAT
 
 
 def open_url(req, timeout: float):

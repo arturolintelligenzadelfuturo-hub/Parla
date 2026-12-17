@@ -382,6 +382,12 @@ def test_silence_and_a_single_click_stay_silence():
     assert audio.is_silence(click)
 
 
+def test_scattered_clicks_are_silence():
+    from parla import audio
+    gap = b"\0" * 32000
+    assert audio.is_silence(gap + _tone(0.1, 0.5) + gap + _tone(0.1, 0.5) + gap + _tone(0.1, 0.5) + gap)
+
+
 def test_short_loud_piece_is_not_silence():
     from parla import audio
     assert not audio.is_silence(_tone(0.2, 0.1))
@@ -391,9 +397,10 @@ def test_short_loud_piece_is_not_silence():
 
 def test_local_hosts_are_recognised():
     from parla.cleanup import is_local_host
-    for h in ("localhost", "127.0.0.1", "::1", "[::1]", "192.168.1.20", "10.0.0.5", "nas.local"):
+    for h in ("localhost", "127.0.0.1", "::1", "[::1]", "192.168.1.20", "10.0.0.5", "nas.local", "nas",
+              "100.101.1.2"):
         assert is_local_host(h), h
-    for h in ("api.openai.com", "8.8.8.8", "github.com", "", None):
+    for h in ("api.openai.com", "8.8.8.8", "::ffff:8.8.8.8", "github.com", "", None):
         assert not is_local_host(h), h
 
 

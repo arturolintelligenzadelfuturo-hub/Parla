@@ -119,12 +119,12 @@ LABELS = {
                   "en": "Listening… sentences appear here about every 30 seconds."},
     "summarising_box": {"it": "Sto preparando il riassunto…", "fr": "Je prépare le résumé…",
                         "en": "Preparing the summary…"},
-    "meeting_empty": {"it": "Nessuna frase riconosciuta in questa riunione: il microfono e l'audio della call "
-                            "erano troppo bassi o muti. Le note sono comunque salvate.",
-                      "fr": "Aucune phrase reconnue dans cette réunion : le micro et le son de l'appel étaient "
-                            "trop faibles ou coupés. Les notes sont quand même enregistrées.",
-                      "en": "No sentence recognised in this meeting: the microphone and the call audio were "
-                            "too low or muted. The notes are saved anyway."},
+    "meeting_empty": {"it": "Nessuna frase riconosciuta in questa riunione (audio troppo basso o muto, "
+                            "oppure il motore vocale ha dato un errore). Le note sono comunque salvate.",
+                      "fr": "Aucune phrase reconnue dans cette réunion (son trop faible ou coupé, "
+                            "ou erreur du moteur vocal). Les notes sont quand même enregistrées.",
+                      "en": "No sentence recognised in this meeting (audio too low or muted, "
+                            "or a speech engine error). The notes are saved anyway."},
     "open_notes_file": {"it": "Apri note", "fr": "Ouvrir les notes", "en": "Open notes"},
     "copy": {"it": "Copia", "fr": "Copier", "en": "Copy"},
     "copy_notes": {"it": "Copia ultima nota per AI", "fr": "Copier la dernière note pour l'IA",

@@ -106,7 +106,7 @@ def peak(pcm: bytes) -> float:
 
 
 VOICE_FRAME_BYTES = 4096     # ~0.13 s at 16 kHz: the block the face (face.classify_voice) looks at
-VOICE_MIN_FRAMES = 3         # ~0.4 s above the threshold counts as something said
+VOICE_MIN_FRAMES = 3         # ~0.4 s in a row above the threshold counts as something said
 
 
 def is_silence(pcm: bytes, threshold: float = 0.006) -> bool:
@@ -119,8 +119,13 @@ def is_silence(pcm: bytes, threshold: float = 0.006) -> bool:
     frames = [f for f in frames if len(f) >= 2]
     if not frames:
         return True
-    loud = sum(1 for f in frames if rms(f) >= threshold)
-    return loud < min(VOICE_MIN_FRAMES, len(frames))
+    need = min(VOICE_MIN_FRAMES, len(frames))
+    run = 0
+    for f in frames:                 # in a row: a few clicks or a cough are not speech
+        run = run + 1 if rms(f) >= threshold else 0
+        if run >= need:
+            return False
+    return True
 
 
 class Recorder:

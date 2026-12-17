@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "P" of the logo, white, for the status bar. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="512" android:viewportHeight="512">
+    <path android:fillColor="#00000000" android:strokeColor="#FFFFFFFF" android:strokeWidth="46"
+        android:strokeLineCap="round"
+        android:pathData="M198,430 L198,210 A97,97 0 1,1 357,284" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M342,266 Q304,304 246,342 Q322,334 372,302 Z" />
+</vector>

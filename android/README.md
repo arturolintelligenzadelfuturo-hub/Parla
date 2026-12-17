@@ -1,0 +1,37 @@
+# Parlà per Android
+
+🇮🇹 La dettatura di Parlà sul telefono, **offline**: la voce resta sul telefono.<br>
+🇫🇷 La dictée de Parlà sur le téléphone, **hors ligne** : la voix reste sur le téléphone.
+
+- **Dettatura**: premi il logo, parla, premi di nuovo. Il testo va negli appunti e nel riquadro "Ultimo testo".
+- **Tastiera Parlà**: attivala in Impostazioni > Sistema > Tastiere, poi detta in qualsiasi app (WhatsApp, Gmail, note…).
+- **Riunione**: registra dal microfono e trascrive a pezzi di 30 secondi; alla fine salva le note (Markdown) da copiare o condividere.
+  Android non permette alle app di registrare l'audio delle chiamate: si sente solo il microfono.
+- **Colori mentre ascolta**: blu = la voce arriva bene, giallo = un po' bassa, rosso = non sente niente o l'audio è distorto.
+- Stesse regole del desktop: pulizia del testo (ehm, punteggiatura detta, tipografia francese e del Québec) e
+  vocabolario personale (`sbagliato => corretto`, lo stesso file `vocabolario.txt` del computer).
+
+Motore: **Parakeet TDT 0.6B v3** (NVIDIA, CC-BY-4.0) con **sherpa-onnx** (Apache-2.0), lo stesso modello int8 del desktop.
+Al primo avvio l'app scarica il modello (490 MB, una volta sola, controllato con SHA-256). Servono circa 1 GB di RAM libera
+e un telefono a 64 bit (arm64).
+
+## Build
+
+Serve il JDK 17+ e l'Android SDK (platform 35):
+
+```sh
+cd android
+./gradlew testDebugUnitTest assembleDebug        # APK: app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleDebug -Pemulator               # anche x86_64, per l'emulatore su PC
+```
+
+La libreria sherpa-onnx (`.aar`) viene scaricata dalla build e verificata con SHA-256 (vedi `app/build.gradle.kts`).
+
+## Prove
+
+- `CleanupParityTest`: la pulizia del testo deve dare esattamente il risultato del desktop su 2.610 casi
+  (`tools/make_cleanup_cases.py` li rigenera da `src/parla/cleanup.py` e dalle frasi dei test Python).
+- `EngineDeviceTest` (sul telefono o nell'emulatore, `./gradlew connectedDebugAndroidTest`): gli stessi casi con il motore
+  regex di Android, e una trascrizione vera di `files/test.wav` se il modello è installato.
+
+Le immagini (`res/drawable-nodpi`, `res/mipmap-*`) si rifanno dai loghi in `assets/` con `tools/make_android_assets.py`.

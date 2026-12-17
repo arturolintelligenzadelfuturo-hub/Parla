@@ -1,0 +1,2610 @@
+it	1	1	raw, expected	Raw, expected
+it	0	1	raw, expected	Raw, expected
+it	1	0	raw, expected	Raw, expected
+fr	1	1	raw, expected	Raw, expected
+fr	0	1	raw, expected	Raw, expected
+fr	1	0	raw, expected	Raw, expected
+qc	1	1	raw, expected	Raw, expected
+en	1	1	raw, expected	Raw, expected
+auto	1	1	raw, expected	Raw, expected
+it	1	1	Ça va?	Ça va?
+it	0	1	Ça va?	Ça va?
+it	1	0	Ça va?	Ça va?
+fr	1	1	Ça va?	Ça va ?
+fr	0	1	Ça va?	Ça va ?
+fr	1	0	Ça va?	Ça va?
+qc	1	1	Ça va?	Ça va?
+en	1	1	Ça va?	Ça va?
+auto	1	1	Ça va?	Ça va?
+it	1	1	Pourquoi ? Voilà : « oui »	Pourquoi? Voilà: «oui»
+it	0	1	Pourquoi ? Voilà : « oui »	Pourquoi? Voilà: «oui»
+it	1	0	Pourquoi ? Voilà : « oui »	Pourquoi? Voilà: «oui»
+fr	1	1	Pourquoi ? Voilà : « oui »	Pourquoi ? Voilà : « oui »
+fr	0	1	Pourquoi ? Voilà : « oui »	Pourquoi ? Voilà : « oui »
+fr	1	0	Pourquoi ? Voilà : « oui »	Pourquoi? Voilà: «oui»
+qc	1	1	Pourquoi ? Voilà : « oui »	Pourquoi? Voilà : « oui »
+en	1	1	Pourquoi ? Voilà : « oui »	Pourquoi? Voilà: «oui»
+auto	1	1	Pourquoi ? Voilà : « oui »	Pourquoi? Voilà: «oui»
+it	1	1	Ciao virgola tutto bene	Ciao, tutto bene
+it	0	1	Ciao virgola tutto bene	Ciao virgola tutto bene
+it	1	0	Ciao virgola tutto bene	Ciao, tutto bene
+fr	1	1	Ciao virgola tutto bene	Ciao virgola tutto bene
+fr	0	1	Ciao virgola tutto bene	Ciao virgola tutto bene
+fr	1	0	Ciao virgola tutto bene	Ciao virgola tutto bene
+qc	1	1	Ciao virgola tutto bene	Ciao virgola tutto bene
+en	1	1	Ciao virgola tutto bene	Ciao virgola tutto bene
+auto	1	1	Ciao virgola tutto bene	Ciao, tutto bene
+it	1	1	Ciao, Marco	Ciao, Marco
+it	0	1	Ciao, Marco	Ciao, Marco
+it	1	0	Ciao, Marco	Ciao, Marco
+fr	1	1	Ciao, Marco	Ciao, Marco
+fr	0	1	Ciao, Marco	Ciao, Marco
+fr	1	0	Ciao, Marco	Ciao, Marco
+qc	1	1	Ciao, Marco	Ciao, Marco
+en	1	1	Ciao, Marco	Ciao, Marco
+auto	1	1	Ciao, Marco	Ciao, Marco
+it	1	1	ehm ciao	Ciao
+it	0	1	ehm ciao	Ciao
+it	1	0	ehm ciao	Ciao
+fr	1	1	ehm ciao	Ehm ciao
+fr	0	1	ehm ciao	Ehm ciao
+fr	1	0	ehm ciao	Ehm ciao
+qc	1	1	ehm ciao	Ehm ciao
+en	1	1	ehm ciao	Ehm ciao
+auto	1	1	ehm ciao	Ciao
+it	1	1	Ciao, mondo	Ciao, mondo
+it	0	1	Ciao, mondo	Ciao, mondo
+it	1	0	Ciao, mondo	Ciao, mondo
+fr	1	1	Ciao, mondo	Ciao, mondo
+fr	0	1	Ciao, mondo	Ciao, mondo
+fr	1	0	Ciao, mondo	Ciao, mondo
+qc	1	1	Ciao, mondo	Ciao, mondo
+en	1	1	Ciao, mondo	Ciao, mondo
+auto	1	1	Ciao, mondo	Ciao, mondo
+it	1	1	est-ce que ça marche ? oui ! voici la liste : un, deux	Est-ce que ça marche? Oui! Voici la liste: un, deux
+it	0	1	est-ce que ça marche ? oui ! voici la liste : un, deux	Est-ce que ça marche? Oui! Voici la liste: un, deux
+it	1	0	est-ce que ça marche ? oui ! voici la liste : un, deux	Est-ce que ça marche? Oui! Voici la liste: un, deux
+fr	1	1	est-ce que ça marche ? oui ! voici la liste : un, deux	Est-ce que ça marche ? Oui ! Voici la liste : un, deux
+fr	0	1	est-ce que ça marche ? oui ! voici la liste : un, deux	Est-ce que ça marche ? Oui ! Voici la liste : un, deux
+fr	1	0	est-ce que ça marche ? oui ! voici la liste : un, deux	Est-ce que ça marche? Oui! Voici la liste: un, deux
+qc	1	1	est-ce que ça marche ? oui ! voici la liste : un, deux	Est-ce que ça marche? Oui! Voici la liste : un, deux
+en	1	1	est-ce que ça marche ? oui ! voici la liste : un, deux	Est-ce que ça marche? Oui! Voici la liste: un, deux
+auto	1	1	est-ce que ça marche ? oui ! voici la liste : un, deux	Est-ce que ça marche? Oui! Voici la liste: un, deux
+it	1	1	rendez-vous à 10:30 sur https://exemple.ca	Rendez-vous à 10:30 sur https://exemple.ca
+it	0	1	rendez-vous à 10:30 sur https://exemple.ca	Rendez-vous à 10:30 sur https://exemple.ca
+it	1	0	rendez-vous à 10:30 sur https://exemple.ca	Rendez-vous à 10:30 sur https://exemple.ca
+fr	1	1	rendez-vous à 10:30 sur https://exemple.ca	Rendez-vous à 10:30 sur https://exemple.ca
+fr	0	1	rendez-vous à 10:30 sur https://exemple.ca	Rendez-vous à 10:30 sur https://exemple.ca
+fr	1	0	rendez-vous à 10:30 sur https://exemple.ca	Rendez-vous à 10:30 sur https://exemple.ca
+qc	1	1	rendez-vous à 10:30 sur https://exemple.ca	Rendez-vous à 10:30 sur https://exemple.ca
+en	1	1	rendez-vous à 10:30 sur https://exemple.ca	Rendez-vous à 10:30 sur https://exemple.ca
+auto	1	1	rendez-vous à 10:30 sur https://exemple.ca	Rendez-vous à 10:30 sur https://exemple.ca
+it	1	1	Allô, ça va?	Allô, ça va?
+it	0	1	Allô, ça va?	Allô, ça va?
+it	1	0	Allô, ça va?	Allô, ça va?
+fr	1	1	Allô, ça va?	Allô, ça va ?
+fr	0	1	Allô, ça va?	Allô, ça va ?
+fr	1	0	Allô, ça va?	Allô, ça va?
+qc	1	1	Allô, ça va?	Allô, ça va?
+en	1	1	Allô, ça va?	Allô, ça va?
+auto	1	1	Allô, ça va?	Allô, ça va?
+it	1	1	ehm allora il il punto è che virgola domani andiamo al mare punto	Allora il punto è che, domani andiamo al mare.
+it	0	1	ehm allora il il punto è che virgola domani andiamo al mare punto	Allora il punto è che virgola domani andiamo al mare punto
+it	1	0	ehm allora il il punto è che virgola domani andiamo al mare punto	Allora il punto è che, domani andiamo al mare.
+fr	1	1	ehm allora il il punto è che virgola domani andiamo al mare punto	Ehm allora il punto è che virgola domani andiamo al mare punto
+fr	0	1	ehm allora il il punto è che virgola domani andiamo al mare punto	Ehm allora il punto è che virgola domani andiamo al mare punto
+fr	1	0	ehm allora il il punto è che virgola domani andiamo al mare punto	Ehm allora il punto è che virgola domani andiamo al mare punto
+qc	1	1	ehm allora il il punto è che virgola domani andiamo al mare punto	Ehm allora il punto è che virgola domani andiamo al mare punto
+en	1	1	ehm allora il il punto è che virgola domani andiamo al mare punto	Ehm allora il punto è che virgola domani andiamo al mare punto
+auto	1	1	ehm allora il il punto è che virgola domani andiamo al mare punto	Allora il punto è che, domani andiamo al mare.
+it	1	1	Allora il punto è che, domani andiamo al mare.	Allora il punto è che, domani andiamo al mare.
+it	0	1	Allora il punto è che, domani andiamo al mare.	Allora il punto è che, domani andiamo al mare.
+it	1	0	Allora il punto è che, domani andiamo al mare.	Allora il punto è che, domani andiamo al mare.
+fr	1	1	Allora il punto è che, domani andiamo al mare.	Allora il punto è che, domani andiamo al mare.
+fr	0	1	Allora il punto è che, domani andiamo al mare.	Allora il punto è che, domani andiamo al mare.
+fr	1	0	Allora il punto è che, domani andiamo al mare.	Allora il punto è che, domani andiamo al mare.
+qc	1	1	Allora il punto è che, domani andiamo al mare.	Allora il punto è che, domani andiamo al mare.
+en	1	1	Allora il punto è che, domani andiamo al mare.	Allora il punto è che, domani andiamo al mare.
+auto	1	1	Allora il punto è che, domani andiamo al mare.	Allora il punto è che, domani andiamo al mare.
+it	1	1	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo	Ciao, come stai?\nTutto bene!
+it	0	1	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo	Ciao, virgola, come stai punto interrogativo vai a capo tutto bene punto esclamativo
+it	1	0	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo	Ciao, come stai?\nTutto bene!
+fr	1	1	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo
+fr	0	1	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo
+fr	1	0	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo
+qc	1	1	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo
+en	1	1	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo
+auto	1	1	Ciao, virgola, come stai punto interrogativo vai a capo ehm tutto bene punto esclamativo	Ciao, come stai?\nTutto bene!
+it	1	1	Ciao, come stai?\nTutto bene!	Ciao, come stai?\nTutto bene!
+it	0	1	Ciao, come stai?\nTutto bene!	Ciao, come stai?\nTutto bene!
+it	1	0	Ciao, come stai?\nTutto bene!	Ciao, come stai?\nTutto bene!
+fr	1	1	Ciao, come stai?\nTutto bene!	Ciao, come stai ?\nTutto bene !
+fr	0	1	Ciao, come stai?\nTutto bene!	Ciao, come stai ?\nTutto bene !
+fr	1	0	Ciao, come stai?\nTutto bene!	Ciao, come stai?\nTutto bene!
+qc	1	1	Ciao, come stai?\nTutto bene!	Ciao, come stai?\nTutto bene!
+en	1	1	Ciao, come stai?\nTutto bene!	Ciao, come stai?\nTutto bene!
+auto	1	1	Ciao, come stai?\nTutto bene!	Ciao, come stai?\nTutto bene!
+it	1	1	primo punto a capo secondo	Primo.\nSecondo
+it	0	1	primo punto a capo secondo	Primo punto a capo secondo
+it	1	0	primo punto a capo secondo	Primo.\nSecondo
+fr	1	1	primo punto a capo secondo	Primo punto a capo secondo
+fr	0	1	primo punto a capo secondo	Primo punto a capo secondo
+fr	1	0	primo punto a capo secondo	Primo punto a capo secondo
+qc	1	1	primo punto a capo secondo	Primo punto a capo secondo
+en	1	1	primo punto a capo secondo	Primo punto a capo secondo
+auto	1	1	primo punto a capo secondo	Primo.\nSecondo
+it	1	1	apri parentesi nota bene chiudi parentesi	(Nota bene)
+it	0	1	apri parentesi nota bene chiudi parentesi	Apri parentesi nota bene chiudi parentesi
+it	1	0	apri parentesi nota bene chiudi parentesi	(Nota bene)
+fr	1	1	apri parentesi nota bene chiudi parentesi	Apri parentesi nota bene chiudi parentesi
+fr	0	1	apri parentesi nota bene chiudi parentesi	Apri parentesi nota bene chiudi parentesi
+fr	1	0	apri parentesi nota bene chiudi parentesi	Apri parentesi nota bene chiudi parentesi
+qc	1	1	apri parentesi nota bene chiudi parentesi	Apri parentesi nota bene chiudi parentesi
+en	1	1	apri parentesi nota bene chiudi parentesi	Apri parentesi nota bene chiudi parentesi
+auto	1	1	apri parentesi nota bene chiudi parentesi	(Nota bene)
+it	1	1	(Nota bene)	(Nota bene)
+it	0	1	(Nota bene)	(Nota bene)
+it	1	0	(Nota bene)	(Nota bene)
+fr	1	1	(Nota bene)	(Nota bene)
+fr	0	1	(Nota bene)	(Nota bene)
+fr	1	0	(Nota bene)	(Nota bene)
+qc	1	1	(Nota bene)	(Nota bene)
+en	1	1	(Nota bene)	(Nota bene)
+auto	1	1	(Nota bene)	(Nota bene)
+it	1	1	il progetto è a capo del team	Il progetto è a capo del team
+it	0	1	il progetto è a capo del team	Il progetto è a capo del team
+it	1	0	il progetto è a capo del team	Il progetto è a capo del team
+fr	1	1	il progetto è a capo del team	Il progetto è a capo del team
+fr	0	1	il progetto è a capo del team	Il progetto è a capo del team
+fr	1	0	il progetto è a capo del team	Il progetto è a capo del team
+qc	1	1	il progetto è a capo del team	Il progetto è a capo del team
+en	1	1	il progetto è a capo del team	Il progetto è a capo del team
+auto	1	1	il progetto è a capo del team	Il progetto è a capo del team
+it	1	1	Il progetto è a capo del team	Il progetto è a capo del team
+it	0	1	Il progetto è a capo del team	Il progetto è a capo del team
+it	1	0	Il progetto è a capo del team	Il progetto è a capo del team
+fr	1	1	Il progetto è a capo del team	Il progetto è a capo del team
+fr	0	1	Il progetto è a capo del team	Il progetto è a capo del team
+fr	1	0	Il progetto è a capo del team	Il progetto è a capo del team
+qc	1	1	Il progetto è a capo del team	Il progetto è a capo del team
+en	1	1	Il progetto è a capo del team	Il progetto è a capo del team
+auto	1	1	Il progetto è a capo del team	Il progetto è a capo del team
+it	1	1	ho fatto due punti in partita.	Ho fatto due punti in partita.
+it	0	1	ho fatto due punti in partita.	Ho fatto due punti in partita.
+it	1	0	ho fatto due punti in partita.	Ho fatto due punti in partita.
+fr	1	1	ho fatto due punti in partita.	Ho fatto due punti in partita.
+fr	0	1	ho fatto due punti in partita.	Ho fatto due punti in partita.
+fr	1	0	ho fatto due punti in partita.	Ho fatto due punti in partita.
+qc	1	1	ho fatto due punti in partita.	Ho fatto due punti in partita.
+en	1	1	ho fatto due punti in partita.	Ho fatto due punti in partita.
+auto	1	1	ho fatto due punti in partita.	Ho fatto due punti in partita.
+it	1	1	Ho fatto due punti in partita.	Ho fatto due punti in partita.
+it	0	1	Ho fatto due punti in partita.	Ho fatto due punti in partita.
+it	1	0	Ho fatto due punti in partita.	Ho fatto due punti in partita.
+fr	1	1	Ho fatto due punti in partita.	Ho fatto due punti in partita.
+fr	0	1	Ho fatto due punti in partita.	Ho fatto due punti in partita.
+fr	1	0	Ho fatto due punti in partita.	Ho fatto due punti in partita.
+qc	1	1	Ho fatto due punti in partita.	Ho fatto due punti in partita.
+en	1	1	Ho fatto due punti in partita.	Ho fatto due punti in partita.
+auto	1	1	Ho fatto due punti in partita.	Ho fatto due punti in partita.
+it	1	1	il punto è chiaro	Il punto è chiaro
+it	0	1	il punto è chiaro	Il punto è chiaro
+it	1	0	il punto è chiaro	Il punto è chiaro
+fr	1	1	il punto è chiaro	Il punto è chiaro
+fr	0	1	il punto è chiaro	Il punto è chiaro
+fr	1	0	il punto è chiaro	Il punto è chiaro
+qc	1	1	il punto è chiaro	Il punto è chiaro
+en	1	1	il punto è chiaro	Il punto è chiaro
+auto	1	1	il punto è chiaro	Il punto è chiaro
+it	1	1	Il punto è chiaro	Il punto è chiaro
+it	0	1	Il punto è chiaro	Il punto è chiaro
+it	1	0	Il punto è chiaro	Il punto è chiaro
+fr	1	1	Il punto è chiaro	Il punto è chiaro
+fr	0	1	Il punto è chiaro	Il punto è chiaro
+fr	1	0	Il punto è chiaro	Il punto è chiaro
+qc	1	1	Il punto è chiaro	Il punto è chiaro
+en	1	1	Il punto è chiaro	Il punto è chiaro
+auto	1	1	Il punto è chiaro	Il punto è chiaro
+it	1	1	uhm, ehm,	
+it	0	1	uhm, ehm,	
+it	1	0	uhm, ehm,	
+fr	1	1	uhm, ehm,	Uhm, ehm,
+fr	0	1	uhm, ehm,	Uhm, ehm,
+fr	1	0	uhm, ehm,	Uhm, ehm,
+qc	1	1	uhm, ehm,	Uhm, ehm,
+en	1	1	uhm, ehm,	Uhm, ehm,
+auto	1	1	uhm, ehm,	
+it	1	1	euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point	Euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point
+it	0	1	euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point	Euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point
+it	1	0	euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point	Euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point
+fr	1	1	euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point	Bonjour, ça va ?\nNous nous sommes vus hier.
+fr	0	1	euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point	Bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point
+fr	1	0	euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point	Bonjour, ça va?\nNous nous sommes vus hier.
+qc	1	1	euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point	Bonjour, ça va?\nNous nous sommes vus hier.
+en	1	1	euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point	Euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point
+auto	1	1	euh bonjour virgule ça va point d'interrogation à la ligne nous nous sommes vus hier point	Bonjour, ça va?\nNous nous sommes vus hier.
+it	1	1	heu le le point important c'est le budget point final	Heu le point important c'est le budget point final
+it	0	1	heu le le point important c'est le budget point final	Heu le point important c'est le budget point final
+it	1	0	heu le le point important c'est le budget point final	Heu le point important c'est le budget point final
+fr	1	1	heu le le point important c'est le budget point final	Le point important c'est le budget.
+fr	0	1	heu le le point important c'est le budget point final	Le point important c'est le budget point final
+fr	1	0	heu le le point important c'est le budget point final	Le point important c'est le budget.
+qc	1	1	heu le le point important c'est le budget point final	Le point important c'est le budget.
+en	1	1	heu le le point important c'est le budget point final	Heu le point important c'est le budget point final
+auto	1	1	heu le le point important c'est le budget point final	Le point important c'est le budget.
+it	1	1	Le point important c'est le budget.	Le point important c'est le budget.
+it	0	1	Le point important c'est le budget.	Le point important c'est le budget.
+it	1	0	Le point important c'est le budget.	Le point important c'est le budget.
+fr	1	1	Le point important c'est le budget.	Le point important c'est le budget.
+fr	0	1	Le point important c'est le budget.	Le point important c'est le budget.
+fr	1	0	Le point important c'est le budget.	Le point important c'est le budget.
+qc	1	1	Le point important c'est le budget.	Le point important c'est le budget.
+en	1	1	Le point important c'est le budget.	Le point important c'est le budget.
+auto	1	1	Le point important c'est le budget.	Le point important c'est le budget.
+it	1	1	Il est 10:30, le site est https://bellawellness.ca	Il est 10:30, le site est https://bellawellness.ca
+it	0	1	Il est 10:30, le site est https://bellawellness.ca	Il est 10:30, le site est https://bellawellness.ca
+it	1	0	Il est 10:30, le site est https://bellawellness.ca	Il est 10:30, le site est https://bellawellness.ca
+fr	1	1	Il est 10:30, le site est https://bellawellness.ca	Il est 10:30, le site est https://bellawellness.ca
+fr	0	1	Il est 10:30, le site est https://bellawellness.ca	Il est 10:30, le site est https://bellawellness.ca
+fr	1	0	Il est 10:30, le site est https://bellawellness.ca	Il est 10:30, le site est https://bellawellness.ca
+qc	1	1	Il est 10:30, le site est https://bellawellness.ca	Il est 10:30, le site est https://bellawellness.ca
+en	1	1	Il est 10:30, le site est https://bellawellness.ca	Il est 10:30, le site est https://bellawellness.ca
+auto	1	1	Il est 10:30, le site est https://bellawellness.ca	Il est 10:30, le site est https://bellawellness.ca
+it	1	1	ouvrez les guillemets super fermez les guillemets	Ouvrez les guillemets super fermez les guillemets
+it	0	1	ouvrez les guillemets super fermez les guillemets	Ouvrez les guillemets super fermez les guillemets
+it	1	0	ouvrez les guillemets super fermez les guillemets	Ouvrez les guillemets super fermez les guillemets
+fr	1	1	ouvrez les guillemets super fermez les guillemets	« Super »
+fr	0	1	ouvrez les guillemets super fermez les guillemets	Ouvrez les guillemets super fermez les guillemets
+fr	1	0	ouvrez les guillemets super fermez les guillemets	«Super»
+qc	1	1	ouvrez les guillemets super fermez les guillemets	« Super »
+en	1	1	ouvrez les guillemets super fermez les guillemets	Ouvrez les guillemets super fermez les guillemets
+auto	1	1	ouvrez les guillemets super fermez les guillemets	«Super»
+it	1	1	attention point d'exclamation	Attention point d'exclamation
+it	0	1	attention point d'exclamation	Attention point d'exclamation
+it	1	0	attention point d'exclamation	Attention point d'exclamation
+fr	1	1	attention point d'exclamation	Attention !
+fr	0	1	attention point d'exclamation	Attention point d'exclamation
+fr	1	0	attention point d'exclamation	Attention!
+qc	1	1	attention point d'exclamation	Attention!
+en	1	1	attention point d'exclamation	Attention point d'exclamation
+auto	1	1	attention point d'exclamation	Attention!
+it	1	1	ça va point d'interrogation	Ça va point d'interrogation
+it	0	1	ça va point d'interrogation	Ça va point d'interrogation
+it	1	0	ça va point d'interrogation	Ça va point d'interrogation
+fr	1	1	ça va point d'interrogation	Ça va ?
+fr	0	1	ça va point d'interrogation	Ça va point d'interrogation
+fr	1	0	ça va point d'interrogation	Ça va?
+qc	1	1	ça va point d'interrogation	Ça va?
+en	1	1	ça va point d'interrogation	Ça va point d'interrogation
+auto	1	1	ça va point d'interrogation	Ça va?
+it	1	1	ciao virgola tutto bene	Ciao, tutto bene
+it	0	1	ciao virgola tutto bene	Ciao virgola tutto bene
+it	1	0	ciao virgola tutto bene	Ciao, tutto bene
+fr	1	1	ciao virgola tutto bene	Ciao virgola tutto bene
+fr	0	1	ciao virgola tutto bene	Ciao virgola tutto bene
+fr	1	0	ciao virgola tutto bene	Ciao virgola tutto bene
+qc	1	1	ciao virgola tutto bene	Ciao virgola tutto bene
+en	1	1	ciao virgola tutto bene	Ciao virgola tutto bene
+auto	1	1	ciao virgola tutto bene	Ciao, tutto bene
+it	1	1	ehm ciao virgola Marco	Ciao, Marco
+it	0	1	ehm ciao virgola Marco	Ciao virgola Marco
+it	1	0	ehm ciao virgola Marco	Ciao, Marco
+fr	1	1	ehm ciao virgola Marco	Ehm ciao virgola Marco
+fr	0	1	ehm ciao virgola Marco	Ehm ciao virgola Marco
+fr	1	0	ehm ciao virgola Marco	Ehm ciao virgola Marco
+qc	1	1	ehm ciao virgola Marco	Ehm ciao virgola Marco
+en	1	1	ehm ciao virgola Marco	Ehm ciao virgola Marco
+auto	1	1	ehm ciao virgola Marco	Ciao, Marco
+it	1	1	  ehm ciao 	Ciao
+it	0	1	  ehm ciao 	Ciao
+it	1	0	  ehm ciao 	Ciao
+fr	1	1	  ehm ciao 	Ehm ciao
+fr	0	1	  ehm ciao 	Ehm ciao
+fr	1	0	  ehm ciao 	Ehm ciao
+qc	1	1	  ehm ciao 	Ehm ciao
+en	1	1	  ehm ciao 	Ehm ciao
+auto	1	1	  ehm ciao 	Ciao
+it	1	1	ciao virgola mondo	Ciao, mondo
+it	0	1	ciao virgola mondo	Ciao virgola mondo
+it	1	0	ciao virgola mondo	Ciao, mondo
+fr	1	1	ciao virgola mondo	Ciao virgola mondo
+fr	0	1	ciao virgola mondo	Ciao virgola mondo
+fr	1	0	ciao virgola mondo	Ciao virgola mondo
+qc	1	1	ciao virgola mondo	Ciao virgola mondo
+en	1	1	ciao virgola mondo	Ciao virgola mondo
+auto	1	1	ciao virgola mondo	Ciao, mondo
+it	1	1	language: fr-CA	Language: fr-CA
+it	0	1	language: fr-CA	Language: fr-CA
+it	1	0	language: fr-CA	Language: fr-CA
+fr	1	1	language: fr-CA	Language : fr-CA
+fr	0	1	language: fr-CA	Language : fr-CA
+fr	1	0	language: fr-CA	Language: fr-CA
+qc	1	1	language: fr-CA	Language : fr-CA
+en	1	1	language: fr-CA	Language: fr-CA
+auto	1	1	language: fr-CA	Language: fr-CA
+it	1	1	## Transcription	## Transcription
+it	0	1	## Transcription	## Transcription
+it	1	0	## Transcription	## Transcription
+fr	1	1	## Transcription	## Transcription
+fr	0	1	## Transcription	## Transcription
+fr	1	0	## Transcription	## Transcription
+qc	1	1	## Transcription	## Transcription
+en	1	1	## Transcription	## Transcription
+auto	1	1	## Transcription	## Transcription
+it	1	1	Bonjour, ça va	Bonjour, ça va
+it	0	1	Bonjour, ça va	Bonjour, ça va
+it	1	0	Bonjour, ça va	Bonjour, ça va
+fr	1	1	Bonjour, ça va	Bonjour, ça va
+fr	0	1	Bonjour, ça va	Bonjour, ça va
+fr	1	0	Bonjour, ça va	Bonjour, ça va
+qc	1	1	Bonjour, ça va	Bonjour, ça va
+en	1	1	Bonjour, ça va	Bonjour, ça va
+auto	1	1	Bonjour, ça va	Bonjour, ça va
+it	1	1	?\nNous nous sommes vus hier.	?\nNous nous sommes vus hier.
+it	0	1	?\nNous nous sommes vus hier.	?\nNous nous sommes vus hier.
+it	1	0	?\nNous nous sommes vus hier.	?\nNous nous sommes vus hier.
+fr	1	1	?\nNous nous sommes vus hier.	?\nNous nous sommes vus hier.
+fr	0	1	?\nNous nous sommes vus hier.	?\nNous nous sommes vus hier.
+fr	1	0	?\nNous nous sommes vus hier.	?\nNous nous sommes vus hier.
+qc	1	1	?\nNous nous sommes vus hier.	?\nNous nous sommes vus hier.
+en	1	1	?\nNous nous sommes vus hier.	?\nNous nous sommes vus hier.
+auto	1	1	?\nNous nous sommes vus hier.	?\nNous nous sommes vus hier.
+it	1	1	allô virgule ça va point d'interrogation	Allô virgule ça va point d'interrogation
+it	0	1	allô virgule ça va point d'interrogation	Allô virgule ça va point d'interrogation
+it	1	0	allô virgule ça va point d'interrogation	Allô virgule ça va point d'interrogation
+fr	1	1	allô virgule ça va point d'interrogation	Allô, ça va ?
+fr	0	1	allô virgule ça va point d'interrogation	Allô virgule ça va point d'interrogation
+fr	1	0	allô virgule ça va point d'interrogation	Allô, ça va?
+qc	1	1	allô virgule ça va point d'interrogation	Allô, ça va?
+en	1	1	allô virgule ça va point d'interrogation	Allô virgule ça va point d'interrogation
+auto	1	1	allô virgule ça va point d'interrogation	Allô, ça va?
+it	1	1	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```
+it	0	1	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```
+it	1	0	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```
+fr	1	1	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```	Ecco il verbale :\n```json\n{"summary" : ["Punto uno"], "decisions" : "Si fa", "actions" : []}\n```
+fr	0	1	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```	Ecco il verbale :\n```json\n{"summary" : ["Punto uno"], "decisions" : "Si fa", "actions" : []}\n```
+fr	1	0	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```
+qc	1	1	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```	Ecco il verbale :\n```json\n{"summary" : ["Punto uno"], "decisions" : "Si fa", "actions" : []}\n```
+en	1	1	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```
+auto	1	1	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```	Ecco il verbale:\n```json\n{"summary": ["Punto uno"], "decisions": "Si fa", "actions": []}\n```
+it	1	1	---\ntitle: "Réunion"\ndate: 2026-12-02\nstart: 2026-12-02T15:00:00\nend: 2026-12-02T15:01:15	---\nTitle: "Réunion"\nDate: 2026-12-02\nStart: 2026-12-02T15:00:00\nEnd: 2026-12-02T15:01:15
+it	0	1	---\ntitle: "Réunion"\ndate: 2026-12-02\nstart: 2026-12-02T15:00:00\nend: 2026-12-02T15:01:15	---\nTitle: "Réunion"\nDate: 2026-12-02\nStart: 2026-12-02T15:00:00\nEnd: 2026-12-02T15:01:15
+it	1	0	---\ntitle: "Réunion"\ndate: 2026-12-02\nstart: 2026-12-02T15:00:00\nend: 2026-12-02T15:01:15	---\nTitle: "Réunion"\nDate: 2026-12-02\nStart: 2026-12-02T15:00:00\nEnd: 2026-12-02T15:01:15
+fr	1	1	---\ntitle: "Réunion"\ndate: 2026-12-02\nstart: 2026-12-02T15:00:00\nend: 2026-12-02T15:01:15	---\nTitle : "Réunion"\nDate : 2026-12-02\nStart : 2026-12-02T15:00:00\nEnd : 2026-12-02T15:01:15
+fr	0	1	---\ntitle: "Réunion"\ndate: 2026-12-02\nstart: 2026-12-02T15:00:00\nend: 2026-12-02T15:01:15	---\nTitle : "Réunion"\nDate : 2026-12-02\nStart : 2026-12-02T15:00:00\nEnd : 2026-12-02T15:01:15
+fr	1	0	---\ntitle: "Réunion"\ndate: 2026-12-02\nstart: 2026-12-02T15:00:00\nend: 2026-12-02T15:01:15	---\nTitle: "Réunion"\nDate: 2026-12-02\nStart: 2026-12-02T15:00:00\nEnd: 2026-12-02T15:01:15
+qc	1	1	---\ntitle: "Réunion"\ndate: 2026-12-02\nstart: 2026-12-02T15:00:00\nend: 2026-12-02T15:01:15	---\nTitle : "Réunion"\nDate : 2026-12-02\nStart : 2026-12-02T15:00:00\nEnd : 2026-12-02T15:01:15
+en	1	1	---\ntitle: "Réunion"\ndate: 2026-12-02\nstart: 2026-12-02T15:00:00\nend: 2026-12-02T15:01:15	---\nTitle: "Réunion"\nDate: 2026-12-02\nStart: 2026-12-02T15:00:00\nEnd: 2026-12-02T15:01:15
+auto	1	1	---\ntitle: "Réunion"\ndate: 2026-12-02\nstart: 2026-12-02T15:00:00\nend: 2026-12-02T15:01:15	---\nTitle: "Réunion"\nDate: 2026-12-02\nStart: 2026-12-02T15:00:00\nEnd: 2026-12-02T15:01:15
+it	1	1	Aucune détectée	Aucune détectée
+it	0	1	Aucune détectée	Aucune détectée
+it	1	0	Aucune détectée	Aucune détectée
+fr	1	1	Aucune détectée	Aucune détectée
+fr	0	1	Aucune détectée	Aucune détectée
+fr	1	0	Aucune détectée	Aucune détectée
+qc	1	1	Aucune détectée	Aucune détectée
+en	1	1	Aucune détectée	Aucune détectée
+auto	1	1	Aucune détectée	Aucune détectée
+it	1	1	Riunione di prova	Riunione di prova
+it	0	1	Riunione di prova	Riunione di prova
+it	1	0	Riunione di prova	Riunione di prova
+fr	1	1	Riunione di prova	Riunione di prova
+fr	0	1	Riunione di prova	Riunione di prova
+fr	1	0	Riunione di prova	Riunione di prova
+qc	1	1	Riunione di prova	Riunione di prova
+en	1	1	Riunione di prova	Riunione di prova
+auto	1	1	Riunione di prova	Riunione di prova
+it	1	1	# Riunione di prova	# Riunione di prova
+it	0	1	# Riunione di prova	# Riunione di prova
+it	1	0	# Riunione di prova	# Riunione di prova
+fr	1	1	# Riunione di prova	# Riunione di prova
+fr	0	1	# Riunione di prova	# Riunione di prova
+fr	1	0	# Riunione di prova	# Riunione di prova
+qc	1	1	# Riunione di prova	# Riunione di prova
+en	1	1	# Riunione di prova	# Riunione di prova
+auto	1	1	# Riunione di prova	# Riunione di prova
+it	1	1	Frase numero 1 del meeting	Frase numero 1 del meeting
+it	0	1	Frase numero 1 del meeting	Frase numero 1 del meeting
+it	1	0	Frase numero 1 del meeting	Frase numero 1 del meeting
+fr	1	1	Frase numero 1 del meeting	Frase numero 1 del meeting
+fr	0	1	Frase numero 1 del meeting	Frase numero 1 del meeting
+fr	1	0	Frase numero 1 del meeting	Frase numero 1 del meeting
+qc	1	1	Frase numero 1 del meeting	Frase numero 1 del meeting
+en	1	1	Frase numero 1 del meeting	Frase numero 1 del meeting
+auto	1	1	Frase numero 1 del meeting	Frase numero 1 del meeting
+it	1	1	---\ntitle: "Riunione di prova"	---\nTitle: "Riunione di prova"
+it	0	1	---\ntitle: "Riunione di prova"	---\nTitle: "Riunione di prova"
+it	1	0	---\ntitle: "Riunione di prova"	---\nTitle: "Riunione di prova"
+fr	1	1	---\ntitle: "Riunione di prova"	---\nTitle : "Riunione di prova"
+fr	0	1	---\ntitle: "Riunione di prova"	---\nTitle : "Riunione di prova"
+fr	1	0	---\ntitle: "Riunione di prova"	---\nTitle: "Riunione di prova"
+qc	1	1	---\ntitle: "Riunione di prova"	---\nTitle : "Riunione di prova"
+en	1	1	---\ntitle: "Riunione di prova"	---\nTitle: "Riunione di prova"
+auto	1	1	---\ntitle: "Riunione di prova"	---\nTitle: "Riunione di prova"
+it	1	1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\] Frase numero 1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d: \\d\\d: \\d\\d\\] Frase numero 1
+it	0	1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\] Frase numero 1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d: \\d\\d: \\d\\d\\] Frase numero 1
+it	1	0	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\] Frase numero 1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d: \\d\\d: \\d\\d\\] Frase numero 1
+fr	1	1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\] Frase numero 1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d : \\d\\d : \\d\\d\\] Frase numero 1
+fr	0	1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\] Frase numero 1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d : \\d\\d : \\d\\d\\] Frase numero 1
+fr	1	0	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\] Frase numero 1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d: \\d\\d: \\d\\d\\] Frase numero 1
+qc	1	1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\] Frase numero 1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d : \\d\\d : \\d\\d\\] Frase numero 1
+en	1	1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\] Frase numero 1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d: \\d\\d: \\d\\d\\] Frase numero 1
+auto	1	1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d:\\d\\d:\\d\\d\\] Frase numero 1	^\\[\\d{4}-\\d\\d-\\d\\d \\d\\d: \\d\\d: \\d\\d\\] Frase numero 1
+it	1	1	ffmpeg missing	Ffmpeg missing
+it	0	1	ffmpeg missing	Ffmpeg missing
+it	1	0	ffmpeg missing	Ffmpeg missing
+fr	1	1	ffmpeg missing	Ffmpeg missing
+fr	0	1	ffmpeg missing	Ffmpeg missing
+fr	1	0	ffmpeg missing	Ffmpeg missing
+qc	1	1	ffmpeg missing	Ffmpeg missing
+en	1	1	ffmpeg missing	Ffmpeg missing
+auto	1	1	ffmpeg missing	Ffmpeg missing
+it	1	1	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.
+it	0	1	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.
+it	1	0	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.
+fr	1	1	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.
+fr	0	1	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.
+fr	1	0	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.
+qc	1	1	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.
+en	1	1	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.
+auto	1	1	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.	Oggi parliamo del budget del progetto laptop. Il budget del progetto è limitato.
+it	1	1	Abbiamo deciso di usare Debian su tutti i laptop.	Abbiamo deciso di usare Debian su tutti i laptop.
+it	0	1	Abbiamo deciso di usare Debian su tutti i laptop.	Abbiamo deciso di usare Debian su tutti i laptop.
+it	1	0	Abbiamo deciso di usare Debian su tutti i laptop.	Abbiamo deciso di usare Debian su tutti i laptop.
+fr	1	1	Abbiamo deciso di usare Debian su tutti i laptop.	Abbiamo deciso di usare Debian su tutti i laptop.
+fr	0	1	Abbiamo deciso di usare Debian su tutti i laptop.	Abbiamo deciso di usare Debian su tutti i laptop.
+fr	1	0	Abbiamo deciso di usare Debian su tutti i laptop.	Abbiamo deciso di usare Debian su tutti i laptop.
+qc	1	1	Abbiamo deciso di usare Debian su tutti i laptop.	Abbiamo deciso di usare Debian su tutti i laptop.
+en	1	1	Abbiamo deciso di usare Debian su tutti i laptop.	Abbiamo deciso di usare Debian su tutti i laptop.
+auto	1	1	Abbiamo deciso di usare Debian su tutti i laptop.	Abbiamo deciso di usare Debian su tutti i laptop.
+it	1	1	Marco deve mandare il preventivo entro venerdì. Va bene.	Marco deve mandare il preventivo entro venerdì. Va bene.
+it	0	1	Marco deve mandare il preventivo entro venerdì. Va bene.	Marco deve mandare il preventivo entro venerdì. Va bene.
+it	1	0	Marco deve mandare il preventivo entro venerdì. Va bene.	Marco deve mandare il preventivo entro venerdì. Va bene.
+fr	1	1	Marco deve mandare il preventivo entro venerdì. Va bene.	Marco deve mandare il preventivo entro venerdì. Va bene.
+fr	0	1	Marco deve mandare il preventivo entro venerdì. Va bene.	Marco deve mandare il preventivo entro venerdì. Va bene.
+fr	1	0	Marco deve mandare il preventivo entro venerdì. Va bene.	Marco deve mandare il preventivo entro venerdì. Va bene.
+qc	1	1	Marco deve mandare il preventivo entro venerdì. Va bene.	Marco deve mandare il preventivo entro venerdì. Va bene.
+en	1	1	Marco deve mandare il preventivo entro venerdì. Va bene.	Marco deve mandare il preventivo entro venerdì. Va bene.
+auto	1	1	Marco deve mandare il preventivo entro venerdì. Va bene.	Marco deve mandare il preventivo entro venerdì. Va bene.
+it	1	1	On a décidé de lancer le programme en janvier.	On a décidé de lancer le programme en janvier.
+it	0	1	On a décidé de lancer le programme en janvier.	On a décidé de lancer le programme en janvier.
+it	1	0	On a décidé de lancer le programme en janvier.	On a décidé de lancer le programme en janvier.
+fr	1	1	On a décidé de lancer le programme en janvier.	On a décidé de lancer le programme en janvier.
+fr	0	1	On a décidé de lancer le programme en janvier.	On a décidé de lancer le programme en janvier.
+fr	1	0	On a décidé de lancer le programme en janvier.	On a décidé de lancer le programme en janvier.
+qc	1	1	On a décidé de lancer le programme en janvier.	On a décidé de lancer le programme en janvier.
+en	1	1	On a décidé de lancer le programme en janvier.	On a décidé de lancer le programme en janvier.
+auto	1	1	On a décidé de lancer le programme en janvier.	On a décidé de lancer le programme en janvier.
+it	1	1	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.
+it	0	1	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.
+it	1	0	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.
+fr	1	1	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.
+fr	0	1	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.
+fr	1	0	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.
+qc	1	1	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.
+en	1	1	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.
+auto	1	1	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.	Il faut envoyer la brochure avant le quinze. Le programme dure onze jours.
+it	1	1	niente json	Niente json
+it	0	1	niente json	Niente json
+it	1	0	niente json	Niente json
+fr	1	1	niente json	Niente json
+fr	0	1	niente json	Niente json
+fr	1	0	niente json	Niente json
+qc	1	1	niente json	Niente json
+en	1	1	niente json	Niente json
+auto	1	1	niente json	Niente json
+it	1	1	## Résumé	## Résumé
+it	0	1	## Résumé	## Résumé
+it	1	0	## Résumé	## Résumé
+fr	1	1	## Résumé	## Résumé
+fr	0	1	## Résumé	## Résumé
+fr	1	0	## Résumé	## Résumé
+qc	1	1	## Résumé	## Résumé
+en	1	1	## Résumé	## Résumé
+auto	1	1	## Résumé	## Résumé
+it	1	1	## Riassunto	## Riassunto
+it	0	1	## Riassunto	## Riassunto
+it	1	0	## Riassunto	## Riassunto
+fr	1	1	## Riassunto	## Riassunto
+fr	0	1	## Riassunto	## Riassunto
+fr	1	0	## Riassunto	## Riassunto
+qc	1	1	## Riassunto	## Riassunto
+en	1	1	## Riassunto	## Riassunto
+auto	1	1	## Riassunto	## Riassunto
+it	1	1	## Trascrizione	## Trascrizione
+it	0	1	## Trascrizione	## Trascrizione
+it	1	0	## Trascrizione	## Trascrizione
+fr	1	1	## Trascrizione	## Trascrizione
+fr	0	1	## Trascrizione	## Trascrizione
+fr	1	0	## Trascrizione	## Trascrizione
+qc	1	1	## Trascrizione	## Trascrizione
+en	1	1	## Trascrizione	## Trascrizione
+auto	1	1	## Trascrizione	## Trascrizione
+it	1	1	Punto uno	Punto uno
+it	0	1	Punto uno	Punto uno
+it	1	0	Punto uno	Punto uno
+fr	1	1	Punto uno	Punto uno
+fr	0	1	Punto uno	Punto uno
+fr	1	0	Punto uno	Punto uno
+qc	1	1	Punto uno	Punto uno
+en	1	1	Punto uno	Punto uno
+auto	1	1	Punto uno	Punto uno
+it	1	1	Si fa	Si fa
+it	0	1	Si fa	Si fa
+it	1	0	Si fa	Si fa
+fr	1	1	Si fa	Si fa
+fr	0	1	Si fa	Si fa
+fr	1	0	Si fa	Si fa
+qc	1	1	Si fa	Si fa
+en	1	1	Si fa	Si fa
+auto	1	1	Si fa	Si fa
+it	1	1	Bonjour à tous.	Bonjour à tous.
+it	0	1	Bonjour à tous.	Bonjour à tous.
+it	1	0	Bonjour à tous.	Bonjour à tous.
+fr	1	1	Bonjour à tous.	Bonjour à tous.
+fr	0	1	Bonjour à tous.	Bonjour à tous.
+fr	1	0	Bonjour à tous.	Bonjour à tous.
+qc	1	1	Bonjour à tous.	Bonjour à tous.
+en	1	1	Bonjour à tous.	Bonjour à tous.
+auto	1	1	Bonjour à tous.	Bonjour à tous.
+it	1	1	ehm frase numero 	Frase numero
+it	0	1	ehm frase numero 	Frase numero
+it	1	0	ehm frase numero 	Frase numero
+fr	1	1	ehm frase numero 	Ehm frase numero
+fr	0	1	ehm frase numero 	Ehm frase numero
+fr	1	0	ehm frase numero 	Ehm frase numero
+qc	1	1	ehm frase numero 	Ehm frase numero
+en	1	1	ehm frase numero 	Ehm frase numero
+auto	1	1	ehm frase numero 	Frase numero
+it	1	1	 del meeting	Del meeting
+it	0	1	 del meeting	Del meeting
+it	1	0	 del meeting	Del meeting
+fr	1	1	 del meeting	Del meeting
+fr	0	1	 del meeting	Del meeting
+fr	1	0	 del meeting	Del meeting
+qc	1	1	 del meeting	Del meeting
+en	1	1	 del meeting	Del meeting
+auto	1	1	 del meeting	Del meeting
+it	1	1	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.
+it	0	1	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.
+it	1	0	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.
+fr	1	1	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.	F9 was removed : nothing in Parlà may open /dev/input or create a virtual keyboard.
+fr	0	1	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.	F9 was removed : nothing in Parlà may open /dev/input or create a virtual keyboard.
+fr	1	0	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.
+qc	1	1	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.	F9 was removed : nothing in Parlà may open /dev/input or create a virtual keyboard.
+en	1	1	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.
+auto	1	1	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.	F9 was removed: nothing in Parlà may open /dev/input or create a virtual keyboard.
+it	1	1	no key tool	No key tool
+it	0	1	no key tool	No key tool
+it	1	0	no key tool	No key tool
+fr	1	1	no key tool	No key tool
+fr	0	1	no key tool	No key tool
+fr	1	0	no key tool	No key tool
+qc	1	1	no key tool	No key tool
+en	1	1	no key tool	No key tool
+auto	1	1	no key tool	No key tool
+it	1	1	-P -m parla	-P -m parla
+it	0	1	-P -m parla	-P -m parla
+it	1	0	-P -m parla	-P -m parla
+fr	1	1	-P -m parla	-P -m parla
+fr	0	1	-P -m parla	-P -m parla
+fr	1	0	-P -m parla	-P -m parla
+qc	1	1	-P -m parla	-P -m parla
+en	1	1	-P -m parla	-P -m parla
+auto	1	1	-P -m parla	-P -m parla
+it	1	1	Abbiamo deciso di partire lunedì.	Abbiamo deciso di partire lunedì.
+it	0	1	Abbiamo deciso di partire lunedì.	Abbiamo deciso di partire lunedì.
+it	1	0	Abbiamo deciso di partire lunedì.	Abbiamo deciso di partire lunedì.
+fr	1	1	Abbiamo deciso di partire lunedì.	Abbiamo deciso di partire lunedì.
+fr	0	1	Abbiamo deciso di partire lunedì.	Abbiamo deciso di partire lunedì.
+fr	1	0	Abbiamo deciso di partire lunedì.	Abbiamo deciso di partire lunedì.
+qc	1	1	Abbiamo deciso di partire lunedì.	Abbiamo deciso di partire lunedì.
+en	1	1	Abbiamo deciso di partire lunedì.	Abbiamo deciso di partire lunedì.
+auto	1	1	Abbiamo deciso di partire lunedì.	Abbiamo deciso di partire lunedì.
+it	1	1	no wheel	No wheel
+it	0	1	no wheel	No wheel
+it	1	0	no wheel	No wheel
+fr	1	1	no wheel	No wheel
+fr	0	1	no wheel	No wheel
+fr	1	0	no wheel	No wheel
+qc	1	1	no wheel	No wheel
+en	1	1	no wheel	No wheel
+auto	1	1	no wheel	No wheel
+it	1	1	ehm ciao virgola Montréal punto	Ciao, Montréal.
+it	0	1	ehm ciao virgola Montréal punto	Ciao virgola Montréal punto
+it	1	0	ehm ciao virgola Montréal punto	Ciao, Montréal.
+fr	1	1	ehm ciao virgola Montréal punto	Ehm ciao virgola Montréal punto
+fr	0	1	ehm ciao virgola Montréal punto	Ehm ciao virgola Montréal punto
+fr	1	0	ehm ciao virgola Montréal punto	Ehm ciao virgola Montréal punto
+qc	1	1	ehm ciao virgola Montréal punto	Ehm ciao virgola Montréal punto
+en	1	1	ehm ciao virgola Montréal punto	Ehm ciao virgola Montréal punto
+auto	1	1	ehm ciao virgola Montréal punto	Ciao, Montréal.
+it	1	1	Bearer k	Bearer k
+it	0	1	Bearer k	Bearer k
+it	1	0	Bearer k	Bearer k
+fr	1	1	Bearer k	Bearer k
+fr	0	1	Bearer k	Bearer k
+fr	1	0	Bearer k	Bearer k
+qc	1	1	Bearer k	Bearer k
+en	1	1	Bearer k	Bearer k
+auto	1	1	Bearer k	Bearer k
+it	1	1	# Parlà - configuration	# Parlà - configuration
+it	0	1	# Parlà - configuration	# Parlà - configuration
+it	1	0	# Parlà - configuration	# Parlà - configuration
+fr	1	1	# Parlà - configuration	# Parlà - configuration
+fr	0	1	# Parlà - configuration	# Parlà - configuration
+fr	1	0	# Parlà - configuration	# Parlà - configuration
+qc	1	1	# Parlà - configuration	# Parlà - configuration
+en	1	1	# Parlà - configuration	# Parlà - configuration
+auto	1	1	# Parlà - configuration	# Parlà - configuration
+it	1	1	Montréal\nparla piano => Parlà\n	Montréal\nParla piano => Parlà\n
+it	0	1	Montréal\nparla piano => Parlà\n	Montréal\nParla piano => Parlà\n
+it	1	0	Montréal\nparla piano => Parlà\n	Montréal\nParla piano => Parlà\n
+fr	1	1	Montréal\nparla piano => Parlà\n	Montréal\nParla piano => Parlà\n
+fr	0	1	Montréal\nparla piano => Parlà\n	Montréal\nParla piano => Parlà\n
+fr	1	0	Montréal\nparla piano => Parlà\n	Montréal\nParla piano => Parlà\n
+qc	1	1	Montréal\nparla piano => Parlà\n	Montréal\nParla piano => Parlà\n
+en	1	1	Montréal\nparla piano => Parlà\n	Montréal\nParla piano => Parlà\n
+auto	1	1	Montréal\nparla piano => Parlà\n	Montréal\nParla piano => Parlà\n
+it	1	1	model = "large-v3-turbo"	Model = "large-v3-turbo"
+it	0	1	model = "large-v3-turbo"	Model = "large-v3-turbo"
+it	1	0	model = "large-v3-turbo"	Model = "large-v3-turbo"
+fr	1	1	model = "large-v3-turbo"	Model = "large-v3-turbo"
+fr	0	1	model = "large-v3-turbo"	Model = "large-v3-turbo"
+fr	1	0	model = "large-v3-turbo"	Model = "large-v3-turbo"
+qc	1	1	model = "large-v3-turbo"	Model = "large-v3-turbo"
+en	1	1	model = "large-v3-turbo"	Model = "large-v3-turbo"
+auto	1	1	model = "large-v3-turbo"	Model = "large-v3-turbo"
+it	1	1	Vancouver, NUC	Vancouver, NUC
+it	0	1	Vancouver, NUC	Vancouver, NUC
+it	1	0	Vancouver, NUC	Vancouver, NUC
+fr	1	1	Vancouver, NUC	Vancouver, NUC
+fr	0	1	Vancouver, NUC	Vancouver, NUC
+fr	1	0	Vancouver, NUC	Vancouver, NUC
+qc	1	1	Vancouver, NUC	Vancouver, NUC
+en	1	1	Vancouver, NUC	Vancouver, NUC
+auto	1	1	Vancouver, NUC	Vancouver, NUC
+it	1	1	Ciao, Montréal. 	Ciao, Montréal.
+it	0	1	Ciao, Montréal. 	Ciao, Montréal.
+it	1	0	Ciao, Montréal. 	Ciao, Montréal.
+fr	1	1	Ciao, Montréal. 	Ciao, Montréal.
+fr	0	1	Ciao, Montréal. 	Ciao, Montréal.
+fr	1	0	Ciao, Montréal. 	Ciao, Montréal.
+qc	1	1	Ciao, Montréal. 	Ciao, Montréal.
+en	1	1	Ciao, Montréal. 	Ciao, Montréal.
+auto	1	1	Ciao, Montréal. 	Ciao, Montréal.
+it	1	1	Ciao, Montréal.	Ciao, Montréal.
+it	0	1	Ciao, Montréal.	Ciao, Montréal.
+it	1	0	Ciao, Montréal.	Ciao, Montréal.
+fr	1	1	Ciao, Montréal.	Ciao, Montréal.
+fr	0	1	Ciao, Montréal.	Ciao, Montréal.
+fr	1	0	Ciao, Montréal.	Ciao, Montréal.
+qc	1	1	Ciao, Montréal.	Ciao, Montréal.
+en	1	1	Ciao, Montréal.	Ciao, Montréal.
+auto	1	1	Ciao, Montréal.	Ciao, Montréal.
+it	1	1	 ciao	Ciao
+it	0	1	 ciao	Ciao
+it	1	0	 ciao	Ciao
+fr	1	1	 ciao	Ciao
+fr	0	1	 ciao	Ciao
+fr	1	0	 ciao	Ciao
+qc	1	1	 ciao	Ciao
+en	1	1	 ciao	Ciao
+auto	1	1	 ciao	Ciao
+it	1	1	 ehm ciao virgola Montréal punto	Ciao, Montréal.
+it	0	1	 ehm ciao virgola Montréal punto	Ciao virgola Montréal punto
+it	1	0	 ehm ciao virgola Montréal punto	Ciao, Montréal.
+fr	1	1	 ehm ciao virgola Montréal punto	Ehm ciao virgola Montréal punto
+fr	0	1	 ehm ciao virgola Montréal punto	Ehm ciao virgola Montréal punto
+fr	1	0	 ehm ciao virgola Montréal punto	Ehm ciao virgola Montréal punto
+qc	1	1	 ehm ciao virgola Montréal punto	Ehm ciao virgola Montréal punto
+en	1	1	 ehm ciao virgola Montréal punto	Ehm ciao virgola Montréal punto
+auto	1	1	 ehm ciao virgola Montréal punto	Ciao, Montréal.
+it	1	1	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.
+it	0	1	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.
+it	1	0	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.
+fr	1	1	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.	0.10.0 : face next to the red light, Whisper confidence, wave that follows the window.
+fr	0	1	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.	0.10.0 : face next to the red light, Whisper confidence, wave that follows the window.
+fr	1	0	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.
+qc	1	1	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.	0.10.0 : face next to the red light, Whisper confidence, wave that follows the window.
+en	1	1	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.
+auto	1	1	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.	0.10.0: face next to the red light, Whisper confidence, wave that follows the window.
+it	1	1	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}
+it	0	1	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}
+it	1	0	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}
+fr	1	1	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}	{"text" : "ciao", "segments" : [{"start" : 0, "end" : 1, "avg_logprob" : -0.05}]}
+fr	0	1	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}	{"text" : "ciao", "segments" : [{"start" : 0, "end" : 1, "avg_logprob" : -0.05}]}
+fr	1	0	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}
+qc	1	1	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}	{"text" : "ciao", "segments" : [{"start" : 0, "end" : 1, "avg_logprob" : -0.05}]}
+en	1	1	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}
+auto	1	1	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}	{"text": "ciao", "segments": [{"start": 0, "end": 1, "avg_logprob": -0.05}]}
+it	1	1	{"text": "ciao"}	{"text": "ciao"}
+it	0	1	{"text": "ciao"}	{"text": "ciao"}
+it	1	0	{"text": "ciao"}	{"text": "ciao"}
+fr	1	1	{"text": "ciao"}	{"text" : "ciao"}
+fr	0	1	{"text": "ciao"}	{"text" : "ciao"}
+fr	1	0	{"text": "ciao"}	{"text": "ciao"}
+qc	1	1	{"text": "ciao"}	{"text" : "ciao"}
+en	1	1	{"text": "ciao"}	{"text": "ciao"}
+auto	1	1	{"text": "ciao"}	{"text": "ciao"}
+it	1	1	0.10.1: meetings record every audio output, not only the default one.	0.10.1: meetings record every audio output, not only the default one.
+it	0	1	0.10.1: meetings record every audio output, not only the default one.	0.10.1: meetings record every audio output, not only the default one.
+it	1	0	0.10.1: meetings record every audio output, not only the default one.	0.10.1: meetings record every audio output, not only the default one.
+fr	1	1	0.10.1: meetings record every audio output, not only the default one.	0.10.1 : meetings record every audio output, not only the default one.
+fr	0	1	0.10.1: meetings record every audio output, not only the default one.	0.10.1 : meetings record every audio output, not only the default one.
+fr	1	0	0.10.1: meetings record every audio output, not only the default one.	0.10.1: meetings record every audio output, not only the default one.
+qc	1	1	0.10.1: meetings record every audio output, not only the default one.	0.10.1 : meetings record every audio output, not only the default one.
+en	1	1	0.10.1: meetings record every audio output, not only the default one.	0.10.1: meetings record every audio output, not only the default one.
+auto	1	1	0.10.1: meetings record every audio output, not only the default one.	0.10.1: meetings record every audio output, not only the default one.
+it	1	1	47\talsa_output.pci-0000_00_1f.3.analog-stereo\tPipeWire\ts32le 2ch 48000Hz\tSUSPENDED\n88\tbluez_output.AA_BB_CC_DD_EE_FF.1\tPipeWire\ts16le 1ch 16000Hz\tRUNNING\n	47 alsa_output.pci-0000_00_1f.3.analog-stereo PipeWire s32le 2ch 48000Hz SUSPENDED\n88 bluez_output. AA_BB_CC_DD_EE_FF.1 PipeWire s16le 1ch 16000Hz RUNNING\n
+it	0	1	47\talsa_output.pci-0000_00_1f.3.analog-stereo\tPipeWire\ts32le 2ch 48000Hz\tSUSPENDED\n88\tbluez_output.AA_BB_CC_DD_EE_FF.1\tPipeWire\ts16le 1ch 16000Hz\tRUNNING\n	47 alsa_output.pci-0000_00_1f.3.analog-stereo PipeWire s32le 2ch 48000Hz SUSPENDED\n88 bluez_output. AA_BB_CC_DD_EE_FF.1 PipeWire s16le 1ch 16000Hz RUNNING\n
+it	1	0	47\talsa_output.pci-0000_00_1f.3.analog-stereo\tPipeWire\ts32le 2ch 48000Hz\tSUSPENDED\n88\tbluez_output.AA_BB_CC_DD_EE_FF.1\tPipeWire\ts16le 1ch 16000Hz\tRUNNING\n	47 alsa_output.pci-0000_00_1f.3.analog-stereo PipeWire s32le 2ch 48000Hz SUSPENDED\n88 bluez_output. AA_BB_CC_DD_EE_FF.1 PipeWire s16le 1ch 16000Hz RUNNING\n
+fr	1	1	47\talsa_output.pci-0000_00_1f.3.analog-stereo\tPipeWire\ts32le 2ch 48000Hz\tSUSPENDED\n88\tbluez_output.AA_BB_CC_DD_EE_FF.1\tPipeWire\ts16le 1ch 16000Hz\tRUNNING\n	47 alsa_output.pci-0000_00_1f.3.analog-stereo PipeWire s32le 2ch 48000Hz SUSPENDED\n88 bluez_output. AA_BB_CC_DD_EE_FF.1 PipeWire s16le 1ch 16000Hz RUNNING\n
+fr	0	1	47\talsa_output.pci-0000_00_1f.3.analog-stereo\tPipeWire\ts32le 2ch 48000Hz\tSUSPENDED\n88\tbluez_output.AA_BB_CC_DD_EE_FF.1\tPipeWire\ts16le 1ch 16000Hz\tRUNNING\n	47 alsa_output.pci-0000_00_1f.3.analog-stereo PipeWire s32le 2ch 48000Hz SUSPENDED\n88 bluez_output. AA_BB_CC_DD_EE_FF.1 PipeWire s16le 1ch 16000Hz RUNNING\n
+fr	1	0	47\talsa_output.pci-0000_00_1f.3.analog-stereo\tPipeWire\ts32le 2ch 48000Hz\tSUSPENDED\n88\tbluez_output.AA_BB_CC_DD_EE_FF.1\tPipeWire\ts16le 1ch 16000Hz\tRUNNING\n	47 alsa_output.pci-0000_00_1f.3.analog-stereo PipeWire s32le 2ch 48000Hz SUSPENDED\n88 bluez_output. AA_BB_CC_DD_EE_FF.1 PipeWire s16le 1ch 16000Hz RUNNING\n
+qc	1	1	47\talsa_output.pci-0000_00_1f.3.analog-stereo\tPipeWire\ts32le 2ch 48000Hz\tSUSPENDED\n88\tbluez_output.AA_BB_CC_DD_EE_FF.1\tPipeWire\ts16le 1ch 16000Hz\tRUNNING\n	47 alsa_output.pci-0000_00_1f.3.analog-stereo PipeWire s32le 2ch 48000Hz SUSPENDED\n88 bluez_output. AA_BB_CC_DD_EE_FF.1 PipeWire s16le 1ch 16000Hz RUNNING\n
+en	1	1	47\talsa_output.pci-0000_00_1f.3.analog-stereo\tPipeWire\ts32le 2ch 48000Hz\tSUSPENDED\n88\tbluez_output.AA_BB_CC_DD_EE_FF.1\tPipeWire\ts16le 1ch 16000Hz\tRUNNING\n	47 alsa_output.pci-0000_00_1f.3.analog-stereo PipeWire s32le 2ch 48000Hz SUSPENDED\n88 bluez_output. AA_BB_CC_DD_EE_FF.1 PipeWire s16le 1ch 16000Hz RUNNING\n
+auto	1	1	47\talsa_output.pci-0000_00_1f.3.analog-stereo\tPipeWire\ts32le 2ch 48000Hz\tSUSPENDED\n88\tbluez_output.AA_BB_CC_DD_EE_FF.1\tPipeWire\ts16le 1ch 16000Hz\tRUNNING\n	47 alsa_output.pci-0000_00_1f.3.analog-stereo PipeWire s32le 2ch 48000Hz SUSPENDED\n88 bluez_output. AA_BB_CC_DD_EE_FF.1 PipeWire s16le 1ch 16000Hz RUNNING\n
+it	1	1	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).
+it	0	1	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).
+it	1	0	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).
+fr	1	1	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).	Real processes : the mic at 1x, an output that arrives twice as fast (stereo).
+fr	0	1	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).	Real processes : the mic at 1x, an output that arrives twice as fast (stereo).
+fr	1	0	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).
+qc	1	1	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).	Real processes : the mic at 1x, an output that arrives twice as fast (stereo).
+en	1	1	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).
+auto	1	1	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).	Real processes: the mic at 1x, an output that arrives twice as fast (stereo).
+it	1	1	import sys,time,array\nv,k=int(sys.argv[1]),int(sys.argv[2])\nb=array.array('h',[v]*(1600*k)).tobytes()\nwhile True:\n sys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)	Import sys, time, array\nV, k=int(sys.argv[1]), int(sys.argv[2])\nB=array.array('h', [v]*(1600*k)).tobytes()\nWhile True:\nSys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)
+it	0	1	import sys,time,array\nv,k=int(sys.argv[1]),int(sys.argv[2])\nb=array.array('h',[v]*(1600*k)).tobytes()\nwhile True:\n sys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)	Import sys, time, array\nV, k=int(sys.argv[1]), int(sys.argv[2])\nB=array.array('h', [v]*(1600*k)).tobytes()\nWhile True:\nSys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)
+it	1	0	import sys,time,array\nv,k=int(sys.argv[1]),int(sys.argv[2])\nb=array.array('h',[v]*(1600*k)).tobytes()\nwhile True:\n sys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)	Import sys, time, array\nV, k=int(sys.argv[1]), int(sys.argv[2])\nB=array.array('h', [v]*(1600*k)).tobytes()\nWhile True:\nSys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)
+fr	1	1	import sys,time,array\nv,k=int(sys.argv[1]),int(sys.argv[2])\nb=array.array('h',[v]*(1600*k)).tobytes()\nwhile True:\n sys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)	Import sys, time, array\nV, k=int(sys.argv[1]), int(sys.argv[2])\nB=array.array('h', [v]*(1600*k)).tobytes()\nWhile True :\nSys.stdout.buffer.write(b) ; sys.stdout.buffer.flush() ; time.sleep(0.1)
+fr	0	1	import sys,time,array\nv,k=int(sys.argv[1]),int(sys.argv[2])\nb=array.array('h',[v]*(1600*k)).tobytes()\nwhile True:\n sys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)	Import sys, time, array\nV, k=int(sys.argv[1]), int(sys.argv[2])\nB=array.array('h', [v]*(1600*k)).tobytes()\nWhile True :\nSys.stdout.buffer.write(b) ; sys.stdout.buffer.flush() ; time.sleep(0.1)
+fr	1	0	import sys,time,array\nv,k=int(sys.argv[1]),int(sys.argv[2])\nb=array.array('h',[v]*(1600*k)).tobytes()\nwhile True:\n sys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)	Import sys, time, array\nV, k=int(sys.argv[1]), int(sys.argv[2])\nB=array.array('h', [v]*(1600*k)).tobytes()\nWhile True:\nSys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)
+qc	1	1	import sys,time,array\nv,k=int(sys.argv[1]),int(sys.argv[2])\nb=array.array('h',[v]*(1600*k)).tobytes()\nwhile True:\n sys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)	Import sys, time, array\nV, k=int(sys.argv[1]), int(sys.argv[2])\nB=array.array('h', [v]*(1600*k)).tobytes()\nWhile True :\nSys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)
+en	1	1	import sys,time,array\nv,k=int(sys.argv[1]),int(sys.argv[2])\nb=array.array('h',[v]*(1600*k)).tobytes()\nwhile True:\n sys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)	Import sys, time, array\nV, k=int(sys.argv[1]), int(sys.argv[2])\nB=array.array('h', [v]*(1600*k)).tobytes()\nWhile True:\nSys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)
+auto	1	1	import sys,time,array\nv,k=int(sys.argv[1]),int(sys.argv[2])\nb=array.array('h',[v]*(1600*k)).tobytes()\nwhile True:\n sys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)	Import sys, time, array\nV, k=int(sys.argv[1]), int(sys.argv[2])\nB=array.array('h', [v]*(1600*k)).tobytes()\nWhile True:\nSys.stdout.buffer.write(b); sys.stdout.buffer.flush(); time.sleep(0.1)
+it	1	1	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.
+it	0	1	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.
+it	1	0	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.
+fr	1	1	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.	0.11.0 : who speaks in a call (Io / Altri), meeting as the main button.
+fr	0	1	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.	0.11.0 : who speaks in a call (Io / Altri), meeting as the main button.
+fr	1	0	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.
+qc	1	1	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.	0.11.0 : who speaks in a call (Io / Altri), meeting as the main button.
+en	1	1	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.
+auto	1	1	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.	0.11.0: who speaks in a call (Io / Altri), meeting as the main button.
+it	1	1	Says 'mic' or 'call' depending on which tone is in the audio.	Says 'mic' or 'call' depending on which tone is in the audio.
+it	0	1	Says 'mic' or 'call' depending on which tone is in the audio.	Says 'mic' or 'call' depending on which tone is in the audio.
+it	1	0	Says 'mic' or 'call' depending on which tone is in the audio.	Says 'mic' or 'call' depending on which tone is in the audio.
+fr	1	1	Says 'mic' or 'call' depending on which tone is in the audio.	Says 'mic' or 'call' depending on which tone is in the audio.
+fr	0	1	Says 'mic' or 'call' depending on which tone is in the audio.	Says 'mic' or 'call' depending on which tone is in the audio.
+fr	1	0	Says 'mic' or 'call' depending on which tone is in the audio.	Says 'mic' or 'call' depending on which tone is in the audio.
+qc	1	1	Says 'mic' or 'call' depending on which tone is in the audio.	Says 'mic' or 'call' depending on which tone is in the audio.
+en	1	1	Says 'mic' or 'call' depending on which tone is in the audio.	Says 'mic' or 'call' depending on which tone is in the audio.
+auto	1	1	Says 'mic' or 'call' depending on which tone is in the audio.	Says 'mic' or 'call' depending on which tone is in the audio.
+it	1	1	Whisper with word times; remembers what it was given.	Whisper with word times; remembers what it was given.
+it	0	1	Whisper with word times; remembers what it was given.	Whisper with word times; remembers what it was given.
+it	1	0	Whisper with word times; remembers what it was given.	Whisper with word times; remembers what it was given.
+fr	1	1	Whisper with word times; remembers what it was given.	Whisper with word times ; remembers what it was given.
+fr	0	1	Whisper with word times; remembers what it was given.	Whisper with word times ; remembers what it was given.
+fr	1	0	Whisper with word times; remembers what it was given.	Whisper with word times; remembers what it was given.
+qc	1	1	Whisper with word times; remembers what it was given.	Whisper with word times; remembers what it was given.
+en	1	1	Whisper with word times; remembers what it was given.	Whisper with word times; remembers what it was given.
+auto	1	1	Whisper with word times; remembers what it was given.	Whisper with word times; remembers what it was given.
+it	1	1	**[2026-12-03 12:00:00] Io:** Ciao da me.	**[2026-12-03 12:00:00] Io: ** Ciao da me.
+it	0	1	**[2026-12-03 12:00:00] Io:** Ciao da me.	**[2026-12-03 12:00:00] Io: ** Ciao da me.
+it	1	0	**[2026-12-03 12:00:00] Io:** Ciao da me.	**[2026-12-03 12:00:00] Io: ** Ciao da me.
+fr	1	1	**[2026-12-03 12:00:00] Io:** Ciao da me.	**[2026-12-03 12:00:00] Io : ** Ciao da me.
+fr	0	1	**[2026-12-03 12:00:00] Io:** Ciao da me.	**[2026-12-03 12:00:00] Io : ** Ciao da me.
+fr	1	0	**[2026-12-03 12:00:00] Io:** Ciao da me.	**[2026-12-03 12:00:00] Io: ** Ciao da me.
+qc	1	1	**[2026-12-03 12:00:00] Io:** Ciao da me.	**[2026-12-03 12:00:00] Io : ** Ciao da me.
+en	1	1	**[2026-12-03 12:00:00] Io:** Ciao da me.	**[2026-12-03 12:00:00] Io: ** Ciao da me.
+auto	1	1	**[2026-12-03 12:00:00] Io:** Ciao da me.	**[2026-12-03 12:00:00] Io: ** Ciao da me.
+it	1	1	Altri:** Buongiorno da loro.	Altri: ** Buongiorno da loro.
+it	0	1	Altri:** Buongiorno da loro.	Altri: ** Buongiorno da loro.
+it	1	0	Altri:** Buongiorno da loro.	Altri: ** Buongiorno da loro.
+fr	1	1	Altri:** Buongiorno da loro.	Altri : ** Buongiorno da loro.
+fr	0	1	Altri:** Buongiorno da loro.	Altri : ** Buongiorno da loro.
+fr	1	0	Altri:** Buongiorno da loro.	Altri: ** Buongiorno da loro.
+qc	1	1	Altri:** Buongiorno da loro.	Altri : ** Buongiorno da loro.
+en	1	1	Altri:** Buongiorno da loro.	Altri: ** Buongiorno da loro.
+auto	1	1	Altri:** Buongiorno da loro.	Altri: ** Buongiorno da loro.
+it	1	1	Io: Mando il file.	Io: Mando il file.
+it	0	1	Io: Mando il file.	Io: Mando il file.
+it	1	0	Io: Mando il file.	Io: Mando il file.
+fr	1	1	Io: Mando il file.	Io : Mando il file.
+fr	0	1	Io: Mando il file.	Io : Mando il file.
+fr	1	0	Io: Mando il file.	Io: Mando il file.
+qc	1	1	Io: Mando il file.	Io : Mando il file.
+en	1	1	Io: Mando il file.	Io: Mando il file.
+auto	1	1	Io: Mando il file.	Io: Mando il file.
+it	1	1	RIUNIONE IN CORSO	RIUNIONE IN CORSO
+it	0	1	RIUNIONE IN CORSO	RIUNIONE IN CORSO
+it	1	0	RIUNIONE IN CORSO	RIUNIONE IN CORSO
+fr	1	1	RIUNIONE IN CORSO	RIUNIONE IN CORSO
+fr	0	1	RIUNIONE IN CORSO	RIUNIONE IN CORSO
+fr	1	0	RIUNIONE IN CORSO	RIUNIONE IN CORSO
+qc	1	1	RIUNIONE IN CORSO	RIUNIONE IN CORSO
+en	1	1	RIUNIONE IN CORSO	RIUNIONE IN CORSO
+auto	1	1	RIUNIONE IN CORSO	RIUNIONE IN CORSO
+it	1	1	Ça va à l'hôpital. Bon.	Ça va à l'hôpital. Bon.
+it	0	1	Ça va à l'hôpital. Bon.	Ça va à l'hôpital. Bon.
+it	1	0	Ça va à l'hôpital. Bon.	Ça va à l'hôpital. Bon.
+fr	1	1	Ça va à l'hôpital. Bon.	Ça va à l'hôpital. Bon.
+fr	0	1	Ça va à l'hôpital. Bon.	Ça va à l'hôpital. Bon.
+fr	1	0	Ça va à l'hôpital. Bon.	Ça va à l'hôpital. Bon.
+qc	1	1	Ça va à l'hôpital. Bon.	Ça va à l'hôpital. Bon.
+en	1	1	Ça va à l'hôpital. Bon.	Ça va à l'hôpital. Bon.
+auto	1	1	Ça va à l'hôpital. Bon.	Ça va à l'hôpital. Bon.
+it	1	1	Oh, c'est ça.	Oh, c'est ça.
+it	0	1	Oh, c'est ça.	Oh, c'est ça.
+it	1	0	Oh, c'est ça.	Oh, c'est ça.
+fr	1	1	Oh, c'est ça.	Oh, c'est ça.
+fr	0	1	Oh, c'est ça.	Oh, c'est ça.
+fr	1	0	Oh, c'est ça.	Oh, c'est ça.
+qc	1	1	Oh, c'est ça.	Oh, c'est ça.
+en	1	1	Oh, c'est ça.	Oh, c'est ça.
+auto	1	1	Oh, c'est ça.	Oh, c'est ça.
+it	1	1	c'est ça, c'est ça	C'est ça, c'est ça
+it	0	1	c'est ça, c'est ça	C'est ça, c'est ça
+it	1	0	c'est ça, c'est ça	C'est ça, c'est ça
+fr	1	1	c'est ça, c'est ça	C'est ça, c'est ça
+fr	0	1	c'est ça, c'est ça	C'est ça, c'est ça
+fr	1	0	c'est ça, c'est ça	C'est ça, c'est ça
+qc	1	1	c'est ça, c'est ça	C'est ça, c'est ça
+en	1	1	c'est ça, c'est ça	C'est ça, c'est ça
+auto	1	1	c'est ça, c'est ça	C'est ça, c'est ça
+it	1	1	Trascrizione in italiano.	Trascrizione in italiano.
+it	0	1	Trascrizione in italiano.	Trascrizione in italiano.
+it	1	0	Trascrizione in italiano.	Trascrizione in italiano.
+fr	1	1	Trascrizione in italiano.	Trascrizione in italiano.
+fr	0	1	Trascrizione in italiano.	Trascrizione in italiano.
+fr	1	0	Trascrizione in italiano.	Trascrizione in italiano.
+qc	1	1	Trascrizione in italiano.	Trascrizione in italiano.
+en	1	1	Trascrizione in italiano.	Trascrizione in italiano.
+auto	1	1	Trascrizione in italiano.	Trascrizione in italiano.
+it	1	1	Buongiorno da loro.	Buongiorno da loro.
+it	0	1	Buongiorno da loro.	Buongiorno da loro.
+it	1	0	Buongiorno da loro.	Buongiorno da loro.
+fr	1	1	Buongiorno da loro.	Buongiorno da loro.
+fr	0	1	Buongiorno da loro.	Buongiorno da loro.
+fr	1	0	Buongiorno da loro.	Buongiorno da loro.
+qc	1	1	Buongiorno da loro.	Buongiorno da loro.
+en	1	1	Buongiorno da loro.	Buongiorno da loro.
+auto	1	1	Buongiorno da loro.	Buongiorno da loro.
+it	1	1	ollama (qwen2.5:7b)	Ollama (qwen2.5:7b)
+it	0	1	ollama (qwen2.5:7b)	Ollama (qwen2.5:7b)
+it	1	0	ollama (qwen2.5:7b)	Ollama (qwen2.5:7b)
+fr	1	1	ollama (qwen2.5:7b)	Ollama (qwen2.5:7b)
+fr	0	1	ollama (qwen2.5:7b)	Ollama (qwen2.5:7b)
+fr	1	0	ollama (qwen2.5:7b)	Ollama (qwen2.5:7b)
+qc	1	1	ollama (qwen2.5:7b)	Ollama (qwen2.5:7b)
+en	1	1	ollama (qwen2.5:7b)	Ollama (qwen2.5:7b)
+auto	1	1	ollama (qwen2.5:7b)	Ollama (qwen2.5:7b)
+it	1	1	Marco:** Ciao.	Marco: ** Ciao.
+it	0	1	Marco:** Ciao.	Marco: ** Ciao.
+it	1	0	Marco:** Ciao.	Marco: ** Ciao.
+fr	1	1	Marco:** Ciao.	Marco : ** Ciao.
+fr	0	1	Marco:** Ciao.	Marco : ** Ciao.
+fr	1	0	Marco:** Ciao.	Marco: ** Ciao.
+qc	1	1	Marco:** Ciao.	Marco : ** Ciao.
+en	1	1	Marco:** Ciao.	Marco: ** Ciao.
+auto	1	1	Marco:** Ciao.	Marco: ** Ciao.
+it	1	1	Altri:** Salve.	Altri: ** Salve.
+it	0	1	Altri:** Salve.	Altri: ** Salve.
+it	1	0	Altri:** Salve.	Altri: ** Salve.
+fr	1	1	Altri:** Salve.	Altri : ** Salve.
+fr	0	1	Altri:** Salve.	Altri : ** Salve.
+fr	1	0	Altri:** Salve.	Altri: ** Salve.
+qc	1	1	Altri:** Salve.	Altri : ** Salve.
+en	1	1	Altri:** Salve.	Altri: ** Salve.
+auto	1	1	Altri:** Salve.	Altri: ** Salve.
+it	1	1	Moi:** Bonjour.	Moi: ** Bonjour.
+it	0	1	Moi:** Bonjour.	Moi: ** Bonjour.
+it	1	0	Moi:** Bonjour.	Moi: ** Bonjour.
+fr	1	1	Moi:** Bonjour.	Moi : ** Bonjour.
+fr	0	1	Moi:** Bonjour.	Moi : ** Bonjour.
+fr	1	0	Moi:** Bonjour.	Moi: ** Bonjour.
+qc	1	1	Moi:** Bonjour.	Moi : ** Bonjour.
+en	1	1	Moi:** Bonjour.	Moi: ** Bonjour.
+auto	1	1	Moi:** Bonjour.	Moi: ** Bonjour.
+it	1	1	Autres:** Salut.	Autres: ** Salut.
+it	0	1	Autres:** Salut.	Autres: ** Salut.
+it	1	0	Autres:** Salut.	Autres: ** Salut.
+fr	1	1	Autres:** Salut.	Autres : ** Salut.
+fr	0	1	Autres:** Salut.	Autres : ** Salut.
+fr	1	0	Autres:** Salut.	Autres: ** Salut.
+qc	1	1	Autres:** Salut.	Autres : ** Salut.
+en	1	1	Autres:** Salut.	Autres: ** Salut.
+auto	1	1	Autres:** Salut.	Autres: ** Salut.
+it	1	1	Prima frase.	Prima frase.
+it	0	1	Prima frase.	Prima frase.
+it	1	0	Prima frase.	Prima frase.
+fr	1	1	Prima frase.	Prima frase.
+fr	0	1	Prima frase.	Prima frase.
+fr	1	0	Prima frase.	Prima frase.
+qc	1	1	Prima frase.	Prima frase.
+en	1	1	Prima frase.	Prima frase.
+auto	1	1	Prima frase.	Prima frase.
+it	1	1	Seconda frase.	Seconda frase.
+it	0	1	Seconda frase.	Seconda frase.
+it	1	0	Seconda frase.	Seconda frase.
+fr	1	1	Seconda frase.	Seconda frase.
+fr	0	1	Seconda frase.	Seconda frase.
+fr	1	0	Seconda frase.	Seconda frase.
+qc	1	1	Seconda frase.	Seconda frase.
+en	1	1	Seconda frase.	Seconda frase.
+auto	1	1	Seconda frase.	Seconda frase.
+it	1	1	Prima frase. Seconda frase.	Prima frase. Seconda frase.
+it	0	1	Prima frase. Seconda frase.	Prima frase. Seconda frase.
+it	1	0	Prima frase. Seconda frase.	Prima frase. Seconda frase.
+fr	1	1	Prima frase. Seconda frase.	Prima frase. Seconda frase.
+fr	0	1	Prima frase. Seconda frase.	Prima frase. Seconda frase.
+fr	1	0	Prima frase. Seconda frase.	Prima frase. Seconda frase.
+qc	1	1	Prima frase. Seconda frase.	Prima frase. Seconda frase.
+en	1	1	Prima frase. Seconda frase.	Prima frase. Seconda frase.
+auto	1	1	Prima frase. Seconda frase.	Prima frase. Seconda frase.
+it	1	1	Mando il file.	Mando il file.
+it	0	1	Mando il file.	Mando il file.
+it	1	0	Mando il file.	Mando il file.
+fr	1	1	Mando il file.	Mando il file.
+fr	0	1	Mando il file.	Mando il file.
+fr	1	0	Mando il file.	Mando il file.
+qc	1	1	Mando il file.	Mando il file.
+en	1	1	Mando il file.	Mando il file.
+auto	1	1	Mando il file.	Mando il file.
+it	1	1	Frase numero 199.	Frase numero 199.
+it	0	1	Frase numero 199.	Frase numero 199.
+it	1	0	Frase numero 199.	Frase numero 199.
+fr	1	1	Frase numero 199.	Frase numero 199.
+fr	0	1	Frase numero 199.	Frase numero 199.
+fr	1	0	Frase numero 199.	Frase numero 199.
+qc	1	1	Frase numero 199.	Frase numero 199.
+en	1	1	Frase numero 199.	Frase numero 199.
+auto	1	1	Frase numero 199.	Frase numero 199.
+it	1	1	Parlato del budget.	Parlato del budget.
+it	0	1	Parlato del budget.	Parlato del budget.
+it	1	0	Parlato del budget.	Parlato del budget.
+fr	1	1	Parlato del budget.	Parlato del budget.
+fr	0	1	Parlato del budget.	Parlato del budget.
+fr	1	0	Parlato del budget.	Parlato del budget.
+qc	1	1	Parlato del budget.	Parlato del budget.
+en	1	1	Parlato del budget.	Parlato del budget.
+auto	1	1	Parlato del budget.	Parlato del budget.
+it	1	1	Si compra il NAS.	Si compra il NAS.
+it	0	1	Si compra il NAS.	Si compra il NAS.
+it	1	0	Si compra il NAS.	Si compra il NAS.
+fr	1	1	Si compra il NAS.	Si compra il NAS.
+fr	0	1	Si compra il NAS.	Si compra il NAS.
+fr	1	0	Si compra il NAS.	Si compra il NAS.
+qc	1	1	Si compra il NAS.	Si compra il NAS.
+en	1	1	Si compra il NAS.	Si compra il NAS.
+auto	1	1	Si compra il NAS.	Si compra il NAS.
+it	1	1	Marco manda il preventivo.	Marco manda il preventivo.
+it	0	1	Marco manda il preventivo.	Marco manda il preventivo.
+it	1	0	Marco manda il preventivo.	Marco manda il preventivo.
+fr	1	1	Marco manda il preventivo.	Marco manda il preventivo.
+fr	0	1	Marco manda il preventivo.	Marco manda il preventivo.
+fr	1	0	Marco manda il preventivo.	Marco manda il preventivo.
+qc	1	1	Marco manda il preventivo.	Marco manda il preventivo.
+en	1	1	Marco manda il preventivo.	Marco manda il preventivo.
+auto	1	1	Marco manda il preventivo.	Marco manda il preventivo.
+it	1	1	• Parlato del budget.	• Parlato del budget.
+it	0	1	• Parlato del budget.	• Parlato del budget.
+it	1	0	• Parlato del budget.	• Parlato del budget.
+fr	1	1	• Parlato del budget.	• Parlato del budget.
+fr	0	1	• Parlato del budget.	• Parlato del budget.
+fr	1	0	• Parlato del budget.	• Parlato del budget.
+qc	1	1	• Parlato del budget.	• Parlato del budget.
+en	1	1	• Parlato del budget.	• Parlato del budget.
+auto	1	1	• Parlato del budget.	• Parlato del budget.
+it	1	1	☐ Marco manda il preventivo.	☐ Marco manda il preventivo.
+it	0	1	☐ Marco manda il preventivo.	☐ Marco manda il preventivo.
+it	1	0	☐ Marco manda il preventivo.	☐ Marco manda il preventivo.
+fr	1	1	☐ Marco manda il preventivo.	☐ Marco manda il preventivo.
+fr	0	1	☐ Marco manda il preventivo.	☐ Marco manda il preventivo.
+fr	1	0	☐ Marco manda il preventivo.	☐ Marco manda il preventivo.
+qc	1	1	☐ Marco manda il preventivo.	☐ Marco manda il preventivo.
+en	1	1	☐ Marco manda il preventivo.	☐ Marco manda il preventivo.
+auto	1	1	☐ Marco manda il preventivo.	☐ Marco manda il preventivo.
+it	1	1	 Tu	Tu
+it	0	1	 Tu	Tu
+it	1	0	 Tu	Tu
+fr	1	1	 Tu	Tu
+fr	0	1	 Tu	Tu
+fr	1	0	 Tu	Tu
+qc	1	1	 Tu	Tu
+en	1	1	 Tu	Tu
+auto	1	1	 Tu	Tu
+it	1	1	 rentres	Rentres
+it	0	1	 rentres	Rentres
+it	1	0	 rentres	Rentres
+fr	1	1	 rentres	Rentres
+fr	0	1	 rentres	Rentres
+fr	1	0	 rentres	Rentres
+qc	1	1	 rentres	Rentres
+en	1	1	 rentres	Rentres
+auto	1	1	 rentres	Rentres
+it	1	1	 demain ?	Demain?
+it	0	1	 demain ?	Demain?
+it	1	0	 demain ?	Demain?
+fr	1	1	 demain ?	Demain ?
+fr	0	1	 demain ?	Demain ?
+fr	1	0	 demain ?	Demain?
+qc	1	1	 demain ?	Demain?
+en	1	1	 demain ?	Demain?
+auto	1	1	 demain ?	Demain?
+it	1	1	 Oui,	Oui,
+it	0	1	 Oui,	Oui,
+it	1	0	 Oui,	Oui,
+fr	1	1	 Oui,	Oui,
+fr	0	1	 Oui,	Oui,
+fr	1	0	 Oui,	Oui,
+qc	1	1	 Oui,	Oui,
+en	1	1	 Oui,	Oui,
+auto	1	1	 Oui,	Oui,
+it	1	1	 lundi	Lundi
+it	0	1	 lundi	Lundi
+it	1	0	 lundi	Lundi
+fr	1	1	 lundi	Lundi
+fr	0	1	 lundi	Lundi
+fr	1	0	 lundi	Lundi
+qc	1	1	 lundi	Lundi
+en	1	1	 lundi	Lundi
+auto	1	1	 lundi	Lundi
+it	1	1	 matin.	Matin.
+it	0	1	 matin.	Matin.
+it	1	0	 matin.	Matin.
+fr	1	1	 matin.	Matin.
+fr	0	1	 matin.	Matin.
+fr	1	0	 matin.	Matin.
+qc	1	1	 matin.	Matin.
+en	1	1	 matin.	Matin.
+auto	1	1	 matin.	Matin.
+it	1	1	 Je	Je
+it	0	1	 Je	Je
+it	1	0	 Je	Je
+fr	1	1	 Je	Je
+fr	0	1	 Je	Je
+fr	1	0	 Je	Je
+qc	1	1	 Je	Je
+en	1	1	 Je	Je
+auto	1	1	 Je	Je
+it	1	1	 pense	Pense
+it	0	1	 pense	Pense
+it	1	0	 pense	Pense
+fr	1	1	 pense	Pense
+fr	0	1	 pense	Pense
+fr	1	0	 pense	Pense
+qc	1	1	 pense	Pense
+en	1	1	 pense	Pense
+auto	1	1	 pense	Pense
+it	1	1	 que	Que
+it	0	1	 que	Que
+it	1	0	 que	Que
+fr	1	1	 que	Que
+fr	0	1	 que	Que
+fr	1	0	 que	Que
+qc	1	1	 que	Que
+en	1	1	 que	Que
+auto	1	1	 que	Que
+it	1	1	 oui.	Oui.
+it	0	1	 oui.	Oui.
+it	1	0	 oui.	Oui.
+fr	1	1	 oui.	Oui.
+fr	0	1	 oui.	Oui.
+fr	1	0	 oui.	Oui.
+qc	1	1	 oui.	Oui.
+en	1	1	 oui.	Oui.
+auto	1	1	 oui.	Oui.
+it	1	1	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.
+it	0	1	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.
+it	1	0	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.
+fr	1	1	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.
+fr	0	1	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.
+fr	1	0	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.
+qc	1	1	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.
+en	1	1	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.
+auto	1	1	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.	Ça va à l'hôpital, ça va à l'hôpital, ça va à l'hôpital. Bon.
+it	1	1	Oh, c'est ça, c'est ça, c'est ça, c'est ça.	Oh, c'est ça, c'est ça, c'est ça, c'est ça.
+it	0	1	Oh, c'est ça, c'est ça, c'est ça, c'est ça.	Oh, c'est ça, c'est ça, c'est ça, c'est ça.
+it	1	0	Oh, c'est ça, c'est ça, c'est ça, c'est ça.	Oh, c'est ça, c'est ça, c'est ça, c'est ça.
+fr	1	1	Oh, c'est ça, c'est ça, c'est ça, c'est ça.	Oh, c'est ça, c'est ça, c'est ça, c'est ça.
+fr	0	1	Oh, c'est ça, c'est ça, c'est ça, c'est ça.	Oh, c'est ça, c'est ça, c'est ça, c'est ça.
+fr	1	0	Oh, c'est ça, c'est ça, c'est ça, c'est ça.	Oh, c'est ça, c'est ça, c'est ça, c'est ça.
+qc	1	1	Oh, c'est ça, c'est ça, c'est ça, c'est ça.	Oh, c'est ça, c'est ça, c'est ça, c'est ça.
+en	1	1	Oh, c'est ça, c'est ça, c'est ça, c'est ça.	Oh, c'est ça, c'est ça, c'est ça, c'est ça.
+auto	1	1	Oh, c'est ça, c'est ça, c'est ça, c'est ça.	Oh, c'est ça, c'est ça, c'est ça, c'est ça.
+it	1	1	C'est parti, c'est parti. Oh, c'est ça, c'est ça.	C'est parti, c'est parti. Oh, c'est ça, c'est ça.
+it	0	1	C'est parti, c'est parti. Oh, c'est ça, c'est ça.	C'est parti, c'est parti. Oh, c'est ça, c'est ça.
+it	1	0	C'est parti, c'est parti. Oh, c'est ça, c'est ça.	C'est parti, c'est parti. Oh, c'est ça, c'est ça.
+fr	1	1	C'est parti, c'est parti. Oh, c'est ça, c'est ça.	C'est parti, c'est parti. Oh, c'est ça, c'est ça.
+fr	0	1	C'est parti, c'est parti. Oh, c'est ça, c'est ça.	C'est parti, c'est parti. Oh, c'est ça, c'est ça.
+fr	1	0	C'est parti, c'est parti. Oh, c'est ça, c'est ça.	C'est parti, c'est parti. Oh, c'est ça, c'est ça.
+qc	1	1	C'est parti, c'est parti. Oh, c'est ça, c'est ça.	C'est parti, c'est parti. Oh, c'est ça, c'est ça.
+en	1	1	C'est parti, c'est parti. Oh, c'est ça, c'est ça.	C'est parti, c'est parti. Oh, c'est ça, c'est ça.
+auto	1	1	C'est parti, c'est parti. Oh, c'est ça, c'est ça.	C'est parti, c'est parti. Oh, c'est ça, c'est ça.
+it	1	1	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.
+it	0	1	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.
+it	1	0	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.
+fr	1	1	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.
+fr	0	1	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.
+fr	1	0	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.
+qc	1	1	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.
+en	1	1	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.
+auto	1	1	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.	Le projet de reconditionnement des ordinateurs portables avance bien cette semaine.
+it	1	1	Il faut envoyer le devis au client avant vendredi prochain.	Il faut envoyer le devis au client avant vendredi prochain.
+it	0	1	Il faut envoyer le devis au client avant vendredi prochain.	Il faut envoyer le devis au client avant vendredi prochain.
+it	1	0	Il faut envoyer le devis au client avant vendredi prochain.	Il faut envoyer le devis au client avant vendredi prochain.
+fr	1	1	Il faut envoyer le devis au client avant vendredi prochain.	Il faut envoyer le devis au client avant vendredi prochain.
+fr	0	1	Il faut envoyer le devis au client avant vendredi prochain.	Il faut envoyer le devis au client avant vendredi prochain.
+fr	1	0	Il faut envoyer le devis au client avant vendredi prochain.	Il faut envoyer le devis au client avant vendredi prochain.
+qc	1	1	Il faut envoyer le devis au client avant vendredi prochain.	Il faut envoyer le devis au client avant vendredi prochain.
+en	1	1	Il faut envoyer le devis au client avant vendredi prochain.	Il faut envoyer le devis au client avant vendredi prochain.
+auto	1	1	Il faut envoyer le devis au client avant vendredi prochain.	Il faut envoyer le devis au client avant vendredi prochain.
+it	1	1	Bonjour & bienvenue <tous>.	Bonjour & bienvenue <tous>.
+it	0	1	Bonjour & bienvenue <tous>.	Bonjour & bienvenue <tous>.
+it	1	0	Bonjour & bienvenue <tous>.	Bonjour & bienvenue <tous>.
+fr	1	1	Bonjour & bienvenue <tous>.	Bonjour & bienvenue <tous>.
+fr	0	1	Bonjour & bienvenue <tous>.	Bonjour & bienvenue <tous>.
+fr	1	0	Bonjour & bienvenue <tous>.	Bonjour & bienvenue <tous>.
+qc	1	1	Bonjour & bienvenue <tous>.	Bonjour & bienvenue <tous>.
+en	1	1	Bonjour & bienvenue <tous>.	Bonjour & bienvenue <tous>.
+auto	1	1	Bonjour & bienvenue <tous>.	Bonjour & bienvenue <tous>.
+it	1	1	Envoyer le devis.	Envoyer le devis.
+it	0	1	Envoyer le devis.	Envoyer le devis.
+it	1	0	Envoyer le devis.	Envoyer le devis.
+fr	1	1	Envoyer le devis.	Envoyer le devis.
+fr	0	1	Envoyer le devis.	Envoyer le devis.
+fr	1	0	Envoyer le devis.	Envoyer le devis.
+qc	1	1	Envoyer le devis.	Envoyer le devis.
+en	1	1	Envoyer le devis.	Envoyer le devis.
+auto	1	1	Envoyer le devis.	Envoyer le devis.
+it	1	1	Bonjour &amp; bienvenue &lt;tous&gt;.	Bonjour &amp; bienvenue &lt; tous&gt.
+it	0	1	Bonjour &amp; bienvenue &lt;tous&gt;.	Bonjour &amp; bienvenue &lt; tous&gt.
+it	1	0	Bonjour &amp; bienvenue &lt;tous&gt;.	Bonjour &amp; bienvenue &lt; tous&gt.
+fr	1	1	Bonjour &amp; bienvenue &lt;tous&gt;.	Bonjour &amp ; bienvenue &lt ; tous&gt.
+fr	0	1	Bonjour &amp; bienvenue &lt;tous&gt;.	Bonjour &amp ; bienvenue &lt ; tous&gt.
+fr	1	0	Bonjour &amp; bienvenue &lt;tous&gt;.	Bonjour &amp; bienvenue &lt; tous&gt.
+qc	1	1	Bonjour &amp; bienvenue &lt;tous&gt;.	Bonjour &amp; bienvenue &lt; tous&gt.
+en	1	1	Bonjour &amp; bienvenue &lt;tous&gt;.	Bonjour &amp; bienvenue &lt; tous&gt.
+auto	1	1	Bonjour &amp; bienvenue &lt;tous&gt;.	Bonjour &amp; bienvenue &lt; tous&gt.
+it	1	1	Frase numero 	Frase numero
+it	0	1	Frase numero 	Frase numero
+it	1	0	Frase numero 	Frase numero
+fr	1	1	Frase numero 	Frase numero
+fr	0	1	Frase numero 	Frase numero
+fr	1	0	Frase numero 	Frase numero
+qc	1	1	Frase numero 	Frase numero
+en	1	1	Frase numero 	Frase numero
+auto	1	1	Frase numero 	Frase numero
+it	1	1	• Riassunto.	• Riassunto.
+it	0	1	• Riassunto.	• Riassunto.
+it	1	0	• Riassunto.	• Riassunto.
+fr	1	1	• Riassunto.	• Riassunto.
+fr	0	1	• Riassunto.	• Riassunto.
+fr	1	0	• Riassunto.	• Riassunto.
+qc	1	1	• Riassunto.	• Riassunto.
+en	1	1	• Riassunto.	• Riassunto.
+auto	1	1	• Riassunto.	• Riassunto.
+it	1	1	Tu rentres demain ?	Tu rentres demain?
+it	0	1	Tu rentres demain ?	Tu rentres demain?
+it	1	0	Tu rentres demain ?	Tu rentres demain?
+fr	1	1	Tu rentres demain ?	Tu rentres demain ?
+fr	0	1	Tu rentres demain ?	Tu rentres demain ?
+fr	1	0	Tu rentres demain ?	Tu rentres demain?
+qc	1	1	Tu rentres demain ?	Tu rentres demain?
+en	1	1	Tu rentres demain ?	Tu rentres demain?
+auto	1	1	Tu rentres demain ?	Tu rentres demain?
+it	1	1	Oui, lundi matin.	Oui, lundi matin.
+it	0	1	Oui, lundi matin.	Oui, lundi matin.
+it	1	0	Oui, lundi matin.	Oui, lundi matin.
+fr	1	1	Oui, lundi matin.	Oui, lundi matin.
+fr	0	1	Oui, lundi matin.	Oui, lundi matin.
+fr	1	0	Oui, lundi matin.	Oui, lundi matin.
+qc	1	1	Oui, lundi matin.	Oui, lundi matin.
+en	1	1	Oui, lundi matin.	Oui, lundi matin.
+auto	1	1	Oui, lundi matin.	Oui, lundi matin.
+it	1	1	abc 	Abc
+it	0	1	abc 	Abc
+it	1	0	abc 	Abc
+fr	1	1	abc 	Abc
+fr	0	1	abc 	Abc
+fr	1	0	abc 	Abc
+qc	1	1	abc 	Abc
+en	1	1	abc 	Abc
+auto	1	1	abc 	Abc
+it	1	1	Ciao da me. Buongiorno da loro.	Ciao da me. Buongiorno da loro.
+it	0	1	Ciao da me. Buongiorno da loro.	Ciao da me. Buongiorno da loro.
+it	1	0	Ciao da me. Buongiorno da loro.	Ciao da me. Buongiorno da loro.
+fr	1	1	Ciao da me. Buongiorno da loro.	Ciao da me. Buongiorno da loro.
+fr	0	1	Ciao da me. Buongiorno da loro.	Ciao da me. Buongiorno da loro.
+fr	1	0	Ciao da me. Buongiorno da loro.	Ciao da me. Buongiorno da loro.
+qc	1	1	Ciao da me. Buongiorno da loro.	Ciao da me. Buongiorno da loro.
+en	1	1	Ciao da me. Buongiorno da loro.	Ciao da me. Buongiorno da loro.
+auto	1	1	Ciao da me. Buongiorno da loro.	Ciao da me. Buongiorno da loro.
+it	1	1	Ciao da me.	Ciao da me.
+it	0	1	Ciao da me.	Ciao da me.
+it	1	0	Ciao da me.	Ciao da me.
+fr	1	1	Ciao da me.	Ciao da me.
+fr	0	1	Ciao da me.	Ciao da me.
+fr	1	0	Ciao da me.	Ciao da me.
+qc	1	1	Ciao da me.	Ciao da me.
+en	1	1	Ciao da me.	Ciao da me.
+auto	1	1	Ciao da me.	Ciao da me.
+it	1	1	Frase abbastanza lunga per riempire la trascrizione 	Frase abbastanza lunga per riempire la trascrizione
+it	0	1	Frase abbastanza lunga per riempire la trascrizione 	Frase abbastanza lunga per riempire la trascrizione
+it	1	0	Frase abbastanza lunga per riempire la trascrizione 	Frase abbastanza lunga per riempire la trascrizione
+fr	1	1	Frase abbastanza lunga per riempire la trascrizione 	Frase abbastanza lunga per riempire la trascrizione
+fr	0	1	Frase abbastanza lunga per riempire la trascrizione 	Frase abbastanza lunga per riempire la trascrizione
+fr	1	0	Frase abbastanza lunga per riempire la trascrizione 	Frase abbastanza lunga per riempire la trascrizione
+qc	1	1	Frase abbastanza lunga per riempire la trascrizione 	Frase abbastanza lunga per riempire la trascrizione
+en	1	1	Frase abbastanza lunga per riempire la trascrizione 	Frase abbastanza lunga per riempire la trascrizione
+auto	1	1	Frase abbastanza lunga per riempire la trascrizione 	Frase abbastanza lunga per riempire la trascrizione
+it	1	1	Fare X.	Fare X.
+it	0	1	Fare X.	Fare X.
+it	1	0	Fare X.	Fare X.
+fr	1	1	Fare X.	Fare X.
+fr	0	1	Fare X.	Fare X.
+fr	1	0	Fare X.	Fare X.
+qc	1	1	Fare X.	Fare X.
+en	1	1	Fare X.	Fare X.
+auto	1	1	Fare X.	Fare X.
+it	1	1	 Bonjour.	Bonjour.
+it	0	1	 Bonjour.	Bonjour.
+it	1	0	 Bonjour.	Bonjour.
+fr	1	1	 Bonjour.	Bonjour.
+fr	0	1	 Bonjour.	Bonjour.
+fr	1	0	 Bonjour.	Bonjour.
+qc	1	1	 Bonjour.	Bonjour.
+en	1	1	 Bonjour.	Bonjour.
+auto	1	1	 Bonjour.	Bonjour.
+it	1	1	 Sous-titres réalisés par la communauté.	Sous-titres réalisés par la communauté.
+it	0	1	 Sous-titres réalisés par la communauté.	Sous-titres réalisés par la communauté.
+it	1	0	 Sous-titres réalisés par la communauté.	Sous-titres réalisés par la communauté.
+fr	1	1	 Sous-titres réalisés par la communauté.	Sous-titres réalisés par la communauté.
+fr	0	1	 Sous-titres réalisés par la communauté.	Sous-titres réalisés par la communauté.
+fr	1	0	 Sous-titres réalisés par la communauté.	Sous-titres réalisés par la communauté.
+qc	1	1	 Sous-titres réalisés par la communauté.	Sous-titres réalisés par la communauté.
+en	1	1	 Sous-titres réalisés par la communauté.	Sous-titres réalisés par la communauté.
+auto	1	1	 Sous-titres réalisés par la communauté.	Sous-titres réalisés par la communauté.
+it	1	1	parola 	Parola
+it	0	1	parola 	Parola
+it	1	0	parola 	Parola
+fr	1	1	parola 	Parola
+fr	0	1	parola 	Parola
+fr	1	0	parola 	Parola
+qc	1	1	parola 	Parola
+en	1	1	parola 	Parola
+auto	1	1	parola 	Parola
+it	1	1	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}
+it	0	1	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}
+it	1	0	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}
+fr	1	1	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}	{"summary" : ["Punto %d."], "decisions" : [], "actions" : ["Fare X."]}
+fr	0	1	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}	{"summary" : ["Punto %d."], "decisions" : [], "actions" : ["Fare X."]}
+fr	1	0	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}
+qc	1	1	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}	{"summary" : ["Punto %d."], "decisions" : [], "actions" : ["Fare X."]}
+en	1	1	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}
+auto	1	1	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}	{"summary": ["Punto %d."], "decisions": [], "actions": ["Fare X."]}
+it	1	1	 Ciao	Ciao
+it	0	1	 Ciao	Ciao
+it	1	0	 Ciao	Ciao
+fr	1	1	 Ciao	Ciao
+fr	0	1	 Ciao	Ciao
+fr	1	0	 Ciao	Ciao
+qc	1	1	 Ciao	Ciao
+en	1	1	 Ciao	Ciao
+auto	1	1	 Ciao	Ciao
+it	1	1	 da	Da
+it	0	1	 da	Da
+it	1	0	 da	Da
+fr	1	1	 da	Da
+fr	0	1	 da	Da
+fr	1	0	 da	Da
+qc	1	1	 da	Da
+en	1	1	 da	Da
+auto	1	1	 da	Da
+it	1	1	 me.	Me.
+it	0	1	 me.	Me.
+it	1	0	 me.	Me.
+fr	1	1	 me.	Me.
+fr	0	1	 me.	Me.
+fr	1	0	 me.	Me.
+qc	1	1	 me.	Me.
+en	1	1	 me.	Me.
+auto	1	1	 me.	Me.
+it	1	1	 Buongiorno	Buongiorno
+it	0	1	 Buongiorno	Buongiorno
+it	1	0	 Buongiorno	Buongiorno
+fr	1	1	 Buongiorno	Buongiorno
+fr	0	1	 Buongiorno	Buongiorno
+fr	1	0	 Buongiorno	Buongiorno
+qc	1	1	 Buongiorno	Buongiorno
+en	1	1	 Buongiorno	Buongiorno
+auto	1	1	 Buongiorno	Buongiorno
+it	1	1	 loro.	Loro.
+it	0	1	 loro.	Loro.
+it	1	0	 loro.	Loro.
+fr	1	1	 loro.	Loro.
+fr	0	1	 loro.	Loro.
+fr	1	0	 loro.	Loro.
+qc	1	1	 loro.	Loro.
+en	1	1	 loro.	Loro.
+auto	1	1	 loro.	Loro.
+it	1	1	v0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).	V0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).
+it	0	1	v0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).	V0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).
+it	1	0	v0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).	V0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).
+fr	1	1	v0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).	V0.13 : Fedora and Arch support (distro hints, engine on a tested Python, packaging).
+fr	0	1	v0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).	V0.13 : Fedora and Arch support (distro hints, engine on a tested Python, packaging).
+fr	1	0	v0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).	V0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).
+qc	1	1	v0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).	V0.13 : Fedora and Arch support (distro hints, engine on a tested Python, packaging).
+en	1	1	v0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).	V0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).
+auto	1	1	v0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).	V0.13: Fedora and Arch support (distro hints, engine on a tested Python, packaging).
+it	1	1	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n
+it	0	1	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n
+it	1	0	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n
+fr	1	1	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n
+fr	0	1	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n
+fr	1	0	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n
+qc	1	1	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n
+en	1	1	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n
+auto	1	1	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n	PRETTY_NAME="Debian GNU/Linux 13 (trixie)"\nID=debian\n
+it	1	1	ID=linuxmint\nID_LIKE="ubuntu debian"\n	ID=linuxmint\nID_LIKE="ubuntu debian"\n
+it	0	1	ID=linuxmint\nID_LIKE="ubuntu debian"\n	ID=linuxmint\nID_LIKE="ubuntu debian"\n
+it	1	0	ID=linuxmint\nID_LIKE="ubuntu debian"\n	ID=linuxmint\nID_LIKE="ubuntu debian"\n
+fr	1	1	ID=linuxmint\nID_LIKE="ubuntu debian"\n	ID=linuxmint\nID_LIKE="ubuntu debian"\n
+fr	0	1	ID=linuxmint\nID_LIKE="ubuntu debian"\n	ID=linuxmint\nID_LIKE="ubuntu debian"\n
+fr	1	0	ID=linuxmint\nID_LIKE="ubuntu debian"\n	ID=linuxmint\nID_LIKE="ubuntu debian"\n
+qc	1	1	ID=linuxmint\nID_LIKE="ubuntu debian"\n	ID=linuxmint\nID_LIKE="ubuntu debian"\n
+en	1	1	ID=linuxmint\nID_LIKE="ubuntu debian"\n	ID=linuxmint\nID_LIKE="ubuntu debian"\n
+auto	1	1	ID=linuxmint\nID_LIKE="ubuntu debian"\n	ID=linuxmint\nID_LIKE="ubuntu debian"\n
+it	1	1	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n
+it	0	1	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n
+it	1	0	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n
+fr	1	1	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n
+fr	0	1	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n
+fr	1	0	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n
+qc	1	1	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n
+en	1	1	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n
+auto	1	1	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n	NAME="Fedora Linux"\nID=fedora\nVERSION_ID=43\n
+it	1	1	ID="rocky"\nID_LIKE="rhel centos fedora"\n	ID="rocky"\nID_LIKE="rhel centos fedora"\n
+it	0	1	ID="rocky"\nID_LIKE="rhel centos fedora"\n	ID="rocky"\nID_LIKE="rhel centos fedora"\n
+it	1	0	ID="rocky"\nID_LIKE="rhel centos fedora"\n	ID="rocky"\nID_LIKE="rhel centos fedora"\n
+fr	1	1	ID="rocky"\nID_LIKE="rhel centos fedora"\n	ID="rocky"\nID_LIKE="rhel centos fedora"\n
+fr	0	1	ID="rocky"\nID_LIKE="rhel centos fedora"\n	ID="rocky"\nID_LIKE="rhel centos fedora"\n
+fr	1	0	ID="rocky"\nID_LIKE="rhel centos fedora"\n	ID="rocky"\nID_LIKE="rhel centos fedora"\n
+qc	1	1	ID="rocky"\nID_LIKE="rhel centos fedora"\n	ID="rocky"\nID_LIKE="rhel centos fedora"\n
+en	1	1	ID="rocky"\nID_LIKE="rhel centos fedora"\n	ID="rocky"\nID_LIKE="rhel centos fedora"\n
+auto	1	1	ID="rocky"\nID_LIKE="rhel centos fedora"\n	ID="rocky"\nID_LIKE="rhel centos fedora"\n
+it	1	1	NAME="Arch Linux"\nID=arch\n	NAME="Arch Linux"\nID=arch\n
+it	0	1	NAME="Arch Linux"\nID=arch\n	NAME="Arch Linux"\nID=arch\n
+it	1	0	NAME="Arch Linux"\nID=arch\n	NAME="Arch Linux"\nID=arch\n
+fr	1	1	NAME="Arch Linux"\nID=arch\n	NAME="Arch Linux"\nID=arch\n
+fr	0	1	NAME="Arch Linux"\nID=arch\n	NAME="Arch Linux"\nID=arch\n
+fr	1	0	NAME="Arch Linux"\nID=arch\n	NAME="Arch Linux"\nID=arch\n
+qc	1	1	NAME="Arch Linux"\nID=arch\n	NAME="Arch Linux"\nID=arch\n
+en	1	1	NAME="Arch Linux"\nID=arch\n	NAME="Arch Linux"\nID=arch\n
+auto	1	1	NAME="Arch Linux"\nID=arch\n	NAME="Arch Linux"\nID=arch\n
+it	1	1	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n
+it	0	1	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n
+it	1	0	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n
+fr	1	1	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n
+fr	0	1	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n
+fr	1	0	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n
+qc	1	1	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n
+en	1	1	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n
+auto	1	1	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n	ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n
+it	1	1	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n
+it	0	1	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n
+it	1	0	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n
+fr	1	1	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n
+fr	0	1	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n
+fr	1	0	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n
+qc	1	1	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n
+en	1	1	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n
+auto	1	1	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n	PRETTY_NAME="Fedora Linux 43"\nID=fedora\n
+it	1	1	Fedora Linux 43	Fedora Linux 43
+it	0	1	Fedora Linux 43	Fedora Linux 43
+it	1	0	Fedora Linux 43	Fedora Linux 43
+fr	1	1	Fedora Linux 43	Fedora Linux 43
+fr	0	1	Fedora Linux 43	Fedora Linux 43
+fr	1	0	Fedora Linux 43	Fedora Linux 43
+qc	1	1	Fedora Linux 43	Fedora Linux 43
+en	1	1	Fedora Linux 43	Fedora Linux 43
+auto	1	1	Fedora Linux 43	Fedora Linux 43
+it	1	1	#!/bin/sh\necho venv\n	#!/bin/sh\nEcho venv\n
+it	0	1	#!/bin/sh\necho venv\n	#!/bin/sh\nEcho venv\n
+it	1	0	#!/bin/sh\necho venv\n	#!/bin/sh\nEcho venv\n
+fr	1	1	#!/bin/sh\necho venv\n	# !/bin/sh\nEcho venv\n
+fr	0	1	#!/bin/sh\necho venv\n	# !/bin/sh\nEcho venv\n
+fr	1	0	#!/bin/sh\necho venv\n	#!/bin/sh\nEcho venv\n
+qc	1	1	#!/bin/sh\necho venv\n	#!/bin/sh\nEcho venv\n
+en	1	1	#!/bin/sh\necho venv\n	#!/bin/sh\nEcho venv\n
+auto	1	1	#!/bin/sh\necho venv\n	#!/bin/sh\nEcho venv\n
+it	1	1	exec "$PY" -P -m parla "$@"	Exec "$PY" -P -m parla "$@"
+it	0	1	exec "$PY" -P -m parla "$@"	Exec "$PY" -P -m parla "$@"
+it	1	0	exec "$PY" -P -m parla "$@"	Exec "$PY" -P -m parla "$@"
+fr	1	1	exec "$PY" -P -m parla "$@"	Exec "$PY" -P -m parla "$@"
+fr	0	1	exec "$PY" -P -m parla "$@"	Exec "$PY" -P -m parla "$@"
+fr	1	0	exec "$PY" -P -m parla "$@"	Exec "$PY" -P -m parla "$@"
+qc	1	1	exec "$PY" -P -m parla "$@"	Exec "$PY" -P -m parla "$@"
+en	1	1	exec "$PY" -P -m parla "$@"	Exec "$PY" -P -m parla "$@"
+auto	1	1	exec "$PY" -P -m parla "$@"	Exec "$PY" -P -m parla "$@"
+it	1	1	case "$PY" in */venv/*) echo venv ;; *) echo "$PY" ;; esac	Case "$PY" in */venv/*) echo venv;; *) echo "$PY";; esac
+it	0	1	case "$PY" in */venv/*) echo venv ;; *) echo "$PY" ;; esac	Case "$PY" in */venv/*) echo venv;; *) echo "$PY";; esac
+it	1	0	case "$PY" in */venv/*) echo venv ;; *) echo "$PY" ;; esac	Case "$PY" in */venv/*) echo venv;; *) echo "$PY";; esac
+fr	1	1	case "$PY" in */venv/*) echo venv ;; *) echo "$PY" ;; esac	Case "$PY" in */venv/*) echo venv ; ; *) echo "$PY" ; ; esac
+fr	0	1	case "$PY" in */venv/*) echo venv ;; *) echo "$PY" ;; esac	Case "$PY" in */venv/*) echo venv ; ; *) echo "$PY" ; ; esac
+fr	1	0	case "$PY" in */venv/*) echo venv ;; *) echo "$PY" ;; esac	Case "$PY" in */venv/*) echo venv;; *) echo "$PY";; esac
+qc	1	1	case "$PY" in */venv/*) echo venv ;; *) echo "$PY" ;; esac	Case "$PY" in */venv/*) echo venv;; *) echo "$PY";; esac
+en	1	1	case "$PY" in */venv/*) echo venv ;; *) echo "$PY" ;; esac	Case "$PY" in */venv/*) echo venv;; *) echo "$PY";; esac
+auto	1	1	case "$PY" in */venv/*) echo venv ;; *) echo "$PY" ;; esac	Case "$PY" in */venv/*) echo venv;; *) echo "$PY";; esac
+it	1	1	POSIX launcher	POSIX launcher
+it	0	1	POSIX launcher	POSIX launcher
+it	1	0	POSIX launcher	POSIX launcher
+fr	1	1	POSIX launcher	POSIX launcher
+fr	0	1	POSIX launcher	POSIX launcher
+fr	1	0	POSIX launcher	POSIX launcher
+qc	1	1	POSIX launcher	POSIX launcher
+en	1	1	POSIX launcher	POSIX launcher
+auto	1	1	POSIX launcher	POSIX launcher
+it	1	1	needs coreutils install	Needs coreutils install
+it	0	1	needs coreutils install	Needs coreutils install
+it	1	0	needs coreutils install	Needs coreutils install
+fr	1	1	needs coreutils install	Needs coreutils install
+fr	0	1	needs coreutils install	Needs coreutils install
+fr	1	0	needs coreutils install	Needs coreutils install
+qc	1	1	needs coreutils install	Needs coreutils install
+en	1	1	needs coreutils install	Needs coreutils install
+auto	1	1	needs coreutils install	Needs coreutils install
+it	1	1	sudo apt install python3-tk	Sudo apt install python3-tk
+it	0	1	sudo apt install python3-tk	Sudo apt install python3-tk
+it	1	0	sudo apt install python3-tk	Sudo apt install python3-tk
+fr	1	1	sudo apt install python3-tk	Sudo apt install python3-tk
+fr	0	1	sudo apt install python3-tk	Sudo apt install python3-tk
+fr	1	0	sudo apt install python3-tk	Sudo apt install python3-tk
+qc	1	1	sudo apt install python3-tk	Sudo apt install python3-tk
+en	1	1	sudo apt install python3-tk	Sudo apt install python3-tk
+auto	1	1	sudo apt install python3-tk	Sudo apt install python3-tk
+it	1	1	sudo dnf install python3-tkinter	Sudo dnf install python3-tkinter
+it	0	1	sudo dnf install python3-tkinter	Sudo dnf install python3-tkinter
+it	1	0	sudo dnf install python3-tkinter	Sudo dnf install python3-tkinter
+fr	1	1	sudo dnf install python3-tkinter	Sudo dnf install python3-tkinter
+fr	0	1	sudo dnf install python3-tkinter	Sudo dnf install python3-tkinter
+fr	1	0	sudo dnf install python3-tkinter	Sudo dnf install python3-tkinter
+qc	1	1	sudo dnf install python3-tkinter	Sudo dnf install python3-tkinter
+en	1	1	sudo dnf install python3-tkinter	Sudo dnf install python3-tkinter
+auto	1	1	sudo dnf install python3-tkinter	Sudo dnf install python3-tkinter
+it	1	1	sudo pacman -S --needed tk	Sudo pacman -S --needed tk
+it	0	1	sudo pacman -S --needed tk	Sudo pacman -S --needed tk
+it	1	0	sudo pacman -S --needed tk	Sudo pacman -S --needed tk
+fr	1	1	sudo pacman -S --needed tk	Sudo pacman -S --needed tk
+fr	0	1	sudo pacman -S --needed tk	Sudo pacman -S --needed tk
+fr	1	0	sudo pacman -S --needed tk	Sudo pacman -S --needed tk
+qc	1	1	sudo pacman -S --needed tk	Sudo pacman -S --needed tk
+en	1	1	sudo pacman -S --needed tk	Sudo pacman -S --needed tk
+auto	1	1	sudo pacman -S --needed tk	Sudo pacman -S --needed tk
+it	1	1	sudo dnf install ffmpeg-free	Sudo dnf install ffmpeg-free
+it	0	1	sudo dnf install ffmpeg-free	Sudo dnf install ffmpeg-free
+it	1	0	sudo dnf install ffmpeg-free	Sudo dnf install ffmpeg-free
+fr	1	1	sudo dnf install ffmpeg-free	Sudo dnf install ffmpeg-free
+fr	0	1	sudo dnf install ffmpeg-free	Sudo dnf install ffmpeg-free
+fr	1	0	sudo dnf install ffmpeg-free	Sudo dnf install ffmpeg-free
+qc	1	1	sudo dnf install ffmpeg-free	Sudo dnf install ffmpeg-free
+en	1	1	sudo dnf install ffmpeg-free	Sudo dnf install ffmpeg-free
+auto	1	1	sudo dnf install ffmpeg-free	Sudo dnf install ffmpeg-free
+it	1	1	sudo pacman -S --needed libpulse	Sudo pacman -S --needed libpulse
+it	0	1	sudo pacman -S --needed libpulse	Sudo pacman -S --needed libpulse
+it	1	0	sudo pacman -S --needed libpulse	Sudo pacman -S --needed libpulse
+fr	1	1	sudo pacman -S --needed libpulse	Sudo pacman -S --needed libpulse
+fr	0	1	sudo pacman -S --needed libpulse	Sudo pacman -S --needed libpulse
+fr	1	0	sudo pacman -S --needed libpulse	Sudo pacman -S --needed libpulse
+qc	1	1	sudo pacman -S --needed libpulse	Sudo pacman -S --needed libpulse
+en	1	1	sudo pacman -S --needed libpulse	Sudo pacman -S --needed libpulse
+auto	1	1	sudo pacman -S --needed libpulse	Sudo pacman -S --needed libpulse
+it	1	1	sudo dnf install libnotify	Sudo dnf install libnotify
+it	0	1	sudo dnf install libnotify	Sudo dnf install libnotify
+it	1	0	sudo dnf install libnotify	Sudo dnf install libnotify
+fr	1	1	sudo dnf install libnotify	Sudo dnf install libnotify
+fr	0	1	sudo dnf install libnotify	Sudo dnf install libnotify
+fr	1	0	sudo dnf install libnotify	Sudo dnf install libnotify
+qc	1	1	sudo dnf install libnotify	Sudo dnf install libnotify
+en	1	1	sudo dnf install libnotify	Sudo dnf install libnotify
+auto	1	1	sudo dnf install libnotify	Sudo dnf install libnotify
+it	1	1	sudo pacman -S --needed uv	Sudo pacman -S --needed uv
+it	0	1	sudo pacman -S --needed uv	Sudo pacman -S --needed uv
+it	1	0	sudo pacman -S --needed uv	Sudo pacman -S --needed uv
+fr	1	1	sudo pacman -S --needed uv	Sudo pacman -S --needed uv
+fr	0	1	sudo pacman -S --needed uv	Sudo pacman -S --needed uv
+fr	1	0	sudo pacman -S --needed uv	Sudo pacman -S --needed uv
+qc	1	1	sudo pacman -S --needed uv	Sudo pacman -S --needed uv
+en	1	1	sudo pacman -S --needed uv	Sudo pacman -S --needed uv
+auto	1	1	sudo pacman -S --needed uv	Sudo pacman -S --needed uv
+it	1	1	apt install	Apt install
+it	0	1	apt install	Apt install
+it	1	0	apt install	Apt install
+fr	1	1	apt install	Apt install
+fr	0	1	apt install	Apt install
+fr	1	0	apt install	Apt install
+qc	1	1	apt install	Apt install
+en	1	1	apt install	Apt install
+auto	1	1	apt install	Apt install
+it	1	1	version = "	Version = "
+it	0	1	version = "	Version = "
+it	1	0	version = "	Version = "
+fr	1	1	version = "	Version = "
+fr	0	1	version = "	Version = "
+fr	1	0	version = "	Version = "
+qc	1	1	version = "	Version = "
+en	1	1	version = "	Version = "
+auto	1	1	version = "	Version = "
+it	1	1	## 	##
+it	0	1	## 	##
+it	1	0	## 	##
+fr	1	1	## 	##
+fr	0	1	## 	##
+fr	1	0	## 	##
+qc	1	1	## 	##
+en	1	1	## 	##
+auto	1	1	## 	##
+it	1	1	v0.14: the operating-system layer (parla.platforms).	V0.14: the operating-system layer (parla.platforms).
+it	0	1	v0.14: the operating-system layer (parla.platforms).	V0.14: the operating-system layer (parla.platforms).
+it	1	0	v0.14: the operating-system layer (parla.platforms).	V0.14: the operating-system layer (parla.platforms).
+fr	1	1	v0.14: the operating-system layer (parla.platforms).	V0.14 : the operating-system layer (parla.platforms).
+fr	0	1	v0.14: the operating-system layer (parla.platforms).	V0.14 : the operating-system layer (parla.platforms).
+fr	1	0	v0.14: the operating-system layer (parla.platforms).	V0.14: the operating-system layer (parla.platforms).
+qc	1	1	v0.14: the operating-system layer (parla.platforms).	V0.14 : the operating-system layer (parla.platforms).
+en	1	1	v0.14: the operating-system layer (parla.platforms).	V0.14: the operating-system layer (parla.platforms).
+auto	1	1	v0.14: the operating-system layer (parla.platforms).	V0.14: the operating-system layer (parla.platforms).
+it	1	1	Everything system-specific lives in platforms/: the rest is the same on every OS.	Everything system-specific lives in platforms/: the rest is the same on every OS.
+it	0	1	Everything system-specific lives in platforms/: the rest is the same on every OS.	Everything system-specific lives in platforms/: the rest is the same on every OS.
+it	1	0	Everything system-specific lives in platforms/: the rest is the same on every OS.	Everything system-specific lives in platforms/: the rest is the same on every OS.
+fr	1	1	Everything system-specific lives in platforms/: the rest is the same on every OS.	Everything system-specific lives in platforms/ : the rest is the same on every OS.
+fr	0	1	Everything system-specific lives in platforms/: the rest is the same on every OS.	Everything system-specific lives in platforms/ : the rest is the same on every OS.
+fr	1	0	Everything system-specific lives in platforms/: the rest is the same on every OS.	Everything system-specific lives in platforms/: the rest is the same on every OS.
+qc	1	1	Everything system-specific lives in platforms/: the rest is the same on every OS.	Everything system-specific lives in platforms/ : the rest is the same on every OS.
+en	1	1	Everything system-specific lives in platforms/: the rest is the same on every OS.	Everything system-specific lives in platforms/: the rest is the same on every OS.
+auto	1	1	Everything system-specific lives in platforms/: the rest is the same on every OS.	Everything system-specific lives in platforms/: the rest is the same on every OS.
+it	1	1	The service and the window talk the same way over the Unix socket and the Windows TCP+token.	The service and the window talk the same way over the Unix socket and the Windows TCP+token.
+it	0	1	The service and the window talk the same way over the Unix socket and the Windows TCP+token.	The service and the window talk the same way over the Unix socket and the Windows TCP+token.
+it	1	0	The service and the window talk the same way over the Unix socket and the Windows TCP+token.	The service and the window talk the same way over the Unix socket and the Windows TCP+token.
+fr	1	1	The service and the window talk the same way over the Unix socket and the Windows TCP+token.	The service and the window talk the same way over the Unix socket and the Windows TCP+token.
+fr	0	1	The service and the window talk the same way over the Unix socket and the Windows TCP+token.	The service and the window talk the same way over the Unix socket and the Windows TCP+token.
+fr	1	0	The service and the window talk the same way over the Unix socket and the Windows TCP+token.	The service and the window talk the same way over the Unix socket and the Windows TCP+token.
+qc	1	1	The service and the window talk the same way over the Unix socket and the Windows TCP+token.	The service and the window talk the same way over the Unix socket and the Windows TCP+token.
+en	1	1	The service and the window talk the same way over the Unix socket and the Windows TCP+token.	The service and the window talk the same way over the Unix socket and the Windows TCP+token.
+auto	1	1	The service and the window talk the same way over the Unix socket and the Windows TCP+token.	The service and the window talk the same way over the Unix socket and the Windows TCP+token.
+it	1	1	import grp	Import grp
+it	0	1	import grp	Import grp
+it	1	0	import grp	Import grp
+fr	1	1	import grp	Import grp
+fr	0	1	import grp	Import grp
+fr	1	0	import grp	Import grp
+qc	1	1	import grp	Import grp
+en	1	1	import grp	Import grp
+auto	1	1	import grp	Import grp
+it	1	1	ciao 	Ciao
+it	0	1	ciao 	Ciao
+it	1	0	ciao 	Ciao
+fr	1	1	ciao 	Ciao
+fr	0	1	ciao 	Ciao
+fr	1	0	ciao 	Ciao
+qc	1	1	ciao 	Ciao
+en	1	1	ciao 	Ciao
+auto	1	1	ciao 	Ciao
+it	1	1	 in 	In
+it	0	1	 in 	In
+it	1	0	 in 	In
+fr	1	1	 in 	In
+fr	0	1	 in 	In
+fr	1	0	 in 	In
+qc	1	1	 in 	In
+en	1	1	 in 	In
+auto	1	1	 in 	In
+it	1	1	v0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.	V0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.
+it	0	1	v0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.	V0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.
+it	1	0	v0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.	V0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.
+fr	1	1	v0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.	V0.14.1 : speech engine on Fedora/Arch with a Python newer than the tested one.
+fr	0	1	v0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.	V0.14.1 : speech engine on Fedora/Arch with a Python newer than the tested one.
+fr	1	0	v0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.	V0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.
+qc	1	1	v0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.	V0.14.1 : speech engine on Fedora/Arch with a Python newer than the tested one.
+en	1	1	v0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.	V0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.
+auto	1	1	v0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.	V0.14.1: speech engine on Fedora/Arch with a Python newer than the tested one.
+it	1	1	The API answers with the repo's current spelling (parla -> Parla): keep its link.	The API answers with the repo's current spelling (parla -> Parla): keep its link.
+it	0	1	The API answers with the repo's current spelling (parla -> Parla): keep its link.	The API answers with the repo's current spelling (parla -> Parla): keep its link.
+it	1	0	The API answers with the repo's current spelling (parla -> Parla): keep its link.	The API answers with the repo's current spelling (parla -> Parla): keep its link.
+fr	1	1	The API answers with the repo's current spelling (parla -> Parla): keep its link.	The API answers with the repo's current spelling (parla -> Parla) : keep its link.
+fr	0	1	The API answers with the repo's current spelling (parla -> Parla): keep its link.	The API answers with the repo's current spelling (parla -> Parla) : keep its link.
+fr	1	0	The API answers with the repo's current spelling (parla -> Parla): keep its link.	The API answers with the repo's current spelling (parla -> Parla): keep its link.
+qc	1	1	The API answers with the repo's current spelling (parla -> Parla): keep its link.	The API answers with the repo's current spelling (parla -> Parla) : keep its link.
+en	1	1	The API answers with the repo's current spelling (parla -> Parla): keep its link.	The API answers with the repo's current spelling (parla -> Parla): keep its link.
+auto	1	1	The API answers with the repo's current spelling (parla -> Parla): keep its link.	The API answers with the repo's current spelling (parla -> Parla): keep its link.
+it	1	1	- uv	- uv
+it	0	1	- uv	- uv
+it	1	0	- uv	- uv
+fr	1	1	- uv	- uv
+fr	0	1	- uv	- uv
+fr	1	0	- uv	- uv
+qc	1	1	- uv	- uv
+en	1	1	- uv	- uv
+auto	1	1	- uv	- uv
+it	1	1	network unreachable	Network unreachable
+it	0	1	network unreachable	Network unreachable
+it	1	0	network unreachable	Network unreachable
+fr	1	1	network unreachable	Network unreachable
+fr	0	1	network unreachable	Network unreachable
+fr	1	0	network unreachable	Network unreachable
+qc	1	1	network unreachable	Network unreachable
+en	1	1	network unreachable	Network unreachable
+auto	1	1	network unreachable	Network unreachable
+it	1	1	Python 3.13 is missing	Python 3.13 is missing
+it	0	1	Python 3.13 is missing	Python 3.13 is missing
+it	1	0	Python 3.13 is missing	Python 3.13 is missing
+fr	1	1	Python 3.13 is missing	Python 3.13 is missing
+fr	0	1	Python 3.13 is missing	Python 3.13 is missing
+fr	1	0	Python 3.13 is missing	Python 3.13 is missing
+qc	1	1	Python 3.13 is missing	Python 3.13 is missing
+en	1	1	Python 3.13 is missing	Python 3.13 is missing
+auto	1	1	Python 3.13 is missing	Python 3.13 is missing
+it	1	1	sudo dnf install uv	Sudo dnf install uv
+it	0	1	sudo dnf install uv	Sudo dnf install uv
+it	1	0	sudo dnf install uv	Sudo dnf install uv
+fr	1	1	sudo dnf install uv	Sudo dnf install uv
+fr	0	1	sudo dnf install uv	Sudo dnf install uv
+fr	1	0	sudo dnf install uv	Sudo dnf install uv
+qc	1	1	sudo dnf install uv	Sudo dnf install uv
+en	1	1	sudo dnf install uv	Sudo dnf install uv
+auto	1	1	sudo dnf install uv	Sudo dnf install uv
+it	1	1	v0.14.2: fewer misheard or mangled words in dictation.	V0.14.2: fewer misheard or mangled words in dictation.
+it	0	1	v0.14.2: fewer misheard or mangled words in dictation.	V0.14.2: fewer misheard or mangled words in dictation.
+it	1	0	v0.14.2: fewer misheard or mangled words in dictation.	V0.14.2: fewer misheard or mangled words in dictation.
+fr	1	1	v0.14.2: fewer misheard or mangled words in dictation.	V0.14.2 : fewer misheard or mangled words in dictation.
+fr	0	1	v0.14.2: fewer misheard or mangled words in dictation.	V0.14.2 : fewer misheard or mangled words in dictation.
+fr	1	0	v0.14.2: fewer misheard or mangled words in dictation.	V0.14.2: fewer misheard or mangled words in dictation.
+qc	1	1	v0.14.2: fewer misheard or mangled words in dictation.	V0.14.2 : fewer misheard or mangled words in dictation.
+en	1	1	v0.14.2: fewer misheard or mangled words in dictation.	V0.14.2: fewer misheard or mangled words in dictation.
+auto	1	1	v0.14.2: fewer misheard or mangled words in dictation.	V0.14.2: fewer misheard or mangled words in dictation.
+it	1	1	Questo è il punto	Questo è il punto
+it	0	1	Questo è il punto	Questo è il punto
+it	1	0	Questo è il punto	Questo è il punto
+fr	1	1	Questo è il punto	Questo è il punto
+fr	0	1	Questo è il punto	Questo è il punto
+fr	1	0	Questo è il punto	Questo è il punto
+qc	1	1	Questo è il punto	Questo è il punto
+en	1	1	Questo è il punto	Questo è il punto
+auto	1	1	Questo è il punto	Questo è il punto
+it	1	1	A che punto	A che punto
+it	0	1	A che punto	A che punto
+it	1	0	A che punto	A che punto
+fr	1	1	A che punto	A che punto
+fr	0	1	A che punto	A che punto
+fr	1	0	A che punto	A che punto
+qc	1	1	A che punto	A che punto
+en	1	1	A che punto	A che punto
+auto	1	1	A che punto	A che punto
+it	1	1	Parliamo dell'ultimo punto	Parliamo dell'ultimo punto
+it	0	1	Parliamo dell'ultimo punto	Parliamo dell'ultimo punto
+it	1	0	Parliamo dell'ultimo punto	Parliamo dell'ultimo punto
+fr	1	1	Parliamo dell'ultimo punto	Parliamo dell'ultimo punto
+fr	0	1	Parliamo dell'ultimo punto	Parliamo dell'ultimo punto
+fr	1	0	Parliamo dell'ultimo punto	Parliamo dell'ultimo punto
+qc	1	1	Parliamo dell'ultimo punto	Parliamo dell'ultimo punto
+en	1	1	Parliamo dell'ultimo punto	Parliamo dell'ultimo punto
+auto	1	1	Parliamo dell'ultimo punto	Parliamo dell'ultimo punto
+it	1	1	C'est le point	C'est le point
+it	0	1	C'est le point	C'est le point
+it	1	0	C'est le point	C'est le point
+fr	1	1	C'est le point	C'est le point
+fr	0	1	C'est le point	C'est le point
+fr	1	0	C'est le point	C'est le point
+qc	1	1	C'est le point	C'est le point
+en	1	1	C'est le point	C'est le point
+auto	1	1	C'est le point	C'est le point
+it	1	1	Ci vediamo domani.	Ci vediamo domani.
+it	0	1	Ci vediamo domani.	Ci vediamo domani.
+it	1	0	Ci vediamo domani.	Ci vediamo domani.
+fr	1	1	Ci vediamo domani.	Ci vediamo domani.
+fr	0	1	Ci vediamo domani.	Ci vediamo domani.
+fr	1	0	Ci vediamo domani.	Ci vediamo domani.
+qc	1	1	Ci vediamo domani.	Ci vediamo domani.
+en	1	1	Ci vediamo domani.	Ci vediamo domani.
+auto	1	1	Ci vediamo domani.	Ci vediamo domani.
+it	1	1	On se voit demain.	On se voit demain.
+it	0	1	On se voit demain.	On se voit demain.
+it	1	0	On se voit demain.	On se voit demain.
+fr	1	1	On se voit demain.	On se voit demain.
+fr	0	1	On se voit demain.	On se voit demain.
+fr	1	0	On se voit demain.	On se voit demain.
+qc	1	1	On se voit demain.	On se voit demain.
+en	1	1	On se voit demain.	On se voit demain.
+auto	1	1	On se voit demain.	On se voit demain.
+it	1	1	Ci vediamo domani punto	Ci vediamo domani.
+it	0	1	Ci vediamo domani punto	Ci vediamo domani punto
+it	1	0	Ci vediamo domani punto	Ci vediamo domani.
+fr	1	1	Ci vediamo domani punto	Ci vediamo domani punto
+fr	0	1	Ci vediamo domani punto	Ci vediamo domani punto
+fr	1	0	Ci vediamo domani punto	Ci vediamo domani punto
+qc	1	1	Ci vediamo domani punto	Ci vediamo domani punto
+en	1	1	Ci vediamo domani punto	Ci vediamo domani punto
+auto	1	1	Ci vediamo domani punto	Ci vediamo domani.
+it	1	1	Ci vediamo domani, punto.	Ci vediamo domani.
+it	0	1	Ci vediamo domani, punto.	Ci vediamo domani, punto.
+it	1	0	Ci vediamo domani, punto.	Ci vediamo domani.
+fr	1	1	Ci vediamo domani, punto.	Ci vediamo domani, punto.
+fr	0	1	Ci vediamo domani, punto.	Ci vediamo domani, punto.
+fr	1	0	Ci vediamo domani, punto.	Ci vediamo domani, punto.
+qc	1	1	Ci vediamo domani, punto.	Ci vediamo domani, punto.
+en	1	1	Ci vediamo domani, punto.	Ci vediamo domani, punto.
+auto	1	1	Ci vediamo domani, punto.	Ci vediamo domani.
+it	1	1	On se voit demain point	On se voit demain point
+it	0	1	On se voit demain point	On se voit demain point
+it	1	0	On se voit demain point	On se voit demain point
+fr	1	1	On se voit demain point	On se voit demain.
+fr	0	1	On se voit demain point	On se voit demain point
+fr	1	0	On se voit demain point	On se voit demain.
+qc	1	1	On se voit demain point	On se voit demain.
+en	1	1	On se voit demain point	On se voit demain point
+auto	1	1	On se voit demain point	On se voit demain.
+it	1	1	Okta, Jamf	Okta, Jamf
+it	0	1	Okta, Jamf	Okta, Jamf
+it	1	0	Okta, Jamf	Okta, Jamf
+fr	1	1	Okta, Jamf	Okta, Jamf
+fr	0	1	Okta, Jamf	Okta, Jamf
+fr	1	0	Okta, Jamf	Okta, Jamf
+qc	1	1	Okta, Jamf	Okta, Jamf
+en	1	1	Okta, Jamf	Okta, Jamf
+auto	1	1	Okta, Jamf	Okta, Jamf
+it	1	1	Okta  Jamf	Okta Jamf
+it	0	1	Okta  Jamf	Okta Jamf
+it	1	0	Okta  Jamf	Okta Jamf
+fr	1	1	Okta  Jamf	Okta Jamf
+fr	0	1	Okta  Jamf	Okta Jamf
+fr	1	0	Okta  Jamf	Okta Jamf
+qc	1	1	Okta  Jamf	Okta Jamf
+en	1	1	Okta  Jamf	Okta Jamf
+auto	1	1	Okta  Jamf	Okta Jamf
+it	1	1	v0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.	V0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.
+it	0	1	v0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.	V0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.
+it	1	0	v0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.	V0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.
+fr	1	1	v0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.	V0.14.3 : Fedora — engine on the distribution's python3.13, uv allowed to download Python.
+fr	0	1	v0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.	V0.14.3 : Fedora — engine on the distribution's python3.13, uv allowed to download Python.
+fr	1	0	v0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.	V0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.
+qc	1	1	v0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.	V0.14.3 : Fedora — engine on the distribution's python3.13, uv allowed to download Python.
+en	1	1	v0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.	V0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.
+auto	1	1	v0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.	V0.14.3: Fedora — engine on the distribution's python3.13, uv allowed to download Python.
+it	1	1	sudo dnf install python3.13	Sudo dnf install python3.13
+it	0	1	sudo dnf install python3.13	Sudo dnf install python3.13
+it	1	0	sudo dnf install python3.13	Sudo dnf install python3.13
+fr	1	1	sudo dnf install python3.13	Sudo dnf install python3.13
+fr	0	1	sudo dnf install python3.13	Sudo dnf install python3.13
+fr	1	0	sudo dnf install python3.13	Sudo dnf install python3.13
+qc	1	1	sudo dnf install python3.13	Sudo dnf install python3.13
+en	1	1	sudo dnf install python3.13	Sudo dnf install python3.13
+auto	1	1	sudo dnf install python3.13	Sudo dnf install python3.13
+it	1	1	Motore vocale: 	Motore vocale:
+it	0	1	Motore vocale: 	Motore vocale:
+it	1	0	Motore vocale: 	Motore vocale:
+fr	1	1	Motore vocale: 	Motore vocale :
+fr	0	1	Motore vocale: 	Motore vocale :
+fr	1	0	Motore vocale: 	Motore vocale:
+qc	1	1	Motore vocale: 	Motore vocale :
+en	1	1	Motore vocale: 	Motore vocale:
+auto	1	1	Motore vocale: 	Motore vocale:
+it	1	1	sudo zypper install python313	Sudo zypper install python313
+it	0	1	sudo zypper install python313	Sudo zypper install python313
+it	1	0	sudo zypper install python313	Sudo zypper install python313
+fr	1	1	sudo zypper install python313	Sudo zypper install python313
+fr	0	1	sudo zypper install python313	Sudo zypper install python313
+fr	1	0	sudo zypper install python313	Sudo zypper install python313
+qc	1	1	sudo zypper install python313	Sudo zypper install python313
+en	1	1	sudo zypper install python313	Sudo zypper install python313
+auto	1	1	sudo zypper install python313	Sudo zypper install python313
+it	1	1	uv python install 3.13	Uv python install 3.13
+it	0	1	uv python install 3.13	Uv python install 3.13
+it	1	0	uv python install 3.13	Uv python install 3.13
+fr	1	1	uv python install 3.13	Uv python install 3.13
+fr	0	1	uv python install 3.13	Uv python install 3.13
+fr	1	0	uv python install 3.13	Uv python install 3.13
+qc	1	1	uv python install 3.13	Uv python install 3.13
+en	1	1	uv python install 3.13	Uv python install 3.13
+auto	1	1	uv python install 3.13	Uv python install 3.13
+it	1	1	uv could not prepare Python 3.13 	Uv could not prepare Python 3.13
+it	0	1	uv could not prepare Python 3.13 	Uv could not prepare Python 3.13
+it	1	0	uv could not prepare Python 3.13 	Uv could not prepare Python 3.13
+fr	1	1	uv could not prepare Python 3.13 	Uv could not prepare Python 3.13
+fr	0	1	uv could not prepare Python 3.13 	Uv could not prepare Python 3.13
+fr	1	0	uv could not prepare Python 3.13 	Uv could not prepare Python 3.13
+qc	1	1	uv could not prepare Python 3.13 	Uv could not prepare Python 3.13
+en	1	1	uv could not prepare Python 3.13 	Uv could not prepare Python 3.13
+auto	1	1	uv could not prepare Python 3.13 	Uv could not prepare Python 3.13
+it	1	1	downloads set to never	Downloads set to never
+it	0	1	downloads set to never	Downloads set to never
+it	1	0	downloads set to never	Downloads set to never
+fr	1	1	downloads set to never	Downloads set to never
+fr	0	1	downloads set to never	Downloads set to never
+fr	1	0	downloads set to never	Downloads set to never
+qc	1	1	downloads set to never	Downloads set to never
+en	1	1	downloads set to never	Downloads set to never
+auto	1	1	downloads set to never	Downloads set to never
+it	1	1	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.
+it	0	1	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.
+it	1	0	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.
+fr	1	1	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.	0.15 "Reload" : Parakeet engine (default), one-time move from Whisper small, new window.
+fr	0	1	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.	0.15 "Reload" : Parakeet engine (default), one-time move from Whisper small, new window.
+fr	1	0	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.
+qc	1	1	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.	0.15 "Reload" : Parakeet engine (default), one-time move from Whisper small, new window.
+en	1	1	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.
+auto	1	1	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.	0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window.
+it	1	1	 come	Come
+it	0	1	 come	Come
+it	1	0	 come	Come
+fr	1	1	 come	Come
+fr	0	1	 come	Come
+fr	1	0	 come	Come
+qc	1	1	 come	Come
+en	1	1	 come	Come
+auto	1	1	 come	Come
+it	1	1	 st	St
+it	0	1	 st	St
+it	1	0	 st	St
+fr	1	1	 st	St
+fr	0	1	 st	St
+fr	1	0	 st	St
+qc	1	1	 st	St
+en	1	1	 st	St
+auto	1	1	 st	St
+it	1	1	 Bene	Bene
+it	0	1	 Bene	Bene
+it	1	0	 Bene	Bene
+fr	1	1	 Bene	Bene
+fr	0	1	 Bene	Bene
+fr	1	0	 Bene	Bene
+qc	1	1	 Bene	Bene
+en	1	1	 Bene	Bene
+auto	1	1	 Bene	Bene
+it	1	1	skip me	Skip me
+it	0	1	skip me	Skip me
+it	1	0	skip me	Skip me
+fr	1	1	skip me	Skip me
+fr	0	1	skip me	Skip me
+fr	1	0	skip me	Skip me
+qc	1	1	skip me	Skip me
+en	1	1	skip me	Skip me
+auto	1	1	skip me	Skip me
+it	1	1	Ciao, come stai?	Ciao, come stai?
+it	0	1	Ciao, come stai?	Ciao, come stai?
+it	1	0	Ciao, come stai?	Ciao, come stai?
+fr	1	1	Ciao, come stai?	Ciao, come stai ?
+fr	0	1	Ciao, come stai?	Ciao, come stai ?
+fr	1	0	Ciao, come stai?	Ciao, come stai?
+qc	1	1	Ciao, come stai?	Ciao, come stai?
+en	1	1	Ciao, come stai?	Ciao, come stai?
+auto	1	1	Ciao, come stai?	Ciao, come stai?
+it	1	1	Buongiorno a tutti.	Buongiorno a tutti.
+it	0	1	Buongiorno a tutti.	Buongiorno a tutti.
+it	1	0	Buongiorno a tutti.	Buongiorno a tutti.
+fr	1	1	Buongiorno a tutti.	Buongiorno a tutti.
+fr	0	1	Buongiorno a tutti.	Buongiorno a tutti.
+fr	1	0	Buongiorno a tutti.	Buongiorno a tutti.
+qc	1	1	Buongiorno a tutti.	Buongiorno a tutti.
+en	1	1	Buongiorno a tutti.	Buongiorno a tutti.
+auto	1	1	Buongiorno a tutti.	Buongiorno a tutti.
+it	1	1	 Buongiorno  a tutti.	Buongiorno a tutti.
+it	0	1	 Buongiorno  a tutti.	Buongiorno a tutti.
+it	1	0	 Buongiorno  a tutti.	Buongiorno a tutti.
+fr	1	1	 Buongiorno  a tutti.	Buongiorno a tutti.
+fr	0	1	 Buongiorno  a tutti.	Buongiorno a tutti.
+fr	1	0	 Buongiorno  a tutti.	Buongiorno a tutti.
+qc	1	1	 Buongiorno  a tutti.	Buongiorno a tutti.
+en	1	1	 Buongiorno  a tutti.	Buongiorno a tutti.
+auto	1	1	 Buongiorno  a tutti.	Buongiorno a tutti.
+it	1	1	 a	A
+it	0	1	 a	A
+it	1	0	 a	A
+fr	1	1	 a	A
+fr	0	1	 a	A
+fr	1	0	 a	A
+qc	1	1	 a	A
+en	1	1	 a	A
+auto	1	1	 a	A
+it	1	1	 tutti	Tutti
+it	0	1	 tutti	Tutti
+it	1	0	 tutti	Tutti
+fr	1	1	 tutti	Tutti
+fr	0	1	 tutti	Tutti
+fr	1	0	 tutti	Tutti
+qc	1	1	 tutti	Tutti
+en	1	1	 tutti	Tutti
+auto	1	1	 tutti	Tutti
+it	1	1	Checks for 0.5.3: model download with percentage, one model at a time,\nfeedback when nothing is heard, window smoke test.	Checks for 0.5.3: model download with percentage, one model at a time,\nFeedback when nothing is heard, window smoke test.
+it	0	1	Checks for 0.5.3: model download with percentage, one model at a time,\nfeedback when nothing is heard, window smoke test.	Checks for 0.5.3: model download with percentage, one model at a time,\nFeedback when nothing is heard, window smoke test.
+it	1	0	Checks for 0.5.3: model download with percentage, one model at a time,\nfeedback when nothing is heard, window smoke test.	Checks for 0.5.3: model download with percentage, one model at a time,\nFeedback when nothing is heard, window smoke test.
+fr	1	1	Checks for 0.5.3: model download with percentage, one model at a time,\nfeedback when nothing is heard, window smoke test.	Checks for 0.5.3 : model download with percentage, one model at a time,\nFeedback when nothing is heard, window smoke test.
+fr	0	1	Checks for 0.5.3: model download with percentage, one model at a time,\nfeedback when nothing is heard, window smoke test.	Checks for 0.5.3 : model download with percentage, one model at a time,\nFeedback when nothing is heard, window smoke test.
+fr	1	0	Checks for 0.5.3: model download with percentage, one model at a time,\nfeedback when nothing is heard, window smoke test.	Checks for 0.5.3: model download with percentage, one model at a time,\nFeedback when nothing is heard, window smoke test.
+qc	1	1	Checks for 0.5.3: model download with percentage, one model at a time,\nfeedback when nothing is heard, window smoke test.	Checks for 0.5.3 : model download with percentage, one model at a time,\nFeedback when nothing is heard, window smoke test.
+en	1	1	Checks for 0.5.3: model download with percentage, one model at a time,\nfeedback when nothing is heard, window smoke test.	Checks for 0.5.3: model download with percentage, one model at a time,\nFeedback when nothing is heard, window smoke test.
+auto	1	1	Checks for 0.5.3: model download with percentage, one model at a time,\nfeedback when nothing is heard, window smoke test.	Checks for 0.5.3: model download with percentage, one model at a time,\nFeedback when nothing is heard, window smoke test.
+it	1	1	faster_whisper.utils.download_model that writes files in steps.	Faster_whisper.utils.download_model that writes files in steps.
+it	0	1	faster_whisper.utils.download_model that writes files in steps.	Faster_whisper.utils.download_model that writes files in steps.
+it	1	0	faster_whisper.utils.download_model that writes files in steps.	Faster_whisper.utils.download_model that writes files in steps.
+fr	1	1	faster_whisper.utils.download_model that writes files in steps.	Faster_whisper.utils.download_model that writes files in steps.
+fr	0	1	faster_whisper.utils.download_model that writes files in steps.	Faster_whisper.utils.download_model that writes files in steps.
+fr	1	0	faster_whisper.utils.download_model that writes files in steps.	Faster_whisper.utils.download_model that writes files in steps.
+qc	1	1	faster_whisper.utils.download_model that writes files in steps.	Faster_whisper.utils.download_model that writes files in steps.
+en	1	1	faster_whisper.utils.download_model that writes files in steps.	Faster_whisper.utils.download_model that writes files in steps.
+auto	1	1	faster_whisper.utils.download_model that writes files in steps.	Faster_whisper.utils.download_model that writes files in steps.
+it	1	1	Build the window with a fake Tk and drive the new parts.	Build the window with a fake Tk and drive the new parts.
+it	0	1	Build the window with a fake Tk and drive the new parts.	Build the window with a fake Tk and drive the new parts.
+it	1	0	Build the window with a fake Tk and drive the new parts.	Build the window with a fake Tk and drive the new parts.
+fr	1	1	Build the window with a fake Tk and drive the new parts.	Build the window with a fake Tk and drive the new parts.
+fr	0	1	Build the window with a fake Tk and drive the new parts.	Build the window with a fake Tk and drive the new parts.
+fr	1	0	Build the window with a fake Tk and drive the new parts.	Build the window with a fake Tk and drive the new parts.
+qc	1	1	Build the window with a fake Tk and drive the new parts.	Build the window with a fake Tk and drive the new parts.
+en	1	1	Build the window with a fake Tk and drive the new parts.	Build the window with a fake Tk and drive the new parts.
+auto	1	1	Build the window with a fake Tk and drive the new parts.	Build the window with a fake Tk and drive the new parts.
+it	1	1	Icon, title P and background exist with the sizes the window expects.	Icon, title P and background exist with the sizes the window expects.
+it	0	1	Icon, title P and background exist with the sizes the window expects.	Icon, title P and background exist with the sizes the window expects.
+it	1	0	Icon, title P and background exist with the sizes the window expects.	Icon, title P and background exist with the sizes the window expects.
+fr	1	1	Icon, title P and background exist with the sizes the window expects.	Icon, title P and background exist with the sizes the window expects.
+fr	0	1	Icon, title P and background exist with the sizes the window expects.	Icon, title P and background exist with the sizes the window expects.
+fr	1	0	Icon, title P and background exist with the sizes the window expects.	Icon, title P and background exist with the sizes the window expects.
+qc	1	1	Icon, title P and background exist with the sizes the window expects.	Icon, title P and background exist with the sizes the window expects.
+en	1	1	Icon, title P and background exist with the sizes the window expects.	Icon, title P and background exist with the sizes the window expects.
+auto	1	1	Icon, title P and background exist with the sizes the window expects.	Icon, title P and background exist with the sizes the window expects.
+it	1	1	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.
+it	0	1	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.
+it	1	0	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.
+fr	1	1	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.	0.12.2 : 'Powered by ARTURO' opens the credits ; an old PayPal link is replaced.
+fr	0	1	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.	0.12.2 : 'Powered by ARTURO' opens the credits ; an old PayPal link is replaced.
+fr	1	0	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.
+qc	1	1	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.	0.12.2 : 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.
+en	1	1	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.
+auto	1	1	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.	0.12.2: 'Powered by ARTURO' opens the credits; an old PayPal link is replaced.
+it	1	1	Scarico il modello large-v3-turbo	Scarico il modello large-v3-turbo
+it	0	1	Scarico il modello large-v3-turbo	Scarico il modello large-v3-turbo
+it	1	0	Scarico il modello large-v3-turbo	Scarico il modello large-v3-turbo
+fr	1	1	Scarico il modello large-v3-turbo	Scarico il modello large-v3-turbo
+fr	0	1	Scarico il modello large-v3-turbo	Scarico il modello large-v3-turbo
+fr	1	0	Scarico il modello large-v3-turbo	Scarico il modello large-v3-turbo
+qc	1	1	Scarico il modello large-v3-turbo	Scarico il modello large-v3-turbo
+en	1	1	Scarico il modello large-v3-turbo	Scarico il modello large-v3-turbo
+auto	1	1	Scarico il modello large-v3-turbo	Scarico il modello large-v3-turbo
+it	1	1	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.
+it	0	1	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.
+it	1	0	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.
+fr	1	1	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.	0.7.0 : overlay placement with two screens, sine wave, loading percentage, no emoji.
+fr	0	1	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.	0.7.0 : overlay placement with two screens, sine wave, loading percentage, no emoji.
+fr	1	0	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.
+qc	1	1	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.	0.7.0 : overlay placement with two screens, sine wave, loading percentage, no emoji.
+en	1	1	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.
+auto	1	1	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.	0.7.0: overlay placement with two screens, sine wave, loading percentage, no emoji.
+it	1	1	Monitors: 2\n 0: +*DP-1 1920/527x1080/296+0+0  DP-1\n 1: +HDMI-1 1920/527x1080/296+1920+0  HDMI-1\n	Monitors: 2\n0: +*DP-1 1920/527x1080/296+0+0 DP-1: +HDMI-1 1920/527x1080/296+1920+0 HDMI-1\n
+it	0	1	Monitors: 2\n 0: +*DP-1 1920/527x1080/296+0+0  DP-1\n 1: +HDMI-1 1920/527x1080/296+1920+0  HDMI-1\n	Monitors: 2\n0: +*DP-1 1920/527x1080/296+0+0 DP-1: +HDMI-1 1920/527x1080/296+1920+0 HDMI-1\n
+it	1	0	Monitors: 2\n 0: +*DP-1 1920/527x1080/296+0+0  DP-1\n 1: +HDMI-1 1920/527x1080/296+1920+0  HDMI-1\n	Monitors: 2\n0: +*DP-1 1920/527x1080/296+0+0 DP-1: +HDMI-1 1920/527x1080/296+1920+0 HDMI-1\n
+fr	1	1	Monitors: 2\n 0: +*DP-1 1920/527x1080/296+0+0  DP-1\n 1: +HDMI-1 1920/527x1080/296+1920+0  HDMI-1\n	Monitors : 2\n0 : +*DP-1 1920/527x1080/296+0+0 DP-1 : +HDMI-1 1920/527x1080/296+1920+0 HDMI-1\n
+fr	0	1	Monitors: 2\n 0: +*DP-1 1920/527x1080/296+0+0  DP-1\n 1: +HDMI-1 1920/527x1080/296+1920+0  HDMI-1\n	Monitors : 2\n0 : +*DP-1 1920/527x1080/296+0+0 DP-1 : +HDMI-1 1920/527x1080/296+1920+0 HDMI-1\n
+fr	1	0	Monitors: 2\n 0: +*DP-1 1920/527x1080/296+0+0  DP-1\n 1: +HDMI-1 1920/527x1080/296+1920+0  HDMI-1\n	Monitors: 2\n0: +*DP-1 1920/527x1080/296+0+0 DP-1: +HDMI-1 1920/527x1080/296+1920+0 HDMI-1\n
+qc	1	1	Monitors: 2\n 0: +*DP-1 1920/527x1080/296+0+0  DP-1\n 1: +HDMI-1 1920/527x1080/296+1920+0  HDMI-1\n	Monitors : 2\n0 : +*DP-1 1920/527x1080/296+0+0 DP-1 : +HDMI-1 1920/527x1080/296+1920+0 HDMI-1\n
+en	1	1	Monitors: 2\n 0: +*DP-1 1920/527x1080/296+0+0  DP-1\n 1: +HDMI-1 1920/527x1080/296+1920+0  HDMI-1\n	Monitors: 2\n0: +*DP-1 1920/527x1080/296+0+0 DP-1: +HDMI-1 1920/527x1080/296+1920+0 HDMI-1\n
+auto	1	1	Monitors: 2\n 0: +*DP-1 1920/527x1080/296+0+0  DP-1\n 1: +HDMI-1 1920/527x1080/296+1920+0  HDMI-1\n	Monitors: 2\n0: +*DP-1 1920/527x1080/296+0+0 DP-1: +HDMI-1 1920/527x1080/296+1920+0 HDMI-1\n
+it	1	1	# commento\nMontréal\n\nparla piano => Parlà\nOkta  # inline\n	# commento\nMontréal\n\nParla piano => Parlà\nOkta # inline\n
+it	0	1	# commento\nMontréal\n\nparla piano => Parlà\nOkta  # inline\n	# commento\nMontréal\n\nParla piano => Parlà\nOkta # inline\n
+it	1	0	# commento\nMontréal\n\nparla piano => Parlà\nOkta  # inline\n	# commento\nMontréal\n\nParla piano => Parlà\nOkta # inline\n
+fr	1	1	# commento\nMontréal\n\nparla piano => Parlà\nOkta  # inline\n	# commento\nMontréal\n\nParla piano => Parlà\nOkta # inline\n
+fr	0	1	# commento\nMontréal\n\nparla piano => Parlà\nOkta  # inline\n	# commento\nMontréal\n\nParla piano => Parlà\nOkta # inline\n
+fr	1	0	# commento\nMontréal\n\nparla piano => Parlà\nOkta  # inline\n	# commento\nMontréal\n\nParla piano => Parlà\nOkta # inline\n
+qc	1	1	# commento\nMontréal\n\nparla piano => Parlà\nOkta  # inline\n	# commento\nMontréal\n\nParla piano => Parlà\nOkta # inline\n
+en	1	1	# commento\nMontréal\n\nparla piano => Parlà\nOkta  # inline\n	# commento\nMontréal\n\nParla piano => Parlà\nOkta # inline\n
+auto	1	1	# commento\nMontréal\n\nparla piano => Parlà\nOkta  # inline\n	# commento\nMontréal\n\nParla piano => Parlà\nOkta # inline\n
+it	1	1	parla piano => Parlà\n	Parla piano => Parlà\n
+it	0	1	parla piano => Parlà\n	Parla piano => Parlà\n
+it	1	0	parla piano => Parlà\n	Parla piano => Parlà\n
+fr	1	1	parla piano => Parlà\n	Parla piano => Parlà\n
+fr	0	1	parla piano => Parlà\n	Parla piano => Parlà\n
+fr	1	0	parla piano => Parlà\n	Parla piano => Parlà\n
+qc	1	1	parla piano => Parlà\n	Parla piano => Parlà\n
+en	1	1	parla piano => Parlà\n	Parla piano => Parlà\n
+auto	1	1	parla piano => Parlà\n	Parla piano => Parlà\n
+it	1	1	Uso Parlà ogni giorno.	Uso Parlà ogni giorno.
+it	0	1	Uso Parlà ogni giorno.	Uso Parlà ogni giorno.
+it	1	0	Uso Parlà ogni giorno.	Uso Parlà ogni giorno.
+fr	1	1	Uso Parlà ogni giorno.	Uso Parlà ogni giorno.
+fr	0	1	Uso Parlà ogni giorno.	Uso Parlà ogni giorno.
+fr	1	0	Uso Parlà ogni giorno.	Uso Parlà ogni giorno.
+qc	1	1	Uso Parlà ogni giorno.	Uso Parlà ogni giorno.
+en	1	1	Uso Parlà ogni giorno.	Uso Parlà ogni giorno.
+auto	1	1	Uso Parlà ogni giorno.	Uso Parlà ogni giorno.
+it	1	1	Jamf, Parlà	Jamf, Parlà
+it	0	1	Jamf, Parlà	Jamf, Parlà
+it	1	0	Jamf, Parlà	Jamf, Parlà
+fr	1	1	Jamf, Parlà	Jamf, Parlà
+fr	0	1	Jamf, Parlà	Jamf, Parlà
+fr	1	0	Jamf, Parlà	Jamf, Parlà
+qc	1	1	Jamf, Parlà	Jamf, Parlà
+en	1	1	Jamf, Parlà	Jamf, Parlà
+auto	1	1	Jamf, Parlà	Jamf, Parlà
+it	1	1	vancuver => Vancouver\n	Vancuver => Vancouver\n
+it	0	1	vancuver => Vancouver\n	Vancuver => Vancouver\n
+it	1	0	vancuver => Vancouver\n	Vancuver => Vancouver\n
+fr	1	1	vancuver => Vancouver\n	Vancuver => Vancouver\n
+fr	0	1	vancuver => Vancouver\n	Vancuver => Vancouver\n
+fr	1	0	vancuver => Vancouver\n	Vancuver => Vancouver\n
+qc	1	1	vancuver => Vancouver\n	Vancuver => Vancouver\n
+en	1	1	vancuver => Vancouver\n	Vancuver => Vancouver\n
+auto	1	1	vancuver => Vancouver\n	Vancuver => Vancouver\n
+it	1	1	Vivo a Vancouver.	Vivo a Vancouver.
+it	0	1	Vivo a Vancouver.	Vivo a Vancouver.
+it	1	0	Vivo a Vancouver.	Vivo a Vancouver.
+fr	1	1	Vivo a Vancouver.	Vivo a Vancouver.
+fr	0	1	Vivo a Vancouver.	Vivo a Vancouver.
+fr	1	0	Vivo a Vancouver.	Vivo a Vancouver.
+qc	1	1	Vivo a Vancouver.	Vivo a Vancouver.
+en	1	1	Vivo a Vancouver.	Vivo a Vancouver.
+auto	1	1	Vivo a Vancouver.	Vivo a Vancouver.
+it	1	1	ffmpeg not installed	Ffmpeg not installed
+it	0	1	ffmpeg not installed	Ffmpeg not installed
+it	1	0	ffmpeg not installed	Ffmpeg not installed
+fr	1	1	ffmpeg not installed	Ffmpeg not installed
+fr	0	1	ffmpeg not installed	Ffmpeg not installed
+fr	1	0	ffmpeg not installed	Ffmpeg not installed
+qc	1	1	ffmpeg not installed	Ffmpeg not installed
+en	1	1	ffmpeg not installed	Ffmpeg not installed
+auto	1	1	ffmpeg not installed	Ffmpeg not installed
+it	1	1	Uso Parla Piano ogni giorno.	Uso Parla Piano ogni giorno.
+it	0	1	Uso Parla Piano ogni giorno.	Uso Parla Piano ogni giorno.
+it	1	0	Uso Parla Piano ogni giorno.	Uso Parla Piano ogni giorno.
+fr	1	1	Uso Parla Piano ogni giorno.	Uso Parla Piano ogni giorno.
+fr	0	1	Uso Parla Piano ogni giorno.	Uso Parla Piano ogni giorno.
+fr	1	0	Uso Parla Piano ogni giorno.	Uso Parla Piano ogni giorno.
+qc	1	1	Uso Parla Piano ogni giorno.	Uso Parla Piano ogni giorno.
+en	1	1	Uso Parla Piano ogni giorno.	Uso Parla Piano ogni giorno.
+auto	1	1	Uso Parla Piano ogni giorno.	Uso Parla Piano ogni giorno.
+it	1	1	Vivo a vancuver.	Vivo a vancuver.
+it	0	1	Vivo a vancuver.	Vivo a vancuver.
+it	1	0	Vivo a vancuver.	Vivo a vancuver.
+fr	1	1	Vivo a vancuver.	Vivo a vancuver.
+fr	0	1	Vivo a vancuver.	Vivo a vancuver.
+fr	1	0	Vivo a vancuver.	Vivo a vancuver.
+qc	1	1	Vivo a vancuver.	Vivo a vancuver.
+en	1	1	Vivo a vancuver.	Vivo a vancuver.
+auto	1	1	Vivo a vancuver.	Vivo a vancuver.
+it	1	1	parla piano	Parla piano
+it	0	1	parla piano	Parla piano
+it	1	0	parla piano	Parla piano
+fr	1	1	parla piano	Parla piano
+fr	0	1	parla piano	Parla piano
+fr	1	0	parla piano	Parla piano
+qc	1	1	parla piano	Parla piano
+en	1	1	parla piano	Parla piano
+auto	1	1	parla piano	Parla piano
+it	1	1	ciao ciao ciao a tutti	Ciao a tutti
+it	0	1	ciao ciao ciao a tutti	Ciao a tutti
+it	1	0	ciao ciao ciao a tutti	Ciao a tutti
+fr	1	1	ciao ciao ciao a tutti	Ciao a tutti
+fr	0	1	ciao ciao ciao a tutti	Ciao a tutti
+fr	1	0	ciao ciao ciao a tutti	Ciao a tutti
+qc	1	1	ciao ciao ciao a tutti	Ciao a tutti
+en	1	1	ciao ciao ciao a tutti	Ciao a tutti
+auto	1	1	ciao ciao ciao a tutti	Ciao a tutti
+it	1	1	molto molto bene	Molto molto bene
+it	0	1	molto molto bene	Molto molto bene
+it	1	0	molto molto bene	Molto molto bene
+fr	1	1	molto molto bene	Molto molto bene
+fr	0	1	molto molto bene	Molto molto bene
+fr	1	0	molto molto bene	Molto molto bene
+qc	1	1	molto molto bene	Molto molto bene
+en	1	1	molto molto bene	Molto molto bene
+auto	1	1	molto molto bene	Molto molto bene
+it	1	1	nous nous sommes vus	Nous nous sommes vus
+it	0	1	nous nous sommes vus	Nous nous sommes vus
+it	1	0	nous nous sommes vus	Nous nous sommes vus
+fr	1	1	nous nous sommes vus	Nous nous sommes vus
+fr	0	1	nous nous sommes vus	Nous nous sommes vus
+fr	1	0	nous nous sommes vus	Nous nous sommes vus
+qc	1	1	nous nous sommes vus	Nous nous sommes vus
+en	1	1	nous nous sommes vus	Nous nous sommes vus
+auto	1	1	nous nous sommes vus	Nous nous sommes vus
+it	1	1	il il il cane	Il cane
+it	0	1	il il il cane	Il cane
+it	1	0	il il il cane	Il cane
+fr	1	1	il il il cane	Il cane
+fr	0	1	il il il cane	Il cane
+fr	1	0	il il il cane	Il cane
+qc	1	1	il il il cane	Il cane
+en	1	1	il il il cane	Il cane
+auto	1	1	il il il cane	Il cane
+it	1	1	questo è il punto	Questo è il punto
+it	0	1	questo è il punto	Questo è il punto
+it	1	0	questo è il punto	Questo è il punto
+fr	1	1	questo è il punto	Questo è il punto
+fr	0	1	questo è il punto	Questo è il punto
+fr	1	0	questo è il punto	Questo è il punto
+qc	1	1	questo è il punto	Questo è il punto
+en	1	1	questo è il punto	Questo è il punto
+auto	1	1	questo è il punto	Questo è il punto
+it	1	1	a che punto siamo	A che punto siamo
+it	0	1	a che punto siamo	A che punto siamo
+it	1	0	a che punto siamo	A che punto siamo
+fr	1	1	a che punto siamo	A che punto siamo
+fr	0	1	a che punto siamo	A che punto siamo
+fr	1	0	a che punto siamo	A che punto siamo
+qc	1	1	a che punto siamo	A che punto siamo
+en	1	1	a che punto siamo	A che punto siamo
+auto	1	1	a che punto siamo	A che punto siamo
+it	1	1	l'ultimo punto	L'ultimo punto
+it	0	1	l'ultimo punto	L'ultimo punto
+it	1	0	l'ultimo punto	L'ultimo punto
+fr	1	1	l'ultimo punto	L'ultimo punto
+fr	0	1	l'ultimo punto	L'ultimo punto
+fr	1	0	l'ultimo punto	L'ultimo punto
+qc	1	1	l'ultimo punto	L'ultimo punto
+en	1	1	l'ultimo punto	L'ultimo punto
+auto	1	1	l'ultimo punto	L'ultimo punto
+it	1	1	dell'ultimo punto	Dell'ultimo punto
+it	0	1	dell'ultimo punto	Dell'ultimo punto
+it	1	0	dell'ultimo punto	Dell'ultimo punto
+fr	1	1	dell'ultimo punto	Dell'ultimo punto
+fr	0	1	dell'ultimo punto	Dell'ultimo punto
+fr	1	0	dell'ultimo punto	Dell'ultimo punto
+qc	1	1	dell'ultimo punto	Dell'ultimo punto
+en	1	1	dell'ultimo punto	Dell'ultimo punto
+auto	1	1	dell'ultimo punto	Dell'ultimo punto
+it	1	1	ci vediamo domani punto	Ci vediamo domani.
+it	0	1	ci vediamo domani punto	Ci vediamo domani punto
+it	1	0	ci vediamo domani punto	Ci vediamo domani.
+fr	1	1	ci vediamo domani punto	Ci vediamo domani punto
+fr	0	1	ci vediamo domani punto	Ci vediamo domani punto
+fr	1	0	ci vediamo domani punto	Ci vediamo domani punto
+qc	1	1	ci vediamo domani punto	Ci vediamo domani punto
+en	1	1	ci vediamo domani punto	Ci vediamo domani punto
+auto	1	1	ci vediamo domani punto	Ci vediamo domani.
+it	1	1	c'est le point	C'est le point
+it	0	1	c'est le point	C'est le point
+it	1	0	c'est le point	C'est le point
+fr	1	1	c'est le point	C'est le point
+fr	0	1	c'est le point	C'est le point
+fr	1	0	c'est le point	C'est le point
+qc	1	1	c'est le point	C'est le point
+en	1	1	c'est le point	C'est le point
+auto	1	1	c'est le point	C'est le point
+it	1	1	d'un point	D'un point
+it	0	1	d'un point	D'un point
+it	1	0	d'un point	D'un point
+fr	1	1	d'un point	D'un point
+fr	0	1	d'un point	D'un point
+fr	1	0	d'un point	D'un point
+qc	1	1	d'un point	D'un point
+en	1	1	d'un point	D'un point
+auto	1	1	d'un point	D'un point
+it	1	1	on se voit demain point	On se voit demain point
+it	0	1	on se voit demain point	On se voit demain point
+it	1	0	on se voit demain point	On se voit demain point
+fr	1	1	on se voit demain point	On se voit demain.
+fr	0	1	on se voit demain point	On se voit demain point
+fr	1	0	on se voit demain point	On se voit demain.
+qc	1	1	on se voit demain point	On se voit demain.
+en	1	1	on se voit demain point	On se voit demain point
+auto	1	1	on se voit demain point	On se voit demain.
+it	1	1	that's the period	That's the period
+it	0	1	that's the period	That's the period
+it	1	0	that's the period	That's the period
+fr	1	1	that's the period	That's the period
+fr	0	1	that's the period	That's the period
+fr	1	0	that's the period	That's the period
+qc	1	1	that's the period	That's the period
+en	1	1	that's the period	That's the period
+auto	1	1	that's the period	That's the period
+it	1	1	see you tomorrow period	See you tomorrow period
+it	0	1	see you tomorrow period	See you tomorrow period
+it	1	0	see you tomorrow period	See you tomorrow period
+fr	1	1	see you tomorrow period	See you tomorrow period
+fr	0	1	see you tomorrow period	See you tomorrow period
+fr	1	0	see you tomorrow period	See you tomorrow period
+qc	1	1	see you tomorrow period	See you tomorrow period
+en	1	1	see you tomorrow period	See you tomorrow.
+auto	1	1	see you tomorrow period	See you tomorrow period
+it	1	1	puntini di sospensione e poi	… E poi
+it	0	1	puntini di sospensione e poi	Puntini di sospensione e poi
+it	1	0	puntini di sospensione e poi	… E poi
+fr	1	1	puntini di sospensione e poi	Puntini di sospensione e poi
+fr	0	1	puntini di sospensione e poi	Puntini di sospensione e poi
+fr	1	0	puntini di sospensione e poi	Puntini di sospensione e poi
+qc	1	1	puntini di sospensione e poi	Puntini di sospensione e poi
+en	1	1	puntini di sospensione e poi	Puntini di sospensione e poi
+auto	1	1	puntini di sospensione e poi	… E poi
+it	1	1	punto e virgola dopo	Dopo
+it	0	1	punto e virgola dopo	Punto e virgola dopo
+it	1	0	punto e virgola dopo	Dopo
+fr	1	1	punto e virgola dopo	Punto e virgola dopo
+fr	0	1	punto e virgola dopo	Punto e virgola dopo
+fr	1	0	punto e virgola dopo	Punto e virgola dopo
+qc	1	1	punto e virgola dopo	Punto e virgola dopo
+en	1	1	punto e virgola dopo	Punto e virgola dopo
+auto	1	1	punto e virgola dopo	Dopo
+it	1	1	nuovo paragrafo ciao	Ciao
+it	0	1	nuovo paragrafo ciao	Nuovo paragrafo ciao
+it	1	0	nuovo paragrafo ciao	Ciao
+fr	1	1	nuovo paragrafo ciao	Nuovo paragrafo ciao
+fr	0	1	nuovo paragrafo ciao	Nuovo paragrafo ciao
+fr	1	0	nuovo paragrafo ciao	Nuovo paragrafo ciao
+qc	1	1	nuovo paragrafo ciao	Nuovo paragrafo ciao
+en	1	1	nuovo paragrafo ciao	Nuovo paragrafo ciao
+auto	1	1	nuovo paragrafo ciao	Ciao
+it	1	1	aperte virgolette ciao chiuse virgolette	«Ciao»
+it	0	1	aperte virgolette ciao chiuse virgolette	Aperte virgolette ciao chiuse virgolette
+it	1	0	aperte virgolette ciao chiuse virgolette	«Ciao»
+fr	1	1	aperte virgolette ciao chiuse virgolette	Aperte virgolette ciao chiuse virgolette
+fr	0	1	aperte virgolette ciao chiuse virgolette	Aperte virgolette ciao chiuse virgolette
+fr	1	0	aperte virgolette ciao chiuse virgolette	Aperte virgolette ciao chiuse virgolette
+qc	1	1	aperte virgolette ciao chiuse virgolette	Aperte virgolette ciao chiuse virgolette
+en	1	1	aperte virgolette ciao chiuse virgolette	Aperte virgolette ciao chiuse virgolette
+auto	1	1	aperte virgolette ciao chiuse virgolette	«Ciao»
+it	1	1	simbolo due punti elenco	Elenco
+it	0	1	simbolo due punti elenco	Simbolo due punti elenco
+it	1	0	simbolo due punti elenco	Elenco
+fr	1	1	simbolo due punti elenco	Simbolo due punti elenco
+fr	0	1	simbolo due punti elenco	Simbolo due punti elenco
+fr	1	0	simbolo due punti elenco	Simbolo due punti elenco
+qc	1	1	simbolo due punti elenco	Simbolo due punti elenco
+en	1	1	simbolo due punti elenco	Simbolo due punti elenco
+auto	1	1	simbolo due punti elenco	Elenco
+it	1	1	point-virgule après	Point-virgule après
+it	0	1	point-virgule après	Point-virgule après
+it	1	0	point-virgule après	Point-virgule après
+fr	1	1	point-virgule après	Après
+fr	0	1	point-virgule après	Point-virgule après
+fr	1	0	point-virgule après	Après
+qc	1	1	point-virgule après	Après
+en	1	1	point-virgule après	Point-virgule après
+auto	1	1	point-virgule après	Après
+it	1	1	points de suspension voilà	Points de suspension voilà
+it	0	1	points de suspension voilà	Points de suspension voilà
+it	1	0	points de suspension voilà	Points de suspension voilà
+fr	1	1	points de suspension voilà	… Voilà
+fr	0	1	points de suspension voilà	Points de suspension voilà
+fr	1	0	points de suspension voilà	… Voilà
+qc	1	1	points de suspension voilà	… Voilà
+en	1	1	points de suspension voilà	Points de suspension voilà
+auto	1	1	points de suspension voilà	… Voilà
+it	1	1	deux-points liste	Deux-points liste
+it	0	1	deux-points liste	Deux-points liste
+it	1	0	deux-points liste	Deux-points liste
+fr	1	1	deux-points liste	Liste
+fr	0	1	deux-points liste	Deux-points liste
+fr	1	0	deux-points liste	Liste
+qc	1	1	deux-points liste	Liste
+en	1	1	deux-points liste	Deux-points liste
+auto	1	1	deux-points liste	Liste
+it	1	1	retour à la ligne bonjour	Retour à la ligne bonjour
+it	0	1	retour à la ligne bonjour	Retour à la ligne bonjour
+it	1	0	retour à la ligne bonjour	Retour à la ligne bonjour
+fr	1	1	retour à la ligne bonjour	Bonjour
+fr	0	1	retour à la ligne bonjour	Retour à la ligne bonjour
+fr	1	0	retour à la ligne bonjour	Bonjour
+qc	1	1	retour à la ligne bonjour	Bonjour
+en	1	1	retour à la ligne bonjour	Retour à la ligne bonjour
+auto	1	1	retour à la ligne bonjour	Bonjour
+it	1	1	nouvelle ligne salut	Nouvelle ligne salut
+it	0	1	nouvelle ligne salut	Nouvelle ligne salut
+it	1	0	nouvelle ligne salut	Nouvelle ligne salut
+fr	1	1	nouvelle ligne salut	Salut
+fr	0	1	nouvelle ligne salut	Nouvelle ligne salut
+fr	1	0	nouvelle ligne salut	Salut
+qc	1	1	nouvelle ligne salut	Salut
+en	1	1	nouvelle ligne salut	Nouvelle ligne salut
+auto	1	1	nouvelle ligne salut	Salut
+it	1	1	new paragraph hello new line world question mark	New paragraph hello new line world question mark
+it	0	1	new paragraph hello new line world question mark	New paragraph hello new line world question mark
+it	1	0	new paragraph hello new line world question mark	New paragraph hello new line world question mark
+fr	1	1	new paragraph hello new line world question mark	New paragraph hello new line world question mark
+fr	0	1	new paragraph hello new line world question mark	New paragraph hello new line world question mark
+fr	1	0	new paragraph hello new line world question mark	New paragraph hello new line world question mark
+qc	1	1	new paragraph hello new line world question mark	New paragraph hello new line world question mark
+en	1	1	new paragraph hello new line world question mark	Hello\nWorld?
+auto	1	1	new paragraph hello new line world question mark	New paragraph hello new line world question mark
+it	1	1	hello comma world full stop	Hello comma world full stop
+it	0	1	hello comma world full stop	Hello comma world full stop
+it	1	0	hello comma world full stop	Hello comma world full stop
+fr	1	1	hello comma world full stop	Hello comma world full stop
+fr	0	1	hello comma world full stop	Hello comma world full stop
+fr	1	0	hello comma world full stop	Hello comma world full stop
+qc	1	1	hello comma world full stop	Hello comma world full stop
+en	1	1	hello comma world full stop	Hello, world.
+auto	1	1	hello comma world full stop	Hello comma world full stop
+it	1	1	ehm, allora, ehm, va bene	Allora, va bene
+it	0	1	ehm, allora, ehm, va bene	Allora, va bene
+it	1	0	ehm, allora, ehm, va bene	Allora, va bene
+fr	1	1	ehm, allora, ehm, va bene	Ehm, allora, ehm, va bene
+fr	0	1	ehm, allora, ehm, va bene	Ehm, allora, ehm, va bene
+fr	1	0	ehm, allora, ehm, va bene	Ehm, allora, ehm, va bene
+qc	1	1	ehm, allora, ehm, va bene	Ehm, allora, ehm, va bene
+en	1	1	ehm, allora, ehm, va bene	Ehm, allora, ehm, va bene
+auto	1	1	ehm, allora, ehm, va bene	Allora, va bene
+it	1	1	euh, alors, bah, oui	Euh, alors, bah, oui
+it	0	1	euh, alors, bah, oui	Euh, alors, bah, oui
+it	1	0	euh, alors, bah, oui	Euh, alors, bah, oui
+fr	1	1	euh, alors, bah, oui	Alors, bah, oui
+fr	0	1	euh, alors, bah, oui	Alors, bah, oui
+fr	1	0	euh, alors, bah, oui	Alors, bah, oui
+qc	1	1	euh, alors, bah, oui	Alors, bah, oui
+en	1	1	euh, alors, bah, oui	Euh, alors, bah, oui
+auto	1	1	euh, alors, bah, oui	Alors, bah, oui
+it	1	1	uhm okay so um yes	Okay so um yes
+it	0	1	uhm okay so um yes	Okay so um yes
+it	1	0	uhm okay so um yes	Okay so um yes
+fr	1	1	uhm okay so um yes	Uhm okay so um yes
+fr	0	1	uhm okay so um yes	Uhm okay so um yes
+fr	1	0	uhm okay so um yes	Uhm okay so um yes
+qc	1	1	uhm okay so um yes	Uhm okay so um yes
+en	1	1	uhm okay so um yes	Uhm okay so yes
+auto	1	1	uhm okay so um yes	Okay so um yes
+it	1	1	  spazi   multipli   qui  	Spazi multipli qui
+it	0	1	  spazi   multipli   qui  	Spazi multipli qui
+it	1	0	  spazi   multipli   qui  	Spazi multipli qui
+fr	1	1	  spazi   multipli   qui  	Spazi multipli qui
+fr	0	1	  spazi   multipli   qui  	Spazi multipli qui
+fr	1	0	  spazi   multipli   qui  	Spazi multipli qui
+qc	1	1	  spazi   multipli   qui  	Spazi multipli qui
+en	1	1	  spazi   multipli   qui  	Spazi multipli qui
+auto	1	1	  spazi   multipli   qui  	Spazi multipli qui
+it	1	1	ciao.come stai	Ciao.come stai
+it	0	1	ciao.come stai	Ciao.come stai
+it	1	0	ciao.come stai	Ciao.come stai
+fr	1	1	ciao.come stai	Ciao.come stai
+fr	0	1	ciao.come stai	Ciao.come stai
+fr	1	0	ciao.come stai	Ciao.come stai
+qc	1	1	ciao.come stai	Ciao.come stai
+en	1	1	ciao.come stai	Ciao.come stai
+auto	1	1	ciao.come stai	Ciao.come stai
+it	1	1	Ça va?Oui	Ça va? Oui
+it	0	1	Ça va?Oui	Ça va? Oui
+it	1	0	Ça va?Oui	Ça va? Oui
+fr	1	1	Ça va?Oui	Ça va ? Oui
+fr	0	1	Ça va?Oui	Ça va ? Oui
+fr	1	0	Ça va?Oui	Ça va? Oui
+qc	1	1	Ça va?Oui	Ça va? Oui
+en	1	1	Ça va?Oui	Ça va? Oui
+auto	1	1	Ça va?Oui	Ça va? Oui
+it	1	1	« bonjour »	«Bonjour»
+it	0	1	« bonjour »	«Bonjour»
+it	1	0	« bonjour »	«Bonjour»
+fr	1	1	« bonjour »	« Bonjour »
+fr	0	1	« bonjour »	« Bonjour »
+fr	1	0	« bonjour »	«Bonjour»
+qc	1	1	« bonjour »	« Bonjour »
+en	1	1	« bonjour »	«Bonjour»
+auto	1	1	« bonjour »	«Bonjour»
+it	1	1	l’altro giorno	L'altro giorno
+it	0	1	l’altro giorno	L'altro giorno
+it	1	0	l’altro giorno	L'altro giorno
+fr	1	1	l’altro giorno	L’altro giorno
+fr	0	1	l’altro giorno	L’altro giorno
+fr	1	0	l’altro giorno	L’altro giorno
+qc	1	1	l’altro giorno	L’altro giorno
+en	1	1	l’altro giorno	L'altro giorno
+auto	1	1	l’altro giorno	L'altro giorno
+it	1	1	aujourd’hui c’est bien	Aujourd'hui c'est bien
+it	0	1	aujourd’hui c’est bien	Aujourd'hui c'est bien
+it	1	0	aujourd’hui c’est bien	Aujourd'hui c'est bien
+fr	1	1	aujourd’hui c’est bien	Aujourd’hui c’est bien
+fr	0	1	aujourd’hui c’est bien	Aujourd’hui c’est bien
+fr	1	0	aujourd’hui c’est bien	Aujourd’hui c’est bien
+qc	1	1	aujourd’hui c’est bien	Aujourd’hui c’est bien
+en	1	1	aujourd’hui c’est bien	Aujourd'hui c'est bien
+auto	1	1	aujourd’hui c’est bien	Aujourd'hui c'est bien
+it	1	1	ÉCOLE école	ÉCOLE
+it	0	1	ÉCOLE école	ÉCOLE
+it	1	0	ÉCOLE école	ÉCOLE
+fr	1	1	ÉCOLE école	ÉCOLE
+fr	0	1	ÉCOLE école	ÉCOLE
+fr	1	0	ÉCOLE école	ÉCOLE
+qc	1	1	ÉCOLE école	ÉCOLE
+en	1	1	ÉCOLE école	ÉCOLE
+auto	1	1	ÉCOLE école	ÉCOLE
+it	1	1	Èèè città perché	Èèè città perché
+it	0	1	Èèè città perché	Èèè città perché
+it	1	0	Èèè città perché	Èèè città perché
+fr	1	1	Èèè città perché	Èèè città perché
+fr	0	1	Èèè città perché	Èèè città perché
+fr	1	0	Èèè città perché	Èèè città perché
+qc	1	1	Èèè città perché	Èèè città perché
+en	1	1	Èèè città perché	Èèè città perché
+auto	1	1	Èèè città perché	Èèè città perché
+it	1	1	10:30 http://x.it	10:30 http://x.it
+it	0	1	10:30 http://x.it	10:30 http://x.it
+it	1	0	10:30 http://x.it	10:30 http://x.it
+fr	1	1	10:30 http://x.it	10:30 http://x.it
+fr	0	1	10:30 http://x.it	10:30 http://x.it
+fr	1	0	10:30 http://x.it	10:30 http://x.it
+qc	1	1	10:30 http://x.it	10:30 http://x.it
+en	1	1	10:30 http://x.it	10:30 http://x.it
+auto	1	1	10:30 http://x.it	10:30 http://x.it
+it	1	1	pian piano arriviamo	Pian piano arriviamo
+it	0	1	pian piano arriviamo	Pian piano arriviamo
+it	1	0	pian piano arriviamo	Pian piano arriviamo
+fr	1	1	pian piano arriviamo	Pian piano arriviamo
+fr	0	1	pian piano arriviamo	Pian piano arriviamo
+fr	1	0	pian piano arriviamo	Pian piano arriviamo
+qc	1	1	pian piano arriviamo	Pian piano arriviamo
+en	1	1	pian piano arriviamo	Pian piano arriviamo
+auto	1	1	pian piano arriviamo	Pian piano arriviamo
+it	1	1	là là	Là là
+it	0	1	là là	Là là
+it	1	0	là là	Là là
+fr	1	1	là là	Là là
+fr	0	1	là là	Là là
+fr	1	0	là là	Là là
+qc	1	1	là là	Là là
+en	1	1	là là	Là là
+auto	1	1	là là	Là là
+it	1	1	sì sì certo	Sì sì certo
+it	0	1	sì sì certo	Sì sì certo
+it	1	0	sì sì certo	Sì sì certo
+fr	1	1	sì sì certo	Sì sì certo
+fr	0	1	sì sì certo	Sì sì certo
+fr	1	0	sì sì certo	Sì sì certo
+qc	1	1	sì sì certo	Sì sì certo
+en	1	1	sì sì certo	Sì sì certo
+auto	1	1	sì sì certo	Sì sì certo
+it	1	1	no no no	No no no
+it	0	1	no no no	No no no
+it	1	0	no no no	No no no
+fr	1	1	no no no	No no no
+fr	0	1	no no no	No no no
+fr	1	0	no no no	No no no
+qc	1	1	no no no	No no no
+en	1	1	no no no	No no no
+auto	1	1	no no no	No no no
+it	1	1	très très bien	Très très bien
+it	0	1	très très bien	Très très bien
+it	1	0	très très bien	Très très bien
+fr	1	1	très très bien	Très très bien
+fr	0	1	très très bien	Très très bien
+fr	1	0	très très bien	Très très bien
+qc	1	1	très très bien	Très très bien
+en	1	1	très très bien	Très très bien
+auto	1	1	très très bien	Très très bien
+it	1	1	via via	Via via
+it	0	1	via via	Via via
+it	1	0	via via	Via via
+fr	1	1	via via	Via via
+fr	0	1	via via	Via via
+fr	1	0	via via	Via via
+qc	1	1	via via	Via via
+en	1	1	via via	Via via
+auto	1	1	via via	Via via
+it	1	1	punto	
+it	0	1	punto	Punto
+it	1	0	punto	
+fr	1	1	punto	Punto
+fr	0	1	punto	Punto
+fr	1	0	punto	Punto
+qc	1	1	punto	Punto
+en	1	1	punto	Punto
+auto	1	1	punto	
+it	1	1	virgola	
+it	0	1	virgola	Virgola
+it	1	0	virgola	
+fr	1	1	virgola	Virgola
+fr	0	1	virgola	Virgola
+fr	1	0	virgola	Virgola
+qc	1	1	virgola	Virgola
+en	1	1	virgola	Virgola
+auto	1	1	virgola	
+it	1	1	ehm	
+it	0	1	ehm	
+it	1	0	ehm	
+fr	1	1	ehm	Ehm
+fr	0	1	ehm	Ehm
+fr	1	0	ehm	Ehm
+qc	1	1	ehm	Ehm
+en	1	1	ehm	Ehm
+auto	1	1	ehm	
+it	1	1		
+it	0	1		
+it	1	0		
+fr	1	1		
+fr	0	1		
+fr	1	0		
+qc	1	1		
+en	1	1		
+auto	1	1		
+it	1	1	   	
+it	0	1	   	
+it	1	0	   	
+fr	1	1	   	
+fr	0	1	   	
+fr	1	0	   	
+qc	1	1	   	
+en	1	1	   	
+auto	1	1	   	
+it	1	1	a capo	A capo
+it	0	1	a capo	A capo
+it	1	0	a capo	A capo
+fr	1	1	a capo	A capo
+fr	0	1	a capo	A capo
+fr	1	0	a capo	A capo
+qc	1	1	a capo	A capo
+en	1	1	a capo	A capo
+auto	1	1	a capo	A capo
+it	1	1	vai a capo	
+it	0	1	vai a capo	Vai a capo
+it	1	0	vai a capo	
+fr	1	1	vai a capo	Vai a capo
+fr	0	1	vai a capo	Vai a capo
+fr	1	0	vai a capo	Vai a capo
+qc	1	1	vai a capo	Vai a capo
+en	1	1	vai a capo	Vai a capo
+auto	1	1	vai a capo	
+it	1	1	punto a capo	
+it	0	1	punto a capo	Punto a capo
+it	1	0	punto a capo	
+fr	1	1	punto a capo	Punto a capo
+fr	0	1	punto a capo	Punto a capo
+fr	1	0	punto a capo	Punto a capo
+qc	1	1	punto a capo	Punto a capo
+en	1	1	punto a capo	Punto a capo
+auto	1	1	punto a capo	
+it	1	1	punto e a capo fine	Fine
+it	0	1	punto e a capo fine	Punto e a capo fine
+it	1	0	punto e a capo fine	Fine
+fr	1	1	punto e a capo fine	Punto e a capo fine
+fr	0	1	punto e a capo fine	Punto e a capo fine
+fr	1	0	punto e a capo fine	Punto e a capo fine
+qc	1	1	punto e a capo fine	Punto e a capo fine
+en	1	1	punto e a capo fine	Punto e a capo fine
+auto	1	1	punto e a capo fine	Fine
+it	1	1	apri parentesi uno chiudi parentesi due	(Uno) due
+it	0	1	apri parentesi uno chiudi parentesi due	Apri parentesi uno chiudi parentesi due
+it	1	0	apri parentesi uno chiudi parentesi due	(Uno) due
+fr	1	1	apri parentesi uno chiudi parentesi due	Apri parentesi uno chiudi parentesi due
+fr	0	1	apri parentesi uno chiudi parentesi due	Apri parentesi uno chiudi parentesi due
+fr	1	0	apri parentesi uno chiudi parentesi due	Apri parentesi uno chiudi parentesi due
+qc	1	1	apri parentesi uno chiudi parentesi due	Apri parentesi uno chiudi parentesi due
+en	1	1	apri parentesi uno chiudi parentesi due	Apri parentesi uno chiudi parentesi due
+auto	1	1	apri parentesi uno chiudi parentesi due	(Uno) due
+it	1	1	ouvre la parenthèse un ferme la parenthèse deux	Ouvre la parenthèse un ferme la parenthèse deux
+it	0	1	ouvre la parenthèse un ferme la parenthèse deux	Ouvre la parenthèse un ferme la parenthèse deux
+it	1	0	ouvre la parenthèse un ferme la parenthèse deux	Ouvre la parenthèse un ferme la parenthèse deux
+fr	1	1	ouvre la parenthèse un ferme la parenthèse deux	(Un) deux
+fr	0	1	ouvre la parenthèse un ferme la parenthèse deux	Ouvre la parenthèse un ferme la parenthèse deux
+fr	1	0	ouvre la parenthèse un ferme la parenthèse deux	(Un) deux
+qc	1	1	ouvre la parenthèse un ferme la parenthèse deux	(Un) deux
+en	1	1	ouvre la parenthèse un ferme la parenthèse deux	Ouvre la parenthèse un ferme la parenthèse deux
+auto	1	1	ouvre la parenthèse un ferme la parenthèse deux	(Un) deux
+it	1	1	point final	Point final
+it	0	1	point final	Point final
+it	1	0	point final	Point final
+fr	1	1	point final	
+fr	0	1	point final	Point final
+fr	1	0	point final	
+qc	1	1	point final	
+en	1	1	point final	Point final
+auto	1	1	point final	
+it	1	1	point final à la ligne suite	Point final à la ligne suite
+it	0	1	point final à la ligne suite	Point final à la ligne suite
+it	1	0	point final à la ligne suite	Point final à la ligne suite
+fr	1	1	point final à la ligne suite	Suite
+fr	0	1	point final à la ligne suite	Point final à la ligne suite
+fr	1	0	point final à la ligne suite	Suite
+qc	1	1	point final à la ligne suite	Suite
+en	1	1	point final à la ligne suite	Point final à la ligne suite
+auto	1	1	point final à la ligne suite	Suite
+it	1	1	point à la ligne suite	Point à la ligne suite
+it	0	1	point à la ligne suite	Point à la ligne suite
+it	1	0	point à la ligne suite	Point à la ligne suite
+fr	1	1	point à la ligne suite	Suite
+fr	0	1	point à la ligne suite	Point à la ligne suite
+fr	1	0	point à la ligne suite	Suite
+qc	1	1	point à la ligne suite	Suite
+en	1	1	point à la ligne suite	Point à la ligne suite
+auto	1	1	point à la ligne suite	Suite
+it	1	1	Grüße straße	Grüße straße
+it	0	1	Grüße straße	Grüße straße
+it	1	0	Grüße straße	Grüße straße
+fr	1	1	Grüße straße	Grüße straße
+fr	0	1	Grüße straße	Grüße straße
+fr	1	0	Grüße straße	Grüße straße
+qc	1	1	Grüße straße	Grüße straße
+en	1	1	Grüße straße	Grüße straße
+auto	1	1	Grüße straße	Grüße straße

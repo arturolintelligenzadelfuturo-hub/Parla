@@ -275,3 +275,82 @@ def test_service_from_before_the_update_is_restarted(monkeypatch, tmp_path):
     app.show_status({"version": gui.__version__, "state": "idle", "language": "it", "model": "parakeet-v3",
                      "engine": "downloading", "progress": 12, "engine_message": "Scarico"})
     assert len(started) == 1 and app.status["engine"] == "downloading"
+
+
+# --- 0.15.0: the window does not cry "nothing heard" during a normal pause ---------------------
+
+class _FakeRec:
+    def __init__(self, mood="silent", level=0.0, out=0.0):
+        self.mood, self.level, self.out = mood, level, out
+
+    def voice(self):
+        return self.mood
+
+    def out_level(self):
+        return self.out
+
+
+def _controller_for_face():
+    from parla import daemon
+    c = daemon.Controller.__new__(daemon.Controller)
+    c.state, c.recorder, c.meeting, c.doubt_at, c._quiet_since = "idle", None, None, 0.0, None
+    return c
+
+
+def test_meeting_silence_is_calm_at_first_then_warns(monkeypatch):
+    from parla import daemon
+    c = _controller_for_face()
+    c.meeting = type("S", (), {"_recorder": _FakeRec("silent")})()
+    now = [100.0]
+    monkeypatch.setattr(daemon.time, "monotonic", lambda: now[0])
+    assert c.face() == "listening"
+    now[0] += daemon.MEETING_QUIET_GRACE - 1
+    assert c.face() == "listening"
+    now[0] += 2
+    assert c.face() == "silent"
+    c.meeting._recorder.mood = "good"          # you speak again: the clock starts over
+    assert c.face() == "good"
+    c.meeting._recorder.mood = "silent"
+    assert c.face() == "listening"
+
+
+def test_meeting_others_speaking_counts_as_good():
+    c = _controller_for_face()
+    c.meeting = type("S", (), {"_recorder": _FakeRec("silent", out=0.3)})()
+    assert c.face() == "good"
+
+
+def test_meeting_level_follows_you_or_the_call():
+    c = _controller_for_face()
+    c.meeting = type("S", (), {"_recorder": _FakeRec("good", level=0.1, out=0.4)})()
+    assert c._level() == 0.4
+    c.meeting._recorder.out = 0.0
+    assert c._level() == 0.1
+
+
+def test_dictation_short_pause_is_not_red(monkeypatch):
+    from parla import daemon
+    c = _controller_for_face()
+    c.state, c.recorder = "recording", _FakeRec("silent", level=0.0)
+    now = [5.0]
+    monkeypatch.setattr(daemon.time, "monotonic", lambda: now[0])
+    assert c.face() == "listening"
+    now[0] += daemon.DICTATION_QUIET_GRACE + 0.5
+    assert c.face() == "silent"
+
+
+def test_listening_mood_is_blue():
+    from parla import gui
+    assert gui.MOOD_RING["listening"] == gui.C["accent"]
+
+
+def test_mix_recorder_out_level():
+    from parla import audio
+    m = audio.MixRecorder.__new__(audio.MixRecorder)
+    import threading
+    m._lock = threading.Lock()
+    mic = type("R", (), {"level": 0.9})()
+    a = type("R", (), {"level": 0.2})()
+    b = type("R", (), {"level": 0.5})()
+    m.sources = {"mic": audio._Source("mic", mic), "a": audio._Source("a", a), "b": audio._Source("b", b)}
+    assert m.out_level() == 0.5

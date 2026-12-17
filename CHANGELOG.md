@@ -24,6 +24,9 @@ New window (variant B)
   border lights up around it: cyan = clear voice, orange = weak, red = too loud.
 - The ⋯ menu holds Impostazioni, Precisione, Copia ultima nota per AI, Diagnosi, Registro, Aiuto,
   Aggiornamenti and Offrimi un caffè.
+- While you record a meeting, the bars around the logo follow your voice and the call's audio; a pause
+  is no longer an alarm: "Non sento niente" turns red only after 20 s of silence from you and the call
+  (3 s when dictating).
 - While the engine downloads or loads, the logo gives way to the percentage inside an orange ring that
   fills as it goes, with DOWNLOAD or CARICAMENTO under the number.
 - At the bottom, the round ARTURO badge and "Powered by ARTURO Project Studio" open the credits;

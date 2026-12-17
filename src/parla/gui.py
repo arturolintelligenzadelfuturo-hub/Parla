@@ -253,6 +253,7 @@ C = {   # variant B
 # Border around the logo while it listens, by how the voice arrives (see face.classify_voice)
 # Giorgio: blue = the voice arrives well, yellow = a bit low, red = nothing heard or bad audio
 MOOD_RING = {"good": C["accent"], "weak": C["weak"], "loud": C["rec"], "silent": C["rec"],
+             "listening": C["accent"],    # quiet for a moment: normal, not an alarm yet
              "thinking": C["muted"], "doubt": C["weak"], "": C["accent"]}
 # How the window looks while it listens (preview variants; see _draw_listen):
 #   "cerchio" - mockup A: a coloured disc with two rings that pulse, bars below that follow the voice
@@ -814,7 +815,7 @@ class App:
         st = self.status or {}
         if live == "rec":
             level = float(st.get("level") or 0.0)
-            if st.get("meeting") and not level:    # meetings send no level: a calm breathing wave
+            if st.get("meeting") and not level:    # older service or nobody speaking: a calm breathing wave
                 target = 30.0 + 12.0 * math.sin(self.phase / 3)
             else:
                 target = level_amplitude(level)
@@ -906,7 +907,7 @@ class App:
         cv = self.cv
         st = self.status or {}
         raw = float(st.get("level") or 0.0)
-        if st.get("meeting") and not raw:              # meetings send no level: calm breathing
+        if st.get("meeting") and not raw:              # older service or nobody speaking: calm breathing
             raw = 0.03 + 0.02 * math.sin(self.phase / 2)
         target = min(1.0, raw / 0.12)
         self.level += (target - self.level) * (0.6 if target > self.level else 0.3)   # quick up, slower down

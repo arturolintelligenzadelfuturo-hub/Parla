@@ -159,7 +159,8 @@ class Overlay:
             st = {"state": "recording" if self.misses < 20 else "idle"}
         self.state = st.get("state", "idle")
         self.level = float(st.get("level") or 0.0)
-        self.face_mood = st.get("face") or ""
+        mood = st.get("face") or ""
+        self.face_mood = "good" if mood == "listening" else mood   # a short pause is no alarm
 
     def follow(self) -> None:
         """Move along with the Parlà window (e.g. dragged to the other screen)."""

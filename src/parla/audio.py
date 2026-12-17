@@ -480,6 +480,12 @@ class MixRecorder:
     def level(self) -> float:
         return self.mic.level if self.mic else 0.0
 
+    def out_level(self) -> float:
+        """Loudness of the other people in the call (the loudest audio output), 0..1."""
+        with self._lock:
+            recs = [s.recorder for n, s in self.sources.items() if n != "mic" and s.recorder is not None]
+        return max((float(getattr(r, "level", 0.0) or 0.0) for r in recs), default=0.0)
+
     def voice(self) -> str:
         """The face follows your microphone, not the other people in the call."""
         return self.mic.voice() if self.mic else "good"

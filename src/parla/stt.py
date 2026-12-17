@@ -538,7 +538,7 @@ def words_to_segments(words, max_gap: float = 1.2, max_len: float = 20.0) -> lis
 
 # Parakeet looks at the whole recording at once: memory and time grow much faster than the
 # length (a 5-minute dictation took 4 GB). Longer audio is cut at quiet points into pieces
-# of at most PIECE_SECONDS, as Whisper does with its 30-second windows.
+# of 20-30 s (the last one up to 40 s), as Whisper does with its 30-second windows.
 PIECE_SECONDS = 30.0
 PIECE_MIN_SECONDS = 20.0
 

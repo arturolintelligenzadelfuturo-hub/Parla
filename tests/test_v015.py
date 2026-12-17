@@ -543,24 +543,10 @@ def test_no_floating_indicator_left():
     import inspect
     from parla import cli, daemon, gui
     assert importlib.util.find_spec("parla.overlay") is None
-    assert "overlay" not in inspect.getsource(daemon) and "overlay" not in inspect.getsource(cli)
-
-def test_listening_logo_shows_only_when_window_hidden(monkeypatch, tmp_path):
-    import os
-    import time
-    from parla import badge
-    f = tmp_path / "window.visible"
-    monkeypatch.setattr(badge, "window_file", lambda: f)
-    assert not badge.window_on_screen()          # no window: the floating logo shows
-    f.touch()
-    assert badge.window_on_screen()              # window on screen: hidden, no duplicate
-    old = time.time() - badge.WINDOW_FRESH_S - 2
-    os.utime(f, (old, old))
-    assert not badge.window_on_screen()          # left by a crash: ignored
-    assert badge.place(1920, 1080)[0] == (1920 - badge.SIZE) // 2
-    assert badge.place(3840, 1080)[0] < 1920      # two screens: on the first one
-    assert badge.bar_colour("weak") == "#f7c948" and badge.bar_colour("silent") == "#ff4d5e"
-
+    assert importlib.util.find_spec("parla.badge") is None
+    for mod in (daemon, cli, gui):
+        src = inspect.getsource(mod)
+        assert "overlay" not in src and "from .badge" not in src and '["badge"]' not in src
 
 # --- 0.15.0: Condividi in place of Vocabolario -------------------------------------------------
 

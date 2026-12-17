@@ -158,24 +158,7 @@ class Controller:
             log.info("dictation started (%s) with %s", target, (getattr(self.recorder, "cmd", None) or ["?"])[0])
         beep("start")
         self._notify(t("listening", self.ui) + f" ({self.language})")
-        self._show_badge()
         return "recording"
-
-    def _show_badge(self) -> None:
-        """The P logo with its radial bars, floating, when the Parlà window is not on screen
-        (it hides itself while the window is visible and never takes the keyboard focus)."""
-        proc = getattr(self, "_badge", None)
-        if proc is not None and proc.poll() is None:
-            return
-        import subprocess
-
-        from .platforms import parla_command
-
-        try:
-            self._badge = subprocess.Popen(parla_command() + ["badge"], stdout=subprocess.DEVNULL,
-                                           stderr=subprocess.DEVNULL, start_new_session=True)
-        except OSError as exc:
-            log.warning("listening logo not started: %s", exc)
 
     def stop_dictation(self, cancel: bool = False) -> str:
         with self._lock:

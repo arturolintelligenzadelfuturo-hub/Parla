@@ -245,7 +245,6 @@ Layout: `src/parla/` (`audio`, `stt`, `cleanup`, `inject`, `meeting`,
 ## Roadmap
 
 - Windows 10/11 version (dictation first, then meetings and an installer)
-- Tray icon with recording indicator
 - Telling the other participants apart by voice (today they are all "Altri")
 - Web version (browser dictation + meeting notes) sharing the same server
 - Per-application profiles (terminal = raw text, mail = email style)

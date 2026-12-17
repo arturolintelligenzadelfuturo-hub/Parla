@@ -1149,26 +1149,7 @@ class App:
     def show_menu(self) -> None:
         self._popup(self.build_menu(), self.menu_btn)
 
-    # ------------------------------------------------------------- position --
-    def _heartbeat(self) -> None:
-        """While the window is on screen, keep a fresh file: the floating listening logo
-        (badge.py) then stays hidden. Minimised or closed: no file, the logo shows up."""
-        from .badge import window_file
-        try:
-            r = self.root
-            if r.state() in ("iconic", "withdrawn") or not r.winfo_viewable():
-                window_file().unlink(missing_ok=True)
-            else:
-                window_file().touch()
-        except (OSError, self.tk.TclError):
-            pass
-
     def close(self) -> None:
-        try:
-            from .badge import window_file
-            window_file().unlink(missing_ok=True)
-        except OSError:
-            pass
         self.root.destroy()
 
     def _show_progress(self, pct, kind: str = "") -> None:
@@ -1349,7 +1330,6 @@ class App:
         if not self.busy:
             self.busy = True
             threading.Thread(target=self._fetch_status, daemon=True).start()
-        self._heartbeat()
         self.root.after(150 if self._live() == "rec" else 700, self.poll)   # the wave follows the voice
 
     def _steady_mood(self, st: dict) -> str:

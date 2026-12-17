@@ -36,8 +36,8 @@ New window (variant B)
 - Record works again right after Stop: dictations wait in a queue and their texts arrive in order.
 - New Condividi button (Vocabolario moved to the ⋯ menu): email with the notes attached, copy the
   text or the file, show the file in its folder.
-- The small floating indicator of 0.14 (wave with a little face) is gone. With the window closed or
-  minimised, the same P logo with its radial bars floats at the bottom of the screen while you dictate.
+- No floating indicators any more: the small one of 0.14 (wave with a little face) is gone and nothing
+  appears outside the Parlà window while you dictate; the listening animation lives only in the window.
 - While you record a meeting, the bars around the logo follow your voice and the call's audio; a pause
   is no longer an alarm: "Non sento niente" turns red only after 20 s of silence from you and the call
   (3 s when dictating).

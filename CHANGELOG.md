@@ -27,6 +27,10 @@ New window (variant B)
   the window, the lit half of the switch sliding to the chosen mode, a shadow under the logo and a
   glowing border around it while it listens. Drawn as images (data/ui, tools/make_reload.py): no new
   dependency, still plain Tk.
+- While listening, the P logo stays in the middle and bars all around it follow the rhythm of the voice,
+  with the time under "Ti ascolto…". Colours: blue = voice ok, yellow = a bit low, red = nothing heard or
+  bad audio.
+- Credits and footer badge from the ARTURO Project Studio artwork, without the image generator's mark.
 - App icon and button made from Giorgio's SVG logo (assets/, tools/make_reload.py).
 
 ## 0.14.4 — 2026-12-05

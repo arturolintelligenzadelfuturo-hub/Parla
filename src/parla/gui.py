@@ -256,7 +256,33 @@ MOOD_RING = {"good": C["accent"], "weak": C["weak"], "loud": C["rec"], "silent":
 #   "cerchio" - mockup A: a coloured disc with two rings that pulse, bars below that follow the voice
 #   "logo"    - the logo stays, its wave moves, glowing border, bars below
 #   "radiale" - a disc with the time inside and bars all around it, like a round equaliser
-LISTEN_STYLE = os.environ.get("PARLA_LISTEN_STYLE", "cerchio")
+#   "logo-radiale" - Giorgio's choice: the P logo stays, bars all around it follow the voice
+LISTEN_STYLE = os.environ.get("PARLA_LISTEN_STYLE", "logo-radiale")
+LOGO_BARS = 76            # bars around the logo (logo-radiale)
+LOGO_BAR_GAP = 9          # space between the logo's edge and the bars
+LOGO_BAR_MAX = 20         # longest bar, px
+
+
+def rounded_square_path(cx: float, cy: float, half: float, radius: float, n: int):
+    """n points evenly spaced along a rounded square, each with its outward direction."""
+    straight = 2 * (half - radius)
+    arc = math.pi * radius / 2
+    total = 4 * (straight + arc)
+    out = []
+    for i in range(n):
+        d = total * i / n
+        side, d = divmod(d, straight + arc)
+        if d < straight:                        # flat part of a side
+            t = -half + radius + d
+            px, py, nx, ny = t, -half, 0.0, -1.0
+        else:                                   # rounded corner
+            a = -math.pi / 2 + (d - straight) / radius
+            px, py = half - radius + radius * math.cos(a), -half + radius + radius * math.sin(a)
+            nx, ny = math.cos(a), math.sin(a)
+        for _ in range(int(side)):             # rotate 90° clockwise per side
+            px, py, nx, ny = -py, px, -ny, nx
+        out.append((cx + px, cy + py, nx, ny))
+    return out
 BARS = 21                 # bars under the button
 RADIAL_BARS = 56
 QC_BLUE = "#003da5"
@@ -654,11 +680,11 @@ class App:
         cv.tag_bind("logo", "<Leave>", lambda _e: cv.configure(cursor=""))
 
         # Status under the button ---------------------------------------------------------
-        self.status_item = cv.create_text(cw // 2, 328, anchor="n", font=self.f_status, fill=C["ink"])
-        self.engine_item = cv.create_text(cw // 2, 356, anchor="n", font=self.f_small, fill=C["muted"],
+        self.status_item = cv.create_text(cw // 2, 336, anchor="n", font=self.f_status, fill=C["ink"])
+        self.engine_item = cv.create_text(cw // 2, 363, anchor="n", font=self.f_small, fill=C["muted"],
                                           width=W, justify="center")
         # Percentage while a model is downloaded or loaded (hidden otherwise)
-        self.pct_item = cv.create_text(x0 + W, 326, anchor="ne", font=(brand, 18, "bold"), fill=C["accent"],
+        self.pct_item = cv.create_text(x0 + W, 334, anchor="ne", font=(brand, 18, "bold"), fill=C["accent"],
                                        state="hidden")
 
         # While listening: disc, rings, bars (hidden until a recording starts) -----------------
@@ -807,8 +833,10 @@ class App:
         cv.tag_raise(self.disc)
         self.disc_time = cv.create_text(cx, cy, text="", font=(self.f_status[0], 20, "bold"), fill=C["bg"],
                                         state="hidden", tags=t)
+        n_radial = LOGO_BARS if LISTEN_STYLE == "logo-radiale" else RADIAL_BARS
         self.radial = [cv.create_line(cx, cy, cx, cy, fill="", width=3, capstyle="round", state="hidden", tags=t)
-                       for _ in range(RADIAL_BARS)]
+                       for _ in range(n_radial)]
+        self.logo_path = rounded_square_path(cx, cy, LOGO_PX / 2 - 11 + LOGO_BAR_GAP, 34 + LOGO_BAR_GAP, LOGO_BARS)
         gap = 13
         x = cw // 2 - gap * (BARS - 1) // 2
         self.bars = [cv.create_line(x + i * gap, 460, x + i * gap, 460, fill="", width=5, capstyle="round",
@@ -838,7 +866,7 @@ class App:
             cv.itemconfigure(item, state=show if style in ("cerchio", "radiale") else "hidden")
         cv.itemconfigure(self.disc_time, state=show if style == "radiale" else "hidden")
         for item in self.radial:
-            cv.itemconfigure(item, state=show if style == "radiale" else "hidden")
+            cv.itemconfigure(item, state=show if style in ("radiale", "logo-radiale") else "hidden")
         bars = on and not meeting and style in ("cerchio", "logo")
         for item in self.bars:
             cv.itemconfigure(item, state="normal" if bars else "hidden")
@@ -880,7 +908,15 @@ class App:
             cv.coords(item, x, 460 - h, x, 460 + h)
             cv.itemconfigure(item, fill=colour)
         style = LISTEN_STYLE
-        if style in ("cerchio", "radiale"):
+        if style == "logo-radiale":
+            n = len(self.radial)
+            for i, (item, (px, py, nx, ny)) in enumerate(zip(self.radial, self.logo_path)):
+                a = 2 * math.pi * i / n
+                wobble = 0.5 + 0.5 * math.sin(3 * a + self.phase * 1.7) * math.sin(5 * a - self.phase)
+                ln = 3 + LOGO_BAR_MAX * v * (0.3 + 0.7 * abs(wobble)) * random.uniform(0.75, 1.0)
+                cv.coords(item, px, py, px + nx * ln, py + ny * ln)
+                cv.itemconfigure(item, fill=colour if ln > 7 else dim)
+        elif style in ("cerchio", "radiale"):
             r_disc = 50 + 8 * v
             cv.coords(self.disc, cx - r_disc, cy - r_disc, cx + r_disc, cy + r_disc)
             cv.itemconfigure(self.disc, fill=colour if style == "cerchio" else self._dim(colour, 0.9))

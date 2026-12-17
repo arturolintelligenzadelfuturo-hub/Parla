@@ -45,7 +45,6 @@ class MainActivity : Activity(), Dictation.Listener {
     private lateinit var downloadCard: LinearLayout
     private lateinit var updateCard: LinearLayout
     private lateinit var updateText: TextView
-    private lateinit var updateRing: ProgressRing
     private lateinit var updateButton: TextView
     private lateinit var downloadText: TextView
     private lateinit var downloadButton: TextView
@@ -58,7 +57,6 @@ class MainActivity : Activity(), Dictation.Listener {
     private lateinit var copyBtn: TextView
     private lateinit var shareBtn: TextView
     private lateinit var notesBtn: TextView
-    private lateinit var vocabBtn: TextView
     private lateinit var meetingNote: TextView
     private val workListener: () -> Unit = { refresh() }
     private var meetingTicker: Runnable? = null
@@ -146,10 +144,6 @@ class MainActivity : Activity(), Dictation.Listener {
         updateCard = card()
         updateText = Ui.text(this, "", 14.5f)
         updateCard.addView(updateText)
-        updateRing = ProgressRing(this)
-        updateCard.addView(updateRing, LinearLayout.LayoutParams(dp(110f), dp(110f)).apply {
-            gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(12f)
-        })
         updateButton = Ui.buttonText(this, "", accent = true) { startUpdate() }
         updateCard.addView(updateButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12f) })
         col.addView(updateCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18f) })
@@ -172,15 +166,14 @@ class MainActivity : Activity(), Dictation.Listener {
         // Buttons, two by two
         val row1 = LinearLayout(this)
         copyBtn = Ui.buttonText(this, "") { copyBox() }
-        shareBtn = Ui.buttonText(this, "") { share(box.text.toString()) }
+        // Share in front (Giorgio's choice); the vocabulary moved to the ⋯ menu
+        shareBtn = Ui.buttonText(this, "", accent = true) { shareCurrent() }
         row1.addView(copyBtn, LinearLayout.LayoutParams(0, -2, 1f))
         row1.addView(shareBtn, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12f) })
         col.addView(row1, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14f) })
         val row2 = LinearLayout(this)
         notesBtn = Ui.buttonText(this, "") { showNotes() }
-        vocabBtn = Ui.buttonText(this, "") { editVocab() }
         row2.addView(notesBtn, LinearLayout.LayoutParams(0, -2, 1f))
-        row2.addView(vocabBtn, LinearLayout.LayoutParams(0, -2, 1f).apply { leftMargin = dp(12f) })
         col.addView(row2, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12f) })
 
         // Keyboard card
@@ -286,7 +279,6 @@ class MainActivity : Activity(), Dictation.Listener {
                 result.onSuccess { rel ->
                     if (rel == null) Parla.setLastUpdateCheck(app, System.currentTimeMillis())
                     Work.updateAvailable = rel
-                    Work.updateError = null
                     if (rel == null && !quiet) {
                         flash = t("update_none", "ver" to Updater.currentVersion(this)); refresh()
                     }
@@ -300,25 +292,24 @@ class MainActivity : Activity(), Dictation.Listener {
         }, "parla-update-check").start()
     }
 
+    /** Set once the APK link was opened: the card then says how to finish, and can be closed. */
+    private var updateOpened = false
+
+    /**
+     * The download goes through the browser, which asks Android to install it: Parlà needs no
+     * permission to install apps (one of the reasons Play Protect flags unknown apps), and
+     * Android itself refuses an update that is not signed with the same key as Parlà.
+     */
     private fun startUpdate() {
-        when {
-            Work.updating -> { WorkService.send(this, WorkService.ACTION_CANCEL_UPDATE); return }   // "Cancel"
-            Work.updateConfirm -> {                  // reopen Android's window
-                val confirm = Work.installIntent
-                if (confirm == null) { Work.updateConfirm = false; refresh() }   // lost: offer the update again
-                else if (!Work.meeting && !Work.saving) runCatching { startActivity(confirm) }
-                return
-            }
-            Work.updateAvailable == null || Work.updateErrorFinal -> {   // "Close"
-                if (Work.updateErrorFinal) Parla.setLastUpdateCheck(this, System.currentTimeMillis())
-                Work.updateAvailable = null
-                Work.updateError = null
-                Work.updateErrorFinal = false
-                refresh()
-                return
-            }
+        val rel = Work.updateAvailable
+        if (rel == null || updateOpened) {          // "Close"
+            if (rel != null) Parla.setLastUpdateCheck(this, System.currentTimeMillis())
+            Work.updateAvailable = null
+            updateOpened = false
+            refresh()
+            return
         }
-        if (Work.meeting || Work.saving || Work.downloading) {
+        if (Work.meeting || Work.saving) {
             dialog().setMessage(t("update_busy")).setPositiveButton(t("close"), null).show()
             return
         }
@@ -326,54 +317,26 @@ class MainActivity : Activity(), Dictation.Listener {
             dialog().setMessage(t("update_test_build")).setPositiveButton(t("close"), null).show()
             return
         }
-        if (!packageManager.canRequestPackageInstalls()) {
-            dialog().setMessage(t("update_allow")).setPositiveButton("OK") { _, _ ->
-                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
-            }.setNegativeButton(t("cancel"), null).show()
-            return
+        // only a file of this repository's releases (checked in Updater.pick)
+        if (runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(rel.url))) }.isSuccess) {
+            updateOpened = true
+            refresh()
         }
-        askNotifications()
-        WorkService.send(this, WorkService.ACTION_UPDATE)
     }
 
     private fun refreshUpdate() {
-        // Android's confirmation for the checked update opens by itself once, while the window is
-        // in front and never during a meeting (installing replaces the app and would end it).
-        // The intent is kept until Android answers, so the card's button can open it again.
-        val busy = Work.meeting || Work.saving
-        Work.installIntent?.let { confirm ->
-            if (!Work.confirmShown && hasWindowFocus() && !busy) {
-                Work.confirmShown = true
-                WorkService.cancelConfirm(this)
-                runCatching { startActivity(confirm) }
-            }
-        }
         val rel = Work.updateAvailable
-        updateCard.visibility = if (rel != null || Work.updateError != null) View.VISIBLE else View.GONE
-        if (updateCard.visibility != View.VISIBLE) return
-        updateText.text = when {
-            Work.updateConfirm && busy -> t("update_after_meeting")
-            Work.updateConfirm -> t("update_confirm")
-            Work.updating -> t("update_downloading")
-            Work.updateError != null -> t("update_failed", "err" to Work.updateError!!)
-            else -> t("update_available", "ver" to (rel?.version ?: ""))
-        }
-        updateRing.visibility = if (Work.updating) View.VISIBLE else View.GONE
-        updateRing.percent = Work.updatePct
-        updateButton.text = when {
-            Work.updating -> t("cancel")
-            Work.updateConfirm -> t("update_install")
-            rel == null || Work.updateErrorFinal -> t("close")
-            else -> t("update_button")
-        }
-        updateButton.visibility = if (Work.updateConfirm && busy) View.GONE else View.VISIBLE
-        updateButton.alpha = if (rel != null && !Work.updating && !Work.updateConfirm &&
-            (Work.meeting || Work.saving || Work.downloading)) 0.45f else 1f
+        updateCard.visibility = if (rel != null) View.VISIBLE else View.GONE
+        if (rel == null) return
+        updateText.text = if (updateOpened) t("update_open_file") else t("update_available", "ver" to rel.version)
+        updateButton.text = if (updateOpened) t("close") else t("update_button")
+        updateButton.alpha = if (!updateOpened && (Work.meeting || Work.saving)) 0.45f else 1f
     }
 
     override fun onPause() {
         super.onPause()
         Work.unlisten(workListener)
+        Parla.main.removeCallbacks(startDictation)
         dictation.cancel()
         stopTicker()
     }
@@ -384,7 +347,6 @@ class MainActivity : Activity(), Dictation.Listener {
         copyBtn.text = t("copy")
         shareBtn.text = t("share")
         notesBtn.text = t("notes")
-        vocabBtn.text = t("vocabulary")
         downloadButton.text = t("download")
         keyboardText.text = t("keyboard_setup")
         keyboardButton.text = t("keyboard_open")
@@ -407,8 +369,7 @@ class MainActivity : Activity(), Dictation.Listener {
         downloadCard.visibility = if (installed) View.GONE else View.VISIBLE
         if (!installed) {
             downloadText.text = when {
-                Work.downloading && Work.downloadPct > 90 -> t("unpacking")
-                Work.downloading -> t("downloading_plain")
+                Work.downloading -> Work.downloadLine ?: t("downloading_plain")
                 Work.downloadError == t("download_net") -> t("download_net")
                 Work.downloadError != null -> t("download_failed", "err" to Work.downloadError!!)
                 else -> t("model_missing")
@@ -470,12 +431,46 @@ class MainActivity : Activity(), Dictation.Listener {
         v.setTextColor(if (on) Ui.ACCENT_INK else Ui.MUTED)
     }
 
-    private fun choose(meeting: Boolean) {
-        if (Work.meeting || dictation.state != Dictation.State.IDLE) return
+    /**
+     * Switching while recording keeps the audio: a dictation becomes the start of a meeting
+     * (same microphone, no gap); a meeting ends with its notes saved and a dictation starts.
+     */
+    private fun choose(meeting: Boolean, confirmed: Boolean = false) {
+        if (meeting == meetingMode) return
+        if (!meeting && Work.meeting && !confirmed) {       // one tap must not end a meeting by mistake
+            dialog().setMessage(t("meeting_end_ask"))
+                .setPositiveButton(t("meeting_end")) { _, _ -> choose(false, confirmed = true) }
+                .setNegativeButton(t("cancel"), null).show()
+            return
+        }
+        if (meeting && dictation.state == Dictation.State.LISTENING) {
+            val since = dictation.startedAt
+            val rec = dictation.handOver() ?: return
+            Work.handover = rec
+            Work.handoverSince = since
+            askNotifications()
+            WorkService.send(this, WorkService.ACTION_MEETING_START)
+        } else if (!meeting && Work.meeting) {
+            WorkService.send(this, WorkService.ACTION_MEETING_STOP)
+            // once the meeting has let the microphone go (removed in onPause)
+            Parla.main.postDelayed(startDictation, 400)
+        }
         meetingMode = meeting
         flash = null
         box.setText(if (meeting) Work.transcript.toString() else Parla.lastText(this))
         refresh()
+    }
+
+    private val startDictation = Runnable {
+        if (!meetingMode && dictation.state != Dictation.State.LISTENING && !Work.meeting) startDictating()
+    }
+
+    /** True until the first text of recordings made one after the other: later ones are added below it. */
+    private var freshBatch = true
+
+    private fun startDictating() {
+        if (dictation.state == Dictation.State.IDLE) freshBatch = true
+        dictation.toggle()
     }
 
     private fun moodColour(mood: Recorder.Meter.Mood) = when (mood) {
@@ -492,7 +487,8 @@ class MainActivity : Activity(), Dictation.Listener {
             Recorder.Meter.Mood.LOUD -> " · " + t("voice_loud")
             else -> ""
         }
-        return elapsed(since) + " · " + t("tap_to_stop") + tip
+        val queued = if (!Work.meeting && dictation.pending > 0) " · " + t("still_transcribing") else ""
+        return elapsed(since) + " · " + t("tap_to_stop") + tip + queued
     }
 
     private fun elapsed(since: Long = Work.meetingStart): String {
@@ -544,8 +540,10 @@ class MainActivity : Activity(), Dictation.Listener {
         if (meetingMode) {
             askNotifications()
             WorkService.send(this, if (Work.meeting) WorkService.ACTION_MEETING_STOP else WorkService.ACTION_MEETING_START)
-        } else {
+        } else if (dictation.state == Dictation.State.LISTENING) {
             dictation.toggle()
+        } else {
+            startDictating()
         }
     }
 
@@ -576,9 +574,13 @@ class MainActivity : Activity(), Dictation.Listener {
         logo.mood = mood
         if (dictation.state == Dictation.State.LISTENING) status.setTextColor(moodColour(mood))
     }
-    override fun onText(text: String) {
-        box.setText(text)
-        clipboard(text)
+    override fun onText(text: String, tag: Any?) {
+        // in a meeting the box shows the transcript; queued dictations add up instead of replacing
+        if (!meetingMode) {
+            if (freshBatch) box.setText(text) else box.append("\n\n" + text)
+            freshBatch = false
+        }
+        clipboard(if (meetingMode) text else box.text.toString())
         flash = t("copied")
         refresh()
     }
@@ -597,6 +599,13 @@ class MainActivity : Activity(), Dictation.Listener {
         clipboard(text)
         flash = t("copied")
         refresh()
+    }
+
+    /** In a meeting: the saved notes with their summary; in dictation: the text in the box. */
+    private fun shareCurrent() {
+        val note = Work.lastNote
+        if (meetingMode && !Work.meeting && note != null && note.isFile) share(note.readText(), note.nameWithoutExtension)
+        else share(box.text.toString())
     }
 
     private fun share(text: String, subject: String? = null) {

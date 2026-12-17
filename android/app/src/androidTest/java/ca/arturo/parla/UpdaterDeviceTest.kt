@@ -22,14 +22,9 @@ class UpdaterDeviceTest {
         assertEquals(installed, signers)
     }
 
-    @Test fun releaseBuildPassesTheSignatureCheckButNotTheVersionCheck() {
+    @Test fun releaseBuildCarriesThePinnedKey() {
         assumeTrue("only on the release-signed app (-PreleaseTests)", Updater.installedIsRelease(ctx))
-        val copy = File(ctx.cacheDir, "same.apk")
-        File(ctx.applicationInfo.sourceDir).copyTo(copy, overwrite = true)
-        // same versionCode as installed: refused as not newer (the signature is checked after)
-        assertEquals("update_not_newer", Updater.verify(ctx, copy))
-        val info = ctx.packageManager.getPackageArchiveInfo(copy.path, Updater.SIG_FLAGS)
+        val info = ctx.packageManager.getPackageArchiveInfo(ctx.applicationInfo.sourceDir, Updater.SIG_FLAGS)
         assertEquals(listOf(Updater.SIGNER_SHA256), Updater.signers(info))
-        copy.delete()
     }
 }

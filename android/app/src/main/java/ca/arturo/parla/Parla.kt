@@ -77,10 +77,11 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
     interface Listener {
         fun onState(state: State)
         fun onLevel(level: Float, mood: Recorder.Meter.Mood) {}
-        fun onText(text: String)
+        /** [tag] is what was given to [start] for this recording (the keyboard's target field). */
+        fun onText(text: String, tag: Any?)
         fun onMessage(message: String)
         /** False for a password or private field: the text is not kept as "last text". */
-        fun keepsHistory(): Boolean = true
+        fun keepsHistory(tag: Any?): Boolean = true
     }
 
     var state = State.IDLE
@@ -89,14 +90,16 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
     private val meter = Recorder.Meter()
     var startedAt = 0L
         private set
+    private var tag: Any? = null
+    /** Recordings stopped and not transcribed yet: a new one can start meanwhile. */
+    var pending = 0
+        private set
 
-    fun toggle() = when (state) {
-        State.IDLE -> start()
-        State.LISTENING -> stop()
-        State.TRANSCRIBING -> Unit
-    }
+    /** Starts or stops; a new recording can start while the previous one is still being transcribed. */
+    fun toggle(tag: Any? = null) = if (recorder != null) stop() else start(tag)
 
-    fun start() {
+    fun start(tag: Any? = null) {
+        if (recorder != null) return
         if (!Parla.hasMic(ctx)) { listener.onMessage(Parla.t(ctx, "no_mic")); return }
         if (!Engine.isInstalled(ctx)) { listener.onMessage(Parla.t(ctx, "model_missing")); return }
         meter.reset()
@@ -110,6 +113,7 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
             return
         }
         recorder = rec
+        this.tag = tag
         startedAt = System.currentTimeMillis()
         Parla.preload(ctx)
         set(State.LISTENING)
@@ -119,7 +123,9 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
         val rec = recorder ?: return
         recorder = null
         val samples = rec.stop()
-        set(State.TRANSCRIBING)
+        val tag = this.tag
+        pending++
+        set(current())
         val lang = Parla.lang(ctx)
         Parla.worker.execute {
             val result = runCatching {
@@ -132,21 +138,36 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
                     }
                 }
             }.getOrElse { Result.failure(Exception(Parla.t(ctx, "engine_error", "err" to (it.message ?: it.toString())))) }
-            Parla.main.post {
-                set(State.IDLE)
+            Parla.main.post {                    // results come in the order of the recordings
+                pending--
+                set(current())
                 result.onSuccess { text ->
-                    if (listener.keepsHistory()) Parla.setLastText(ctx, text)
-                    listener.onText(text)
+                    if (listener.keepsHistory(tag)) Parla.setLastText(ctx, text)
+                    listener.onText(text, tag)
                 }.onFailure { listener.onMessage(it.message ?: "") }
             }
         }
+    }
+
+    /** Gives the running recording away (to become a meeting), without transcribing it. */
+    fun handOver(): Recorder? {
+        val rec = recorder ?: return null
+        recorder = null
+        set(current())
+        return rec
     }
 
     /** Stops without transcribing (keyboard closed, app left). */
     fun cancel() {
         recorder?.stop()
         recorder = null
-        if (state == State.LISTENING) set(State.IDLE)
+        if (state == State.LISTENING) set(current())
+    }
+
+    private fun current() = when {
+        recorder != null -> State.LISTENING
+        pending > 0 -> State.TRANSCRIBING
+        else -> State.IDLE
     }
 
     private fun set(s: State) {

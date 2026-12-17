@@ -61,8 +61,8 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
     }
 
     /** The field the dictation started in: the text goes there and nowhere else. */
-    private var target: String? = null
-    private var targetPrivate = false
+    /** The field a recording was started in: its text goes there and nowhere else. */
+    private class Target(val key: String?, val private: Boolean)
 
     /** Grows every time the keyboard is attached to a new field or leaves one: in a web page
      *  all the inputs can share one fieldId, so the id alone does not tell them apart. */
@@ -82,11 +82,8 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
     }
 
     private fun toggle() {
-        if (dictation.state == Dictation.State.IDLE) {
-            target = fieldKey(currentInputEditorInfo)
-            targetPrivate = isPrivate(currentInputEditorInfo)
-        }
-        dictation.toggle()
+        // each recording remembers its own field, also while an earlier one is still transcribing
+        dictation.toggle(Target(fieldKey(currentInputEditorInfo), isPrivate(currentInputEditorInfo)))
     }
 
     private fun key(label: String, repeat: Boolean = false, action: () -> Unit): TextView =
@@ -183,7 +180,7 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
         }
     }
 
-    override fun keepsHistory(): Boolean = !targetPrivate
+    override fun keepsHistory(tag: Any?): Boolean = (tag as? Target)?.private == false
 
     private fun isPrivate(info: EditorInfo?): Boolean {
         if (info == null) return false
@@ -200,11 +197,12 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
         return password || incognito
     }
 
-    override fun onText(text: String) {
+    override fun onText(text: String, tag: Any?) {
+        val target = tag as? Target
         // Closed the keyboard or moved to another field (or app) while transcribing:
         // never type the dictation somewhere else.
-        if (target == null || fieldKey(currentInputEditorInfo) != target) {
-            if (::status.isInitialized) status.text = t(if (targetPrivate) "field_changed_private" else "field_changed")
+        if (target?.key == null || fieldKey(currentInputEditorInfo) != target.key) {
+            if (::status.isInitialized) status.text = t(if (target?.private != false) "field_changed_private" else "field_changed")
             return
         }
         val ic = currentInputConnection ?: return

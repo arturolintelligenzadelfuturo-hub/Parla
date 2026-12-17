@@ -14,10 +14,13 @@ import kotlin.math.sqrt
  * otherwise [stop] returns the whole recording.
  */
 class Recorder(
-    private val onLevel: (rms: Float, peak: Float) -> Unit = { _, _ -> },
-    private val chunkSeconds: Int = 0,
-    private val onChunk: (FloatArray) -> Unit = {},
+    @Volatile private var onLevel: (rms: Float, peak: Float) -> Unit = { _, _ -> },
+    chunkSeconds: Int = 0,
+    private var onChunk: (FloatArray) -> Unit = {},
 ) {
+    private val lock = Object()
+    private var chunkLen = chunkSeconds * Engine.RATE        // guarded by lock
+    private val chunk = FloatBuffer()                         // guarded by lock
     private var record: AudioRecord? = null
     private var thread: Thread? = null
     @Volatile private var running = false
@@ -46,10 +49,19 @@ class Recorder(
         thread = Thread({ loop(rec) }, "parla-mic").apply { start() }
     }
 
+    /**
+     * A dictation becomes a meeting without stopping the microphone: returns what was recorded
+     * so far, and from now on hands [seconds]-long blocks to [cb] (and levels to [level]).
+     */
+    fun toChunks(seconds: Int, cb: (FloatArray) -> Unit, level: (Float, Float) -> Unit): FloatArray = synchronized(lock) {
+        onChunk = cb
+        onLevel = level
+        chunkLen = seconds * Engine.RATE
+        kept.take()
+    }
+
     private fun loop(rec: AudioRecord) {
         val block = ShortArray(Engine.RATE / 20)            // 50 ms
-        val chunk = FloatBuffer()
-        val chunkLen = chunkSeconds * Engine.RATE
         while (running) {
             val n = rec.read(block, 0, block.size)
             if (n <= 0) continue
@@ -63,14 +75,16 @@ class Recorder(
                 if (kotlin.math.abs(v) > peak) peak = kotlin.math.abs(v)
             }
             onLevel(sqrt(sum / n).toFloat(), peak)
-            if (chunkLen > 0) {
-                chunk.add(f)
-                if (chunk.size >= chunkLen) onChunk(chunk.take())
-            } else {
-                kept.add(f)
+            synchronized(lock) {
+                if (chunkLen > 0) {
+                    chunk.add(f)
+                    if (chunk.size >= chunkLen) onChunk(chunk.take())
+                } else {
+                    kept.add(f)
+                }
             }
         }
-        if (chunkLen > 0 && chunk.size > 0) onChunk(chunk.take())
+        synchronized(lock) { if (chunkLen > 0 && chunk.size > 0) onChunk(chunk.take()) }
     }
 
     /** Stops the microphone; returns the recording (empty for meetings). */
@@ -83,7 +97,7 @@ class Recorder(
             it.release()
         }
         record = null
-        return kept.take()
+        return synchronized(lock) { kept.take() }
     }
 
     val isRecording get() = running

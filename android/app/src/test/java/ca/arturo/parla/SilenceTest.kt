@@ -24,6 +24,12 @@ class SilenceTest {
     }
 
     @Test
+    fun scatteredClicksAreSilence() {
+        val gap = FloatArray(16000)
+        assertTrue(Recorder.isSilence(gap + tone(0.1, 0.5f) + gap + tone(0.1, 0.5f) + gap + tone(0.1, 0.5f) + gap))
+    }
+
+    @Test
     fun shortLoudPieceIsNotSilence() {
         assertFalse(Recorder.isSilence(tone(0.2, 0.1f)))
     }

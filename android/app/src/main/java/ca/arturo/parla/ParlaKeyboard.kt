@@ -64,8 +64,22 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
     private var target: String? = null
     private var targetPrivate = false
 
+    /** Grows every time the keyboard is attached to a new field or leaves one: in a web page
+     *  all the inputs can share one fieldId, so the id alone does not tell them apart. */
+    private var session = 0
+
     private fun fieldKey(info: EditorInfo?): String? =
-        info?.let { "${it.packageName}/${it.fieldId}/${it.inputType}" }
+        info?.let { "$session/${it.packageName}/${it.fieldId}/${it.inputType}" }
+
+    override fun onStartInput(attribute: EditorInfo?, restarting: Boolean) {
+        super.onStartInput(attribute, restarting)
+        if (!restarting) session++
+    }
+
+    override fun onFinishInput() {
+        super.onFinishInput()
+        session++
+    }
 
     private fun toggle() {
         if (dictation.state == Dictation.State.IDLE) {
@@ -190,7 +204,7 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
         // Closed the keyboard or moved to another field (or app) while transcribing:
         // never type the dictation somewhere else.
         if (target == null || fieldKey(currentInputEditorInfo) != target) {
-            if (::status.isInitialized) status.text = t("field_changed")
+            if (::status.isInitialized) status.text = t(if (targetPrivate) "field_changed_private" else "field_changed")
             return
         }
         val ic = currentInputConnection ?: return

@@ -129,7 +129,13 @@ class WorkService : Service() {
                 Work.changed()
                 // Saved as it goes (as on the desktop): if Android closes Parlà in the middle of a
                 // long meeting, what was already transcribed stays in the notes.
-                if (Work.meeting) runCatching { saveNote(Work.meetingStart, System.currentTimeMillis(), Work.transcript.toString()) }
+                if (Work.meeting) {
+                    val start = Work.meetingStart
+                    val now = System.currentTimeMillis()
+                    val snapshot = Work.transcript.toString()
+                    // off the main thread; the single worker keeps the final save after this one
+                    Parla.worker.execute { runCatching { saveNote(start, now, snapshot) } }
+                }
             }
         }
     }

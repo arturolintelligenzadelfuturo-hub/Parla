@@ -73,6 +73,10 @@ object I18n {
             "Testo non inserito: il campo è cambiato. Lo trovi nell'app Parlà.",
             "Texte non inséré : le champ a changé. Tu le retrouves dans l'app Parlà.",
             "Text not inserted: the field changed. You will find it in the Parlà app."),
+        "field_changed_private" to tr(
+            "Testo non inserito: il campo è cambiato.",
+            "Texte non inséré : le champ a changé.",
+            "Text not inserted: the field changed."),
         "keyboard_hint" to tr("Tocca il logo e parla", "Touche le logo et parle", "Tap the logo and speak"),
         "keyboard_open_app" to tr(
             "Apri Parlà una volta per consentire il microfono e scaricare il modello.",

@@ -2,8 +2,8 @@
 
     pip install cairosvg pillow && python3 tools/make_reload.py
 
-Reads assets/parla-logo.svg, assets/parla-logo-senza-onda.svg, assets/arturo-badge.png and
-assets/arturo-ritratto.png. Writes:
+Reads assets/parla-logo.svg, assets/parla-logo-senza-onda.svg and assets/arturo-project-studio.png
+(Giorgio's ARTURO Project Studio artwork, badge in hand). Writes:
   packaging/files/icons/parla-{48,64,128,256,512}.png, packaging/files/parla.svg   app icon (logo with wave)
   src/parla/data/parla-128.png                                  same logo
   src/parla/data/logo-tasto.png       the big button: logo WITHOUT the wave (gui.py draws the moving wave)
@@ -34,8 +34,14 @@ def svg_png(svg: Path, size: int) -> Image.Image:
     return Image.open(io.BytesIO(cairosvg.svg2png(url=str(svg), output_width=size, output_height=size))).convert("RGBA")
 
 
+ARTWORK = ASSETS / "arturo-project-studio.png"
+BADGE_CIRCLE = (2158, 722, 392)        # centre x, y and radius of the badge in the artwork
+
+
 def round_badge(size: int) -> Image.Image:
-    big = Image.open(ASSETS / "arturo-badge.png").convert("RGBA").resize((size * 4, size * 4), Image.LANCZOS)
+    cx, cy, r = BADGE_CIRCLE
+    big = Image.open(ARTWORK).convert("RGBA").crop((cx - r, cy - r, cx + r, cy + r))
+    big = big.resize((size * 4, size * 4), Image.LANCZOS)
     mask = Image.new("L", big.size, 0)
     ImageDraw.Draw(mask).ellipse((2, 2, big.width - 3, big.height - 3), fill=255)
     big.putalpha(mask)
@@ -43,7 +49,7 @@ def round_badge(size: int) -> Image.Image:
 
 
 def credits_artwork(width: int = CREDITS_W) -> Image.Image:
-    art = Image.open(ASSETS / "arturo-ritratto.png").convert("RGB")
+    art = Image.open(ARTWORK).convert("RGB")
     l, t, r, b = MARK_BOX
     box = (int(l * art.width), int(t * art.height), art.width, art.height)
     ImageDraw.Draw(art).rectangle(box, fill=art.getpixel((box[0] - 4, box[1] - 4)))

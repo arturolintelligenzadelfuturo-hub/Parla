@@ -205,7 +205,8 @@ def test_logo_button_dictates_or_records_by_mode(monkeypatch, tmp_path):
     assert sent == [("toggle", "clipboard"), ("meeting-toggle", "")]
     app.show_status({"state": "recording", "language": "it", "model": "parakeet-v3", "engine": "ready",
                      "level": 0.1, "face": "weak", "meeting": None})
-    assert app.ring == gui.C["weak"]                     # weak voice: orange border
+    assert app._listen_colour() == gui.C["weak"]         # weak voice: yellow
+    assert gui.MOOD_RING["silent"] == gui.MOOD_RING["loud"] == gui.C["rec"]   # nothing heard / bad audio: red
     app.choose_mode("dictate")                           # not while recording
     assert app.mode == "meeting" and app.flash
     app.show_status({"state": "idle", "language": "it", "model": "parakeet-v3", "engine": "ready",

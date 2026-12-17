@@ -24,6 +24,8 @@ New window (variant B)
   border lights up around it: cyan = clear voice, orange = weak, red = too loud.
 - The ⋯ menu holds Impostazioni, Precisione, Copia ultima nota per AI, Diagnosi, Registro, Aiuto,
   Aggiornamenti and Offrimi un caffè.
+- While the engine downloads or loads, the logo gives way to the percentage inside an orange ring that
+  fills as it goes, with DOWNLOAD or CARICAMENTO under the number.
 - At the bottom, the round ARTURO badge and "Powered by ARTURO Project Studio" open the credits;
   the credits show the whole ARTURO artwork without the image generator's mark.
 - Raised look: rounded buttons that stand out of the window with a soft shadow and a lit top edge

@@ -188,6 +188,8 @@ LABELS = {
                     "fr": "Infos copiées : colle-les dans ton signalement.",
                     "en": "Info copied: paste it into your bug report."},
     # 0.15 "Reload" window
+    "pct_downloading": {"it": "DOWNLOAD", "fr": "TÉLÉCHARGEMENT", "en": "DOWNLOAD"},
+    "pct_loading": {"it": "CARICAMENTO", "fr": "CHARGEMENT", "en": "LOADING"},
     "press_stop": {"it": "premi per fermare", "fr": "clique pour arrêter", "en": "click to stop"},
     "mode_dictate": {"it": "Dettatura", "fr": "Dictée", "en": "Dictation"},
     "mode_meeting": {"it": "Riunione", "fr": "Réunion", "en": "Meeting"},
@@ -245,7 +247,7 @@ DOC_DIR = Path("/usr/share/doc/parla")
 C = {   # variant B
     "bg": "#0a1020", "panel": "#141c30", "line": "#2a3754", "ink": "#f4f4f5", "muted": "#9fb0cf",
     "accent": "#40d2e3", "accent_ink": "#0e0e10", "hover": "#1c2640", "well": "#0d1424",
-    "rec": "#ff4d5e", "weak": "#f7c948", "gold": "#e0b04a",
+    "rec": "#ff4d5e", "weak": "#f7c948", "progress": "#ff9f1c", "gold": "#e0b04a",
     "arturo": "#e0b04a",   # golden ARTURO writing
 }
 # Border around the logo while it listens, by how the voice arrives (see face.classify_voice)
@@ -684,8 +686,24 @@ class App:
         self.engine_item = cv.create_text(cw // 2, 363, anchor="n", font=self.f_small, fill=C["muted"],
                                           width=W, justify="center")
         # Percentage while a model is downloaded or loaded (hidden otherwise)
-        self.pct_item = cv.create_text(x0 + W, 334, anchor="ne", font=(brand, 18, "bold"), fill=C["accent"],
+        # Download / loading: an orange ring that fills up around the percentage, where the logo is
+        pcx, pcy = cw // 2, ly + LOGO_PX // 2
+        r = 70
+        self.pct_items = [
+            cv.create_oval(pcx - r - 9, pcy - r - 9, pcx + r + 9, pcy + r + 9, fill=C["well"], outline="",
+                           state="hidden"),
+            cv.create_oval(pcx - r, pcy - r, pcx + r, pcy + r, outline=self._dim(C["progress"], 0.22), width=10,
+                           state="hidden"),
+            cv.create_arc(pcx - r, pcy - r, pcx + r, pcy + r, start=90, extent=0, style="arc",
+                          outline=self._dim(C["progress"], 0.45), width=16, state="hidden"),   # soft glow
+            cv.create_arc(pcx - r, pcy - r, pcx + r, pcy + r, start=90, extent=0, style="arc",
+                          outline=C["progress"], width=10, state="hidden"),
+        ]
+        self.pct_item = cv.create_text(pcx, pcy - 4, anchor="center", font=(brand, 30, "bold"), fill=C["ink"],
                                        state="hidden")
+        self.pct_sub = cv.create_text(pcx, pcy + 26, anchor="center", font=self.f_caps, fill=C["progress"],
+                                      state="hidden")
+        self._pct_shown = False
 
         # While listening: disc, rings, bars (hidden until a recording starts) -----------------
         self.listen_centre = (cw // 2, ly + LOGO_PX // 2)
@@ -1067,13 +1085,30 @@ class App:
             pass
         self.root.destroy()
 
-    def _show_progress(self, pct) -> None:
-        """Only the percentage, no bar (Giorgio's choice)."""
-        if pct is None:
-            self.cv.itemconfigure(self.pct_item, state="hidden")
+    def _show_progress(self, pct, kind: str = "") -> None:
+        """The percentage inside an orange ring that fills up, in place of the logo (Giorgio's choice)."""
+        cv = self.cv
+        on = pct is not None
+        if on != self._pct_shown:
+            self._pct_shown = on
+            for item in cv.find_withtag("logo") if hasattr(cv, "find_withtag") else ():
+                if item not in self._listen_set():
+                    cv.itemconfigure(item, state="hidden" if on else "normal")
+            if not on:
+                cv.itemconfigure(self.ring_item, state="hidden")
+                self.ring = ""
+            if self._logo_shadow is not None:
+                cv.itemconfigure(self._logo_shadow, state="hidden" if on else "normal")
+            for item in self.pct_items + [self.pct_item, self.pct_sub]:
+                cv.itemconfigure(item, state="normal" if on else "hidden")
+        if not on:
             return
         pct = max(0, min(100, int(pct)))
-        self.cv.itemconfigure(self.pct_item, text=f"{pct}%", state="normal")
+        extent = -359.9 * pct / 100          # clockwise from the top
+        for item in self.pct_items[2:]:
+            cv.itemconfigure(item, extent=extent)
+        cv.itemconfigure(self.pct_item, text=f"{pct}%")
+        cv.itemconfigure(self.pct_sub, text=L("pct_" + kind, self.ui) if kind in ("downloading", "loading") else "")
 
     def choose_model(self, model: str) -> None:
         if model == self.model:
@@ -1279,7 +1314,8 @@ class App:
         if live:
             self._start_animation()
         msg = st.get("engine_message") or ""
-        self._show_progress(st.get("progress") if st.get("engine") in ("downloading", "loading") else None)
+        self._show_progress(st.get("progress") if st.get("engine") in ("downloading", "loading") else None,
+                            st.get("engine") or "")
         if st.get("engine") != "ready" and msg:
             self._set(self.engine_item, short_line(f"{L('engine', ui)}: {msg}"))
         elif self.flash:

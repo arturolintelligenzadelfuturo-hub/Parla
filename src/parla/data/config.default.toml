@@ -9,7 +9,7 @@ language = "it"
 ui_language = "it"
 # Link opened by the "Buy me a coffee" button (PayPal donation).
 donate_url = "https://paypal.me/ArturoDelFuturo"
-# Floating sound-wave indicator while you dictate.
+# Floating sound-wave indicator while you dictate (the wave also moves inside the logo button).
 overlay = true
 # Send desktop notifications (notify-send).
 notifications = true
@@ -30,10 +30,16 @@ min_seconds = 0.4
 #                      (faster-whisper-server / speaches / whisper.cpp server)
 #   "whisper-cpp"    - local whisper.cpp command-line binary
 backend = "faster-whisper"
-# Local model: tiny, base, small, medium, large-v3, large-v3-turbo.
-# In the window: Veloce = small, Bilanciata = medium, Massima = large-v3-turbo.
-# "small" is a good compromise on CPU for Italian/French.
-model = "small"
+# Local model:
+#   "parakeet-v3" - Parakeet TDT 0.6B v3 (NVIDIA, via sherpa-onnx): fast and accurate on CPU,
+#                   recognises the language by itself. Default since 0.15 ("Automatica" in the menu).
+#   Whisper: tiny, base, small, medium, large-v3, large-v3-turbo
+#            (menu ⋯ > Precisione: Whisper veloce = small, bilanciata = medium, massima = large-v3-turbo).
+model = "parakeet-v3"
+# CPU threads for Parakeet (0 = automatic).
+threads = 0
+# Set by Parlà 0.15 after moving the old default (Whisper small) to Parakeet once.
+reload = "0.15"
 device = "cpu"          # "cpu" or "cuda"
 compute_type = "int8"   # "int8" on CPU, "float16" on GPU
 # Server backend

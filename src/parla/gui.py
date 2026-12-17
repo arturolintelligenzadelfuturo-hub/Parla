@@ -1,22 +1,24 @@
-"""Parlà window: dark, minimal, labels in the chosen language.
+"""Parlà window, 0.15 "Reload": black, linear, six controls in sight.
 
-Theme from the app icon: black with a grey gradient, white and grey
-buttons, cyan accents, the title "PARLÀ" in the logo's white tube letters,
-a three-line grey frame,
-a thin flag under each language button, a small icon under each precision
-button (car, scales, lightning), the percentage while a model is
-downloaded or loaded, and a recording light next to each main button.
-The window writes its position to the runtime folder so the sound-wave
-overlay can appear just below it (and not between two screens).
-Everything is drawn on one canvas so the faint brand logo shows through
-behind the texts. The window talks
-to the background service through its socket and starts it if needed.
-Actions run in worker threads; Tk is only touched from the main thread.
+Variant B chosen by Giorgio: black background, the cyan of the logo's wave as the
+only accent, the word "Parlà" at the top, the language and a ⋯ menu beside it,
+a Dettatura | Riunione selector and one big button, which is the Parlà logo
+itself. While you speak, the wave inside the logo's P moves with your voice and
+a cyan border lights up around it (orange when the voice is weak, red when it is
+too loud). Below: the last text and three buttons (Copia, Note, Vocabolario).
+Everything else is in the ⋯ menu. At the bottom, the round ARTURO badge and
+"Powered by ARTURO Project Studio" open the credits.
+
+The window talks to the background service through its socket and starts it if
+needed. Actions run in worker threads; Tk is only touched from the main thread.
+The window writes its position to the runtime folder so the sound-wave overlay
+can appear just below it (and not between two screens).
 """
 
 from __future__ import annotations
 
 import hashlib
+import math
 import os
 import queue
 import subprocess
@@ -24,7 +26,7 @@ import sys
 import threading
 from pathlib import Path
 
-from . import APP_NAME, __version__, config, face
+from . import APP_NAME, __version__, config
 from .daemon import log_path, send, spawn_background
 from .vocab import ensure_file as ensure_vocab_file
 
@@ -37,7 +39,7 @@ LABELS = {
     "offline": {"it": "Servizio non attivo — premi Diagnosi", "fr": "Service arrêté — clique sur Diagnostic",
                 "en": "Service not running — click Diagnostics"},
     "idle": {"it": "Pronto", "fr": "Prêt", "en": "Ready"},
-    "recording": {"it": "In ascolto…", "fr": "À l'écoute…", "en": "Listening…"},
+    "recording": {"it": "Ti ascolto…", "fr": "Je t'écoute…", "en": "Listening…"},
     "transcribing": {"it": "Trascrizione…", "fr": "Transcription…", "en": "Transcribing…"},
     "meeting": {"it": "Meeting in registrazione", "fr": "Réunion en cours d'enregistrement",
                 "en": "Recording meeting"},
@@ -141,8 +143,8 @@ LABELS = {
     "upd_error": {"it": "Controllo non riuscito: {e}", "fr": "Vérification impossible : {e}",
                   "en": "Could not check: {e}"},
     "engine": {"it": "Motore vocale", "fr": "Moteur vocal", "en": "Speech engine"},
-    "powered": {"it": "Powered by ARTURO Project", "fr": "Powered by ARTURO Project",
-                "en": "Powered by ARTURO Project"},
+    "powered": {"it": "Powered by ARTURO Project Studio", "fr": "Powered by ARTURO Project Studio",
+                "en": "Powered by ARTURO Project Studio"},
     "credits": {"it": "Crediti", "fr": "Crédits", "en": "Credits"},
     "close": {"it": "Chiudi", "fr": "Fermer", "en": "Close"},
     "credits_tagline": {"it": "Dettatura vocale e note dei meeting per Linux. Tutto gira sul tuo computer.",
@@ -151,10 +153,11 @@ LABELS = {
     "credits_by": {"it": "Ideata e realizzata da Giorgio Bella",
                    "fr": "Conçue et réalisée par Giorgio Bella",
                    "en": "Designed and built by Giorgio Bella"},
-    "credits_copyright": {"it": "© 2026 ARTURO Project.", "fr": "© 2026 ARTURO Project.", "en": "© 2026 ARTURO Project."},
-    "credits_powered": {"it": "Powered by ARTURO Project — L'intelligenza del futuro.",
-                        "fr": "Powered by ARTURO Project — L'intelligenza del futuro.",
-                        "en": "Powered by ARTURO Project — L'intelligenza del futuro."},
+    "credits_copyright": {"it": "© 2026 Project ARTURO Studio.", "fr": "© 2026 Project ARTURO Studio.",
+                          "en": "© 2026 Project ARTURO Studio."},
+    "credits_powered": {"it": "Powered by ARTURO Project Studio — L'intelligenza del futuro.",
+                        "fr": "Powered by ARTURO Project Studio — L'intelligenza del futuro.",
+                        "en": "Powered by ARTURO Project Studio — L'intelligenza del futuro."},
     "credits_privacy_h": {"it": "Privacy", "fr": "Confidentialité", "en": "Privacy"},
     "credits_privacy": {
         "it": "Nessuna telemetria e nessun account. Audio, testi e note restano sul tuo computer; "
@@ -165,12 +168,17 @@ LABELS = {
               "the internet is only used to download the speech engine and models."},
     "credits_license_h": {"it": "Licenza", "fr": "Licence", "en": "License"},
     "credits_license": {
-        "it": "Codice: licenza MIT, libero e open source. Logo e grafica ARTURO: proprietà personale di "
-              "ARTURO Project, tutti i diritti riservati; non si possono copiare, riusare né cedere.",
-        "fr": "Code : licence MIT, libre et open source. Logo et visuel ARTURO : propriété personnelle de "
-              "ARTURO Project, tous droits réservés ; ils ne peuvent être ni copiés, ni réutilisés, ni cédés.",
-        "en": "Code: MIT license, free and open source. ARTURO logo and artwork: personal property of "
-              "ARTURO Project, all rights reserved; they may not be copied, reused or transferred."},
+        "it": "Codice: licenza MIT, libero e open source. Logo e grafica ARTURO (Project ARTURO Studio): "
+              "proprietà personale di Giorgio Bella, tutti i diritti riservati, fuori dalla licenza MIT; "
+              "non si possono copiare, riusare né cedere. Modello vocale Parakeet TDT 0.6B v3 di NVIDIA, "
+              "licenza CC-BY-4.0.",
+        "fr": "Code : licence MIT, libre et open source. Logo et visuel ARTURO (Project ARTURO Studio) : "
+              "propriété personnelle de Giorgio Bella, tous droits réservés, hors licence MIT ; ils ne peuvent "
+              "être ni copiés, ni réutilisés, ni cédés. Modèle vocal Parakeet TDT 0.6B v3 de NVIDIA, "
+              "licence CC-BY-4.0.",
+        "en": "Code: MIT license, free and open source. ARTURO logo and artwork (Project ARTURO Studio): "
+              "personal property of Giorgio Bella, all rights reserved, outside the MIT license; they may not "
+              "be copied, reused or transferred. Parakeet TDT 0.6B v3 speech model by NVIDIA, CC-BY-4.0."},
     "credits_thanks_h": {"it": "Componenti open source", "fr": "Composants open source",
                          "en": "Open-source components"},
     "credits_system_h": {"it": "Sistema", "fr": "Système", "en": "System"},
@@ -179,63 +187,93 @@ LABELS = {
     "copied_info": {"it": "Info copiate: incollale nella segnalazione del problema.",
                     "fr": "Infos copiées : colle-les dans ton signalement.",
                     "en": "Info copied: paste it into your bug report."},
+    # 0.15 "Reload" window
+    "mode_dictate": {"it": "Dettatura", "fr": "Dictée", "en": "Dictation"},
+    "mode_meeting": {"it": "Riunione", "fr": "Réunion", "en": "Meeting"},
+    "hint_dictate": {"it": "Premi il logo, parla, premi di nuovo: il testo va negli appunti (Ctrl+V).",
+                     "fr": "Clique sur le logo, parle, clique à nouveau : le texte va dans le presse-papiers (Ctrl+V).",
+                     "en": "Click the logo, speak, click again: the text goes to the clipboard (Ctrl+V)."},
+    "hint_dictate_rec": {"it": "Premi il logo per fermare e copiare il testo.",
+                         "fr": "Clique sur le logo pour arrêter et copier le texte.",
+                         "en": "Click the logo to stop and copy the text."},
+    "hint_meeting": {"it": "Premi il logo per registrare la riunione.",
+                     "fr": "Clique sur le logo pour enregistrer la réunion.",
+                     "en": "Click the logo to record the meeting."},
+    "hint_meeting_rec": {"it": "Premi il logo per terminare e salvare le note.",
+                         "fr": "Clique sur le logo pour terminer et enregistrer les notes.",
+                         "en": "Click the logo to stop and save the notes."},
+    "mode_busy": {"it": "Prima ferma la registrazione in corso", "fr": "Arrête d'abord l'enregistrement en cours",
+                  "en": "Stop the current recording first"},
+    "mood_silent": {"it": "Non sento niente: controlla il microfono", "fr": "Je n'entends rien : vérifie le micro",
+                    "en": "I hear nothing: check the microphone"},
+    "mood_weak": {"it": "Voce debole: avvicinati al microfono", "fr": "Voix faible : rapproche-toi du micro",
+                  "en": "Weak voice: move closer to the microphone"},
+    "mood_loud": {"it": "Troppo forte: allontanati un po' dal microfono", "fr": "Trop fort : éloigne-toi un peu du micro",
+                  "en": "Too loud: move a bit away from the microphone"},
+    "mood_doubt": {"it": "Forse ho capito male: ricontrolla il testo", "fr": "J'ai peut-être mal compris : relis le texte",
+                   "en": "I may have misheard: check the text"},
+    "notes_short": {"it": "Note", "fr": "Notes", "en": "Notes"},
+    "menu_precision": {"it": "Precisione", "fr": "Précision", "en": "Accuracy"},
+    "engine_auto": {"it": "Automatica (Parakeet)", "fr": "Automatique (Parakeet)", "en": "Automatic (Parakeet)"},
+    "engine_small": {"it": "Whisper veloce (small)", "fr": "Whisper rapide (small)", "en": "Whisper fast (small)"},
+    "engine_medium": {"it": "Whisper bilanciata (medium)", "fr": "Whisper équilibrée (medium)",
+                      "en": "Whisper balanced (medium)"},
+    "engine_max": {"it": "Whisper massima (large-v3-turbo)", "fr": "Whisper maximale (large-v3-turbo)",
+                   "en": "Whisper maximum (large-v3-turbo)"},
+    "help_menu": {"it": "Aiuto", "fr": "Aide", "en": "Help"},
+    "tip_menu": {"it": "Altre funzioni: impostazioni, precisione, diagnosi, registro, aiuto, aggiornamenti.",
+                 "fr": "Autres fonctions : réglages, précision, diagnostic, journal, aide, mises à jour.",
+                 "en": "More: settings, accuracy, diagnostics, log, help, updates."},
+    "tip_logo": {"it": "Premi per cominciare, premi di nuovo per fermare.",
+                 "fr": "Clique pour commencer, clique à nouveau pour arrêter.",
+                 "en": "Click to start, click again to stop."},
+    "tip_mode": {"it": "Dettatura: testo negli appunti. Riunione: note complete con riassunto.",
+                 "fr": "Dictée : texte dans le presse-papiers. Réunion : notes complètes avec résumé.",
+                 "en": "Dictation: text to the clipboard. Meeting: full notes with a summary."},
 }
 
 # Open-source components shown in the credits: (name, licence)
 COMPONENTS = (
+    ("Parakeet TDT 0.6B v3 (NVIDIA)", "CC-BY-4.0"), ("sherpa-onnx", "Apache-2.0"),
     ("faster-whisper", "MIT"), ("CTranslate2", "MIT"), ("OpenAI Whisper models", "MIT"),
-    ("PyAV / FFmpeg", "BSD / LGPL"), ("ONNX Runtime (Silero VAD)", "MIT"), ("Hugging Face Hub", "Apache-2.0"),
+    ("ONNX Runtime", "MIT"), ("FFmpeg", "LGPL"), ("Hugging Face Hub", "Apache-2.0"),
     ("Python & Tk", "PSF / BSD"), ("Montserrat font", "SIL OFL 1.1"),
 )
 DOC_DIR = Path("/usr/share/doc/parla")
 
-C = {   # colours of the app icon (tools/make_brand.py draws the background and the logo)
-    "bg": "#161618", "panel": "#1c1c1f", "line": "#3a3a40", "ink": "#f4f4f5", "muted": "#a1a1aa",
-    "rec": "#ff4d5e", "btn": "#232327", "btn_hover": "#303036", "primary": "#f4f4f5", "primary_ink": "#0b0b0c",
-    "accent": "#46ebff", "gold": "#ffc94d",
-    "arturo": "#e0b04a",   # golden brain of the ARTURO Project badge
+C = {   # variant B
+    "bg": "#0e0e10", "panel": "#19191d", "line": "#34343b", "ink": "#f4f4f5", "muted": "#a1a1aa",
+    "accent": "#40d2e3", "accent_ink": "#0e0e10", "hover": "#24242a",
+    "rec": "#ff4d5e", "weak": "#f5a524", "gold": "#e0b04a",
+    "arturo": "#e0b04a",   # golden ARTURO writing
 }
-FR_FLAG = ("#0055a4", "#ffffff", "#ef4135")
-IT_FLAG = ("#009246", "#ffffff", "#ce2b37")
+# Border around the logo while it listens, by how the voice arrives (see face.classify_voice)
+MOOD_RING = {"good": C["accent"], "weak": C["weak"], "loud": C["rec"], "silent": C["muted"],
+             "thinking": C["muted"], "doubt": C["weak"], "": C["accent"]}
 QC_BLUE = "#003da5"
-# Window frame: three lines like a flag, outer to inner, in the app's own accents
-FRAME = ("#5a5a62", "#2e2e33", "#46ebff")      # light grey, dark grey, cyan line inside (the wave)
-STRIPE_PX = 3
-# Mini flag under each language button: (colour, share of the width)
 MINI_FLAGS = {
-    "it": ((IT_FLAG[0], 1 / 3), (IT_FLAG[1], 1 / 3), (IT_FLAG[2], 1 / 3)),
-    "fr": ((FR_FLAG[0], 1 / 3), (FR_FLAG[1], 1 / 3), (FR_FLAG[2], 1 / 3)),
-    "qc": ((QC_BLUE, 0.45), ("#ffffff", 0.10), (QC_BLUE, 0.45)),   # fleurdelisé: blue, white cross
-}
-# Icons under the precision buttons, in a 32x24 px box: (kind, points, smooth).
-# kind: line | fill (polygon) | fillsmooth (rounded polygon) | dot (filled circle, radius) | eye (hole)
-#       hole (polygon cut out in the background colour) | holedot (circle cut out, radius)
-PREC_ICONS = {
-    "fast": [   # car, side view
-        ("fill", [(1, 18), (1, 14.5), (3, 12.5), (9, 11.2), (12.5, 6.5), (14, 5.8), (22, 5.8),
-                        (23.5, 6.5), (26.5, 10.8), (30, 12), (31, 14), (31, 18)], False),
-        ("hole", [(14.4, 7.6), (18.6, 7.6), (18.6, 10.9), (11.3, 10.9)], False),        # windows
-        ("hole", [(20.2, 7.6), (22, 7.6), (24.6, 10.9), (20.2, 10.9)], False),
-        ("holedot", [(8.5, 18.5)], 4.6), ("dot", [(8.5, 18.5)], 3.4), ("eye", [(8.5, 18.5)], 0),   # wheels
-        ("holedot", [(24, 18.5)], 4.6), ("dot", [(24, 18.5)], 3.4), ("eye", [(24, 18.5)], 0),
-    ],
-    "balanced": [   # scales
-        ("line", [(10, 23), (22, 23)], False),
-        ("line", [(16, 23), (16, 3)], False),
-        ("line", [(5, 5), (27, 5)], False),
-        ("line", [(5, 5), (2, 14)], False), ("line", [(5, 5), (8, 14)], False),
-        ("line", [(27, 5), (24, 14)], False), ("line", [(27, 5), (30, 14)], False),
-        ("line", [(1, 14), (3, 17), (7, 17), (9, 14), (1, 14)], False),
-        ("line", [(23, 14), (25, 17), (29, 17), (31, 14), (23, 14)], False),
-    ],
-    "max": [   # lightning bolt
-        ("fill", [(19, 0), (8, 13), (15, 13), (12, 24), (24, 9), (17, 9), (21, 0)], False),
-    ],
+    "it": (("#009246", 1 / 3), ("#ffffff", 1 / 3), ("#ce2b37", 1 / 3)),
+    "fr": (("#0055a4", 1 / 3), ("#ffffff", 1 / 3), ("#ef4135", 1 / 3)),
+    "qc": ((QC_BLUE, 0.45), ("#ffffff", 0.10), (QC_BLUE, 0.45)),
 }
 LANGUAGES = (("it", "Italiano"), ("fr", "Français"), ("qc", "Québec"))
-PRECISION = (("small", "fast"), ("medium", "balanced"), ("large-v3-turbo", "max"))
-LED = {"off": "#3f3f46", "rec": "#ff3b30", "rec_dim": "#5c1714", "busy": "#f5a524"}
+# Engines in the ⋯ menu > Precisione: (model, label)
+PRECISION = (("parakeet-v3", "engine_auto"), ("small", "engine_small"), ("medium", "engine_medium"),
+             ("large-v3-turbo", "engine_max"))
 DONATE_URL = "https://paypal.me/ArturoDelFuturo"
+
+# The logo button (data/logo-tasto.png, made by tools/make_reload.py from assets/parla-logo-senza-onda.svg)
+LOGO_PX = 176
+BADGE_PX = 30
+# The wave of assets/parla-logo.svg, in the logo's 512 px space: flat ends, a burst in the middle.
+WAVE_X = (150, 385)
+WAVE_Y = 213
+WAVE_CENTRE = 262.0       # the deepest dip of the logo's wave
+WAVE_SPREAD = 38.0        # width of the burst (bell curve)
+WAVE_PERIOD = 32.0
+WAVE_IDLE = 57.0          # amplitude of the still logo
+# Glow layers (width in logo px, colour already blended on the dark logo background)
+WAVE_LAYERS = ((13, "#1f525a"), (7, "#33b5c6"), (3.5, "#c9f8ff"))
 
 
 def _sha256(text: str) -> str:
@@ -245,8 +283,23 @@ def _sha256(text: str) -> str:
 # sha256 of old "buy me a coffee" links that may still be saved in a config.toml; they are
 # replaced by DONATE_URL. Kept as hashes so no personal handle appears in the code.
 OLD_DONATE_HASHES = {"31d375d81f95ab55c4c54d9a3d47915ae1f44d2a6d0f5fa3369ae37a62c3f1f8"}
-W = 500          # content width in px
-PAD = 26         # inner margin
+W = 440          # content width in px
+PAD = 24         # inner margin
+
+
+def wave_points(amplitude: float, phase: float = 0.0, step: int = 3) -> list[tuple[float, float]]:
+    """Points of the logo's wave (512 px space) for a given amplitude and phase."""
+    pts = []
+    for x in range(WAVE_X[0], WAVE_X[1] + 1, step):
+        env = math.exp(-((x - WAVE_CENTRE) / WAVE_SPREAD) ** 2)
+        wave = -math.cos(2 * math.pi * (x - WAVE_CENTRE) / WAVE_PERIOD + phase)   # dip at the centre
+        pts.append((float(x), WAVE_Y + amplitude * env * wave))
+    return pts
+
+
+def level_amplitude(level: float) -> float:
+    """Microphone level (RMS 0..1) -> wave amplitude in logo px: lively for normal speech."""
+    return 10.0 + 56.0 * min(1.0, max(0.0, level) / 0.12)
 
 
 def window_file() -> Path:
@@ -277,115 +330,117 @@ def pick_font(tkfont, root, candidates: list[str], fallback: str) -> str:
 
 HELP = {
     "it": ("Come funziona", """1. Dettare
-   Premi Detta, parla, poi premi Ferma e copia.
-   Il testo, già ripulito e con la punteggiatura, è negli appunti:
-   incollalo dove vuoi con Ctrl+V (nei terminali Ctrl+Maiusc+V).
+   Scegli Dettatura, premi il logo Parlà, parla, poi premi di nuovo il logo.
+   Mentre parli l'onda dentro la P si muove. Il testo, già ripulito e con la
+   punteggiatura, è negli appunti: incollalo dove vuoi con Ctrl+V
+   (nei terminali Ctrl+Maiusc+V). "Copia" lo ricopia quando vuoi.
 
 2. Punteggiatura a voce
    "virgola", "punto interrogativo", "punto esclamativo", "vai a capo",
    "nuovo paragrafo", "apri/chiudi parentesi". "punto" alla fine della frase.
 
 3. Registrare una riunione
-   Premi "Registra riunione" quando la riunione comincia (dopo essere entrato nella call)
-   e "Termina e salva note" quando finisce. Le note (data, ora, trascrizione, riassunto,
-   decisioni, azioni) vanno in Documenti/Parla, in Markdown e JSON.
-   "Copia ultima nota per AI" le mette negli appunti, pronte per ChatGPT o Claude.
+   Scegli Riunione e premi il logo quando la riunione comincia (dopo essere entrato
+   nella call); premilo di nuovo quando finisce. Le note (data, ora, trascrizione,
+   riassunto, decisioni, azioni) vanno in Documenti/Parla. "Note" apre la cartella;
+   nel menu ⋯ "Copia ultima nota per AI" le prepara per ChatGPT o Claude.
 
-4. Lingua e precisione
-   Scegli Italiano, Français o Québec. Precisione: Veloce, Bilanciata o Massima
-   (più precisa ma più lenta). Ogni modello si scarica una volta, poi tutto è offline.
+4. Lingua e motore
+   In alto scegli Italiano, Français o Québec. Il motore predefinito è Parakeet
+   (menu ⋯ > Precisione > Automatica): veloce e preciso anche senza scheda grafica.
+   Whisper resta disponibile nello stesso menu. Ogni modello si scarica una volta,
+   poi tutto funziona offline.
 
 5. Vocabolario
-   Aggiungi nomi e termini che usi spesso, uno per riga, e correzioni automatiche
-   come "parla piano => Parlà". Vale subito.
+   Correzioni automatiche come "parla piano => Parlà", una per riga. Vale subito.
+   (I nomi da riconoscere aiutano solo con Whisper.)
 
-6. Spie
-   Rossa lampeggiante = registra, arancione = elabora, grigia = ferma.
-   La faccina accanto alla spia ti dice come arriva la voce: occhi chiusi = silenzio,
-   sopracciglia alzate = troppo piano (avvicinati), sorriso = chiara, occhi sgranati =
-   troppo forte. Se resta perplessa dopo la trascrizione, ricontrolla il testo.
-   Il rumore di fondo viene ridotto automaticamente prima della trascrizione.
+6. Il bordo intorno al logo
+   Azzurro = ti sento bene, arancione = voce debole (avvicinati),
+   rosso = troppo forte. Il rumore di fondo viene ridotto automaticamente.
 
-7. Problemi?  Premi Diagnosi.
+7. Problemi?  Menu ⋯ > Diagnosi.
 """),
     "fr": ("Comment ça marche", """1. Dicter
-   Cliquez sur Dicter, parlez, puis sur Arrêter et copier.
-   Le texte, nettoyé et ponctué, est dans le presse-papiers :
-   collez-le où vous voulez avec Ctrl+V (dans un terminal Ctrl+Maj+V).
+   Choisissez Dictée, cliquez sur le logo Parlà, parlez, puis cliquez à nouveau sur le logo.
+   Pendant que vous parlez, l'onde dans le P bouge. Le texte, nettoyé et ponctué, est dans
+   le presse-papiers : collez-le avec Ctrl+V (dans un terminal Ctrl+Maj+V).
+   « Copier » le recopie quand vous voulez.
 
 2. Ponctuation à la voix
    « virgule », « point d'interrogation », « point d'exclamation », « à la ligne »,
    « nouveau paragraphe », « ouvrez/fermez la parenthèse ». « point » en fin de phrase.
 
 3. Enregistrer une réunion
-   Cliquez sur « Enregistrer la réunion » quand la réunion commence (une fois dans l'appel)
-   et sur « Terminer et enregistrer les notes » à la fin. Les notes (date, heure,
-   transcription, résumé, décisions, actions) sont dans Documents/Parla, en Markdown et JSON.
-   « Copier la dernière note pour l'IA » les met dans le presse-papiers.
+   Choisissez Réunion et cliquez sur le logo quand la réunion commence (une fois dans
+   l'appel) ; cliquez à nouveau à la fin. Les notes (date, heure, transcription, résumé,
+   décisions, actions) sont dans Documents/Parla. « Notes » ouvre le dossier ; dans le
+   menu ⋯, « Copier la dernière note pour l'IA » les prépare pour ChatGPT ou Claude.
 
-4. Langue et précision
-   Choisissez Italiano, Français ou Québec. Précision : Rapide, Équilibrée ou Maximale
-   (plus précise mais plus lente). Chaque modèle se télécharge une fois, puis tout
-   fonctionne hors ligne.
+4. Langue et moteur
+   En haut, choisissez Italiano, Français ou Québec. Le moteur par défaut est Parakeet
+   (menu ⋯ > Précision > Automatique) : rapide et précis même sans carte graphique.
+   Whisper reste disponible dans le même menu. Chaque modèle se télécharge une fois,
+   puis tout fonctionne hors ligne.
 
 5. Vocabulaire
-   Ajoutez les noms et termes que vous utilisez souvent, un par ligne, et des corrections
-   automatiques comme « parla piano => Parlà ». Effet immédiat.
+   Corrections automatiques comme « parla piano => Parlà », une par ligne. Effet immédiat.
+   (Les noms à reconnaître n'aident qu'avec Whisper.)
 
-6. Voyants
-   Rouge clignotant = enregistrement, orange = traitement, gris = à l'arrêt.
-   Le petit visage à côté du voyant montre comment arrive la voix : yeux fermés = silence,
-   sourcils levés = trop faible (rapprochez-vous), sourire = claire, yeux écarquillés =
-   trop fort. S'il reste perplexe après la transcription, relisez le texte.
-   Le bruit de fond est réduit automatiquement avant la transcription.
+6. Le contour du logo
+   Bleu = je vous entends bien, orange = voix faible (rapprochez-vous),
+   rouge = trop fort. Le bruit de fond est réduit automatiquement.
 
-7. Un problème ?  Cliquez sur Diagnostic.
+7. Un problème ?  Menu ⋯ > Diagnostic.
 """),
     "qc": ("Comment ça marche", """1. Dicter
-   Clique sur Dicter, parle, pis clique sur Arrêter et copier.
-   Ton texte, ponctué pis nettoyé, est dans le presse-papiers :
-   colle-le avec Ctrl+V dans ton courriel ou ton clavardage.
+   Choisis Dictée, clique sur le logo Parlà, parle, pis clique encore sur le logo.
+   Pendant que tu parles, l'onde dans le P bouge. Ton texte, ponctué pis nettoyé,
+   est dans le presse-papiers : colle-le avec Ctrl+V dans ton courriel ou ton clavardage.
 
 2. Ponctuation à la voix
    « virgule », « point d'interrogation », « point d'exclamation », « à la ligne »,
    « nouveau paragraphe ». Ponctuation à la québécoise : pas d'espace avant ? et !
 
 3. Enregistrer une réunion
-   Clique sur « Enregistrer la réunion » quand la rencontre commence (une fois dans
-   l'appel Teams ou Zoom) pis sur « Terminer et enregistrer les notes » à la fin.
-   Les notes (date, heure, transcription, résumé, décisions, actions) sont dans
-   Documents/Parla. « Copier la dernière note pour l'IA » les met dans le presse-papiers.
+   Choisis Réunion pis clique sur le logo quand la rencontre commence (une fois dans
+   l'appel Teams ou Zoom) ; clique encore à la fin. Les notes sont dans Documents/Parla.
+   « Notes » ouvre le dossier.
 
-4. Langue pis précision
-   Choisis Québec : Parlà s'attend à ton accent pis à tes mots (courriel, fin de semaine,
-   magasiner…). Précision : Rapide, Équilibrée ou Maximale (plus précise, plus lente).
-   Chaque modèle se télécharge une fois, après ça marche sans Internet.
+4. Langue pis moteur
+   Choisis Québec en haut. Le moteur par défaut est Parakeet (menu ⋯ > Précision >
+   Automatique) : vite pis précis, même sans carte graphique. Whisper est encore là
+   dans le même menu. Chaque modèle se télécharge une fois, après ça marche sans Internet.
 
 5. Vocabulaire
-   Ajoute tes noms pis tes termes, un par ligne, pis des corrections automatiques
-   comme « parla piano => Parlà ». Ça marche tout de suite.
+   Des corrections automatiques comme « parla piano => Parlà », une par ligne.
+   Ça marche tout de suite.
 
-6. Voyants
-   Rouge qui clignote = ça enregistre, orange = ça travaille, gris = arrêté.
-   Le p'tit bonhomme à côté du voyant te dit comment ta voix arrive : yeux fermés = rien,
-   sourcils levés = trop faible (approche-toi), sourire = parfait, gros yeux = trop fort.
-   S'il a l'air perplexe après, relis ton texte.
+6. Le contour du logo
+   Bleu = je t'entends ben, orange = voix faible (approche-toi), rouge = trop fort.
    Le bruit ambiant est réduit automatiquement.
 
-7. Un pépin ?  Clique sur Diagnostic.
+7. Un pépin ?  Menu ⋯ > Diagnostic.
 """),
 }
 
 
-
-# The engine/error line has room for two lines above "LINGUA": longer messages
-# (full details are in the log and in "parla doctor") are cut so they never overlap.
+# The engine/error line has room for two lines: longer messages (full details are in the
+# log and in "parla doctor") are cut so they never overlap.
 SHORT_LINE_MAX = 110
 
 
 def short_line(text: str, limit: int = SHORT_LINE_MAX) -> str:
     text = " ".join(str(text).split())
     return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def rounded_rect(cv, x1, y1, x2, y2, r, **kw):
+    """Rounded rectangle as a smooth polygon (Tk has none)."""
+    pts = [x1 + r, y1, x2 - r, y1, x2, y1, x2, y1 + r, x2, y2 - r, x2, y2, x2 - r, y2,
+           x1 + r, y2, x1, y2, x1, y2 - r, x1, y1 + r, x1, y1]
+    return cv.create_polygon(*pts, smooth=True, **kw)
+
 
 class App:
     def __init__(self):
@@ -402,9 +457,12 @@ class App:
         self.status: dict | None = None
         self.busy = False
         self.flash = ""
-        self.blink = False
-        self.led_state = {"dictate": "off", "meeting": "off"}
         self.box_file = ""   # notes file of the meeting shown in the box ("" = a dictation)
+        self.mode = "dictate"          # what the logo button does: dictate | meeting
+        self.amp = WAVE_IDLE           # current wave amplitude (logo px), eased towards the target
+        self.phase = 0.0
+        self.ring = ""                 # colour of the border around the logo ("" = hidden)
+        self._anim_job = None
 
         root = self.root = tk.Tk(className="parla")
         root.title(APP_NAME)
@@ -419,218 +477,254 @@ class App:
 
         sans = pick_font(tkfont, root, ["Inter", "Cantarell", "Noto Sans", "DejaVu Sans"], "Sans")
         brand = pick_font(tkfont, root, ["Montserrat", "Montserrat Bold"], sans)
-        self.f_title = tkfont.Font(root, family=brand, size=30, weight="bold")
+        self.f_title = tkfont.Font(root, family=brand, size=24, weight="bold")
         self.f_body = (sans, 10)
         self.f_small = (sans, 9)
         self.f_caps = (brand, 8, "bold")
-        self.f_status = (sans, 12, "bold")
-        self.f_btn = (sans, 11, "bold")
+        self.f_status = (sans, 14, "bold")
+        self.f_btn = (sans, 10, "bold")
 
-        # One frame of three lines around the whole window ---------------------
-        holder = root
-        for colour in FRAME:
-            band = tk.Frame(holder, bg=colour)
-            band.pack(padx=0 if holder is root else STRIPE_PX, pady=0 if holder is root else STRIPE_PX)
-            holder = band
-        inner = tk.Frame(holder, bg=C["bg"])
-        inner.pack(padx=STRIPE_PX, pady=STRIPE_PX)
-
-        dy = 22          # room for the precision icons
-        cw, ch = W + 2 * PAD, 676 + dy
-        cv = self.cv = tk.Canvas(inner, width=cw, height=ch, bg=C["bg"], highlightthickness=0, bd=0)
+        cw, ch = W + 2 * PAD, 640
+        self.cw = cw
+        cv = self.cv = tk.Canvas(root, width=cw, height=ch, bg=C["bg"], highlightthickness=0, bd=0)
         cv.pack()
-
-        # Background: plain icon gradient (pre-drawn, same size as the canvas)
-        background = DATA / "sfondo.png"
-        if background.exists():
-            try:
-                self._background = tk.PhotoImage(file=str(background))
-                cv.create_image(0, 0, image=self._background, anchor="nw")
-            except tk.TclError:
-                pass
-
         x0 = PAD
-        # Header: spaced brand title, subtitle, app logo on the right ----------
-        self._draw_title(x0, 20)
-        self.subtitle = cv.create_text(x0 + 2, 66, anchor="nw", font=self.f_small, fill=C["accent"])  # logo turquoise
-        logo_file = DATA / "parla-128.png"
-        if logo_file.exists():
-            try:
-                self._logo = tk.PhotoImage(file=str(logo_file)).subsample(2)  # 64 px
-                cv.create_image(x0 + W, 18, image=self._logo, anchor="ne")
-            except tk.TclError:
-                pass
 
-        self.status_item = cv.create_text(x0, 100, anchor="nw", font=self.f_status, fill=C["ink"])
-        self.engine_item = cv.create_text(x0, 124, anchor="nw", font=self.f_small, fill=C["muted"], width=W - 60)
-        # Percentage while a model is downloaded or loaded (hidden otherwise)
-        self.pct_item = cv.create_text(x0 + W, 104, anchor="ne", font=(brand, 22, "bold"), fill=C["accent"],
-                                       state="hidden")
-
-        # Language: three buttons, each with its mini flag underneath ------------
-        self.lang_title = cv.create_text(x0, 162, anchor="nw", font=self.f_caps, fill=C["muted"])
+        # 1-2. Top: "Parlà", language, ⋯ -----------------------------------------------
+        cv.create_text(x0, 18, anchor="nw", text="Parlà", font=self.f_title, fill=C["ink"])
+        self.menu_btn = self._button(cv, command=self.show_menu)
+        self.menu_btn.configure(text="⋯", font=(sans, 14, "bold"))
+        cv.create_window(x0 + W, 20, window=self.menu_btn, anchor="ne", width=40, height=34)
+        self.lang_btn = self._button(cv, command=self.show_language_menu)
+        cv.create_window(x0 + W - 48, 20, window=self.lang_btn, anchor="ne", width=128, height=34)
+        self.lang_flag = [cv.create_rectangle(0, 0, 0, 0, width=0) for _ in range(3)]
         lang = self.cfg["general"]["language"]
         self.lang_var = tk.StringVar(value=lang)
-        self.lang_buttons = {}
-        gap = 10
-        bw = (W - 2 * gap) // 3
-        for i, (code, label) in enumerate(LANGUAGES):
-            x = x0 + i * (bw + gap)
-            b = tk.Label(cv, text=label, font=self.f_body, cursor="hand2", bg=C["btn"], fg=C["muted"],
-                         highlightthickness=1, highlightbackground=C["line"])
-            cv.create_window(x, 180, window=b, anchor="nw", width=bw, height=32)
-            fx = x
-            for colour, share in MINI_FLAGS[code]:
-                w = round(bw * share)
-                cv.create_rectangle(fx, 215, min(fx + w, x + bw), 219, fill=colour, width=0)
-                fx += w
-            b.bind("<Button-1>", lambda _e, c=code: self.choose_language(c))
-            self.lang_buttons[code] = b
-            self._tip(b, "lang")
+        self._tip(self.lang_btn, "lang")
+        self._tip(self.menu_btn, "menu")
 
-        # Precision: three models -------------------------------------------------
-        self.prec_title = cv.create_text(x0, 230, anchor="nw", font=self.f_caps, fill=C["muted"])
-        self.prec_buttons = {}
-        self.prec_icons = {}
-        for i, (model, key) in enumerate(PRECISION):
-            x = x0 + i * (bw + gap)
-            b = tk.Label(cv, font=self.f_body, cursor="hand2", bg=C["btn"], fg=C["muted"],
-                         highlightthickness=1, highlightbackground=C["line"])
-            cv.create_window(x, 248, window=b, anchor="nw", width=bw, height=30)
-            b.bind("<Button-1>", lambda _e, m=model: self.choose_model(m))
-            self.prec_buttons[model] = (b, key)
-            self.prec_icons[model] = self._draw_icon(PREC_ICONS[key], x + bw // 2, 284)
-            self._tip(b, "precision")
-        self.model = self.cfg["stt"].get("model", "small")
+        # 3. Dettatura | Riunione ------------------------------------------------------
+        rounded_rect(cv, x0, 74, x0 + W, 114, 10, fill=C["panel"], outline=C["line"])
+        self.mode_btns = {}
+        half = (W - 8) // 2
+        for i, key in enumerate(("dictate", "meeting")):
+            b = tk.Label(cv, font=self.f_btn, cursor="hand2", bg=C["panel"], fg=C["muted"])
+            cv.create_window(x0 + 4 + i * half, 78, window=b, anchor="nw", width=half, height=32)
+            b.bind("<Button-1>", lambda _e, k=key: self.choose_mode(k))
+            self.mode_btns[key] = b
+            self._tip(b, "mode")
 
-        # Main buttons, each with a recording light on its left ------------------
-        # and, next to the light, the little face that shows how your voice arrives
-        led_r, led_gap, gap2 = 6, 5, 18
-        face_r, face_gap = 10, 7
-        side = 2 * led_r + led_gap + 2 * face_r + face_gap
-        mbw = (W - gap2 - 2 * side) // 2
-        self.leds = {}
-        self.faces = {}
-        x = x0
-        # Meeting is the main button (bigger, on the left); dictation sits next to it.
-        meet_w = int((2 * mbw) * 0.58)
-        widths = {"meeting": meet_w, "dictate": 2 * mbw - meet_w}
-        for key in ("meeting", "dictate"):
-            cy = 310 + dy + 23
-            led = cv.create_oval(x, cy - led_r, x + 2 * led_r, cy + led_r, fill=LED["off"], outline="")
-            self.leds[key] = led
-            self.faces[key] = (x + 2 * led_r + led_gap + face_r, cy, face_r, "")
-            bx = x + side
-            if key == "dictate":
-                self.dict_btn = self._button(cv, command=lambda: self.run("toggle", "clipboard"))
-                btn = self.dict_btn
-            else:
-                self.meet_btn = self._button(cv, primary=True, command=lambda: self.run("meeting-toggle", ""))
-                btn = self.meet_btn
-            cv.create_window(bx, 310 + dy, window=btn, anchor="nw", width=widths[key], height=46)
-            x = bx + widths[key] + gap2
+        # 4. The big button: the logo, with its wave drawn live --------------------------
+        lx, ly = cw // 2 - LOGO_PX // 2, 134
+        self.logo_box = (lx, ly)
+        self.ring_items = [rounded_rect(cv, lx + 11 - d, ly + 11 - d, lx + LOGO_PX - 11 + d,
+                                        ly + LOGO_PX - 11 + d, 34 + d, fill="", outline=C["bg"],
+                                        width=w, tags=("logo",))
+                           for d, w in ((9, 2), (4, 3))]
+        logo = DATA / "logo-tasto.png"
+        if logo.exists():
+            try:
+                self._logo = tk.PhotoImage(file=str(logo))
+                cv.create_image(lx, ly, image=self._logo, anchor="nw", tags=("logo",))
+            except tk.TclError:
+                pass
+        s = LOGO_PX / 512
+        self.wave_items = [cv.create_line(0, 0, 1, 1, fill=colour, width=max(1.0, w * s), smooth=True,
+                                          capstyle="round", joinstyle="round", tags=("logo", "wave"))
+                           for w, colour in WAVE_LAYERS]
+        self._draw_wave()
+        cv.tag_bind("logo", "<Button-1>", lambda _e: self.press_logo())
+        cv.tag_bind("logo", "<Enter>", lambda _e: cv.configure(cursor="hand2"))
+        cv.tag_bind("logo", "<Leave>", lambda _e: cv.configure(cursor=""))
 
-        self.hint_item = cv.create_text(x0, 368 + dy, anchor="nw", font=self.f_small, fill=C["muted"], width=W)
+        # Status under the button ---------------------------------------------------------
+        self.status_item = cv.create_text(cw // 2, 328, anchor="n", font=self.f_status, fill=C["ink"])
+        self.engine_item = cv.create_text(cw // 2, 356, anchor="n", font=self.f_small, fill=C["muted"],
+                                          width=W, justify="center")
+        # Percentage while a model is downloaded or loaded (hidden otherwise)
+        self.pct_item = cv.create_text(x0 + W, 326, anchor="ne", font=(brand, 18, "bold"), fill=C["accent"],
+                                       state="hidden")
 
-        self.last_title = cv.create_text(x0, 414 + dy, anchor="nw", font=self.f_caps, fill=C["muted"])
+        # 5. Last text --------------------------------------------------------------------
+        self.last_title = cv.create_text(x0, 398, anchor="nw", font=self.f_caps, fill=C["muted"])
         self.text = tk.Text(cv, height=5, wrap="word", relief="flat", bg=C["panel"], fg=C["ink"],
                             insertbackground=C["ink"], font=(sans, 11), padx=10, pady=8,
                             highlightthickness=1, highlightbackground=C["line"])
-        cv.create_window(x0, 432 + dy, window=self.text, anchor="nw", width=W, height=100)
+        cv.create_window(x0, 416, window=self.text, anchor="nw", width=W, height=110)
         self.text.configure(state="disabled")
 
-        # Small buttons: three rows, placed after measuring their text ---------
-        self.copy_btn = self._button(cv, small=True, command=self.copy_last)
-        self.copy_notes_btn = self._button(cv, small=True, command=self.copy_last_notes)
-        self.log_btn = self._button(cv, small=True, command=lambda: open_path(log_path()))
-        self.doctor_btn = self._button(cv, small=True, command=self.doctor)
-        self.notes_btn = self._button(cv, small=True, command=self.open_notes)
-        self.settings_btn = self._button(cv, small=True, command=lambda: open_path(config.ensure_user_config()))
-        self.help_btn = self._button(cv, small=True, command=self.show_help)
-        self.vocab_btn = self._button(cv, small=True, command=self.open_vocab)
-        self.coffee_btn = self._button(cv, small=True, command=self.donate, accent=True)
-        self.update_btn = self._button(cv, small=True, command=self.check_updates)
+        # 6. Copia, Note, Vocabolario -------------------------------------------------------
+        self.copy_btn = self._button(cv, command=self.copy_last)
+        self.notes_btn = self._button(cv, command=self.open_notes)
+        self.vocab_btn = self._button(cv, command=self.open_vocab)
+        gap = 10
+        bw = (W - 2 * gap) // 3
+        for i, (b, key) in enumerate(((self.copy_btn, "copy"), (self.notes_btn, "notes"),
+                                      (self.vocab_btn, "vocab"))):
+            cv.create_window(x0 + i * (bw + gap), 540, window=b, anchor="nw", width=bw, height=38)
+            self._tip(b, key)
+
+        # Footer: round ARTURO badge + "Powered by ARTURO Project Studio" -> credits ---------
+        badge = DATA / "badge-arturo.png"
+        self.powered_item = cv.create_text(cw // 2 + (BADGE_PX + 8) // 2, ch - 26, anchor="center",
+                                           font=(sans, 8, "bold"), fill=C["arturo"], text=L("powered", "it"),
+                                           tags=("powered",))
+        if badge.exists():
+            try:
+                self._badge = tk.PhotoImage(file=str(badge))
+                text_w = self.tkfont.Font(root, family=sans, size=8, weight="bold").measure(L("powered", "it"))
+                bx = cw // 2 - (int(text_w) + BADGE_PX + 8) // 2
+                cv.create_image(bx, ch - 26, image=self._badge, anchor="w", tags=("powered",))
+            except (tk.TclError, TypeError, ValueError):
+                pass
+        cv.tag_bind("powered", "<Button-1>", lambda _e: self.show_credits())
+        cv.tag_bind("powered", "<Enter>", lambda _e: (cv.itemconfigure(self.powered_item, fill=C["accent"]),
+                                                      cv.configure(cursor="hand2")))
+        cv.tag_bind("powered", "<Leave>", lambda _e: (cv.itemconfigure(self.powered_item, fill=C["arturo"]),
+                                                      cv.configure(cursor="")))
         cup = DATA / "tazzina.png"
+        self._cup = None
         if cup.exists():
             try:
                 self._cup = tk.PhotoImage(file=str(cup))
-                self.coffee_btn.configure(image=self._cup, compound="left")
             except tk.TclError:
                 pass
-        self.rows = [
-            (542 + dy, [self.copy_btn, self.copy_notes_btn], [self.doctor_btn, self.log_btn]),
-            (574 + dy, [self.notes_btn, self.settings_btn, self.vocab_btn], [self.help_btn]),
-            (608 + dy, [self.coffee_btn], [self.update_btn]),
-        ]
-        self.row_windows = {}
-        for y, left, right in self.rows:
-            for b in left + right:
-                self.row_windows[b] = cv.create_window(x0, y, window=b, anchor="nw")
 
-        for widget, key in ((self.dict_btn, "dictate"), (self.meet_btn, "meeting"), (self.copy_btn, "copy"),
-                            (self.copy_notes_btn, "copy_notes"), (self.log_btn, "log"),
-                            (self.doctor_btn, "doctor"), (self.notes_btn, "notes"),
-                            (self.settings_btn, "settings"), (self.help_btn, "help"),
-                            (self.coffee_btn, "coffee"), (self.vocab_btn, "vocab"),
-                            (self.update_btn, "updates")):
-            self._tip(widget, key)
-        # "Powered by ARTURO Project" at the bottom, in the badge's gold: opens the credits
-        self.powered_item = cv.create_text(cw // 2, ch - 11, anchor="center", font=(self.f_small[0], 8, "bold"),
-                                           fill=C["arturo"], text=L("powered", "it"))
-        cv.tag_bind(self.powered_item, "<Button-1>", lambda _e: self.show_credits())
-        cv.tag_bind(self.powered_item, "<Enter>", lambda _e: (cv.itemconfigure(self.powered_item, fill=C["accent"]),
-                                                              cv.configure(cursor="hand2")))
-        cv.tag_bind(self.powered_item, "<Leave>", lambda _e: (cv.itemconfigure(self.powered_item, fill=C["arturo"]),
-                                                              cv.configure(cursor="")))
+        self.model = self.cfg["stt"].get("model", "parakeet-v3")
+        self.model_var = tk.StringVar(value=self.model)
         self.relabel()
         root.bind("<Configure>", self._remember_position, add="+")
         root.protocol("WM_DELETE_WINDOW", self.close)
         threading.Thread(target=self._ensure_service, daemon=True).start()
         root.after(300, self.poll)
-        root.after(500, self._blink)
 
-    def _draw_title(self, x: int, y: int) -> None:
-        """Brand title "PARLÀ" in the logo's white tube letters (data/titolo.png).
+    # ------------------------------------------------------------ logo wave --
+    def _draw_wave(self) -> None:
+        lx, ly = self.logo_box
+        s = LOGO_PX / 512
+        flat = [v for x, y in wave_points(self.amp, self.phase) for v in (lx + x * s, ly + y * s)]
+        for item in self.wave_items:
+            self.cv.coords(item, *flat)
 
-        Falls back to spaced Montserrat text if the image cannot be loaded."""
-        title = DATA / "titolo.png"
-        if title.exists():
+    def _live(self) -> str:
+        """"rec" while dictating or recording a meeting, "busy" while transcribing, "" idle."""
+        st = self.status or {}
+        if st.get("state") == "recording" or st.get("meeting"):
+            return "rec"
+        if st.get("state") in ("transcribing", "summarising"):
+            return "busy"
+        return ""
+
+    def _animate(self) -> None:
+        """About 25 frames a second while Parlà listens; the still logo otherwise."""
+        self._anim_job = None
+        live = self._live()
+        st = self.status or {}
+        if live == "rec":
+            level = float(st.get("level") or 0.0)
+            if st.get("meeting") and not level:    # meetings send no level: a calm breathing wave
+                target = 30.0 + 12.0 * math.sin(self.phase / 3)
+            else:
+                target = level_amplitude(level)
+            speed = 0.55
+        elif live == "busy":
+            target, speed = 16.0, 0.25
+        else:
+            target, speed = WAVE_IDLE, 0.0
+        self.amp += (target - self.amp) * 0.35
+        self.phase = (self.phase + speed) % (2 * math.pi * 1000)
+        if not live and abs(self.amp - WAVE_IDLE) < 0.5:
+            self.amp, self.phase = WAVE_IDLE, 0.0
+            self._draw_wave()
+            return                                       # still: no timer until the next recording
+        self._draw_wave()
+        self._anim_job = self.root.after(40, self._animate)
+
+    def _start_animation(self) -> None:
+        if self._anim_job is None:
+            self._anim_job = self.root.after(40, self._animate)
+
+    def _set_ring(self, colour: str) -> None:
+        """Bright border around the logo while it listens ("" hides it)."""
+        if colour == self.ring:
+            return
+        self.ring = colour
+        outer, inner = self.ring_items
+        self.cv.itemconfigure(outer, outline=self._dim(colour) if colour else C["bg"])
+        self.cv.itemconfigure(inner, outline=colour or C["bg"])
+
+    @staticmethod
+    def _dim(colour: str, share: float = 0.35) -> str:
+        """``colour`` blended at ``share`` on the window background (Tk has no transparency)."""
+        try:
+            fg = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+            bg = [int(C["bg"][i:i + 2], 16) for i in (1, 3, 5)]
+        except (ValueError, TypeError):
+            return colour
+        return "#" + "".join(f"{round(b + (f - b) * share):02x}" for f, b in zip(fg, bg))
+
+    def press_logo(self) -> None:
+        if self.mode == "meeting":
+            self.run("meeting-toggle", "")
+        else:
+            self.run("toggle", "clipboard")
+
+    def choose_mode(self, mode: str) -> None:
+        if mode == self.mode:
+            return
+        if self._live() == "rec":
+            self._flash(L("mode_busy", self.ui), 4000)
+            return
+        self.mode = mode
+        self.relabel()
+
+    # ---------------------------------------------------------------- menus --
+    def _menu(self):
+        return self.tk.Menu(self.root, tearoff=0, bg=C["panel"], fg=C["ink"], bd=0, relief="flat",
+                            activebackground=C["accent"], activeforeground=C["accent_ink"],
+                            selectcolor=C["accent"], font=self.f_body)
+
+    def _popup(self, menu, widget) -> None:
+        try:
+            menu.tk_popup(widget.winfo_rootx(), widget.winfo_rooty() + widget.winfo_height() + 2)
+        finally:
             try:
-                left, bottom = (int(v) for v in (DATA / "titolo.txt").read_text().split())
-            except (OSError, ValueError):
-                left, bottom = 0, 44
-            try:
-                self._title = self.tk.PhotoImage(file=str(title))
-                baseline = y + 38                      # letters' bottom edge, above the subtitle
-                self.cv.create_image(x - left, baseline - bottom, image=self._title, anchor="nw")
-                return
+                menu.grab_release()
             except self.tk.TclError:
                 pass
-        tracking = round(self.f_title.measure("M") * 0.28)
-        for ch in "PARLÀ":
-            self.cv.create_text(x, y, text=ch, anchor="nw", font=self.f_title, fill=C["ink"])
-            x += self.f_title.measure(ch) + tracking
 
-    def _draw_icon(self, shapes, cx: int, top: int) -> list[tuple[int, str]]:
-        """Draw a 32x24 icon centred on ``cx``; returns (item, kind) pairs for recolouring."""
-        cv, ox = self.cv, cx - 16
-        items = []
-        for kind, pts, smooth in shapes:
-            flat = [v for x, y in pts for v in (ox + x, top + y)]
-            if kind in ("eye", "dot", "holedot"):
-                x, y = flat
-                r = smooth if kind in ("dot", "holedot") else 1
-                fill = C["muted"] if kind == "dot" else C["bg"]
-                items.append((cv.create_oval(x - r, y - r, x + r, y + r, fill=fill, outline=""), kind))
-            elif kind == "hole":
-                items.append((cv.create_polygon(*flat, fill=C["bg"], outline=""), kind))
-            elif kind == "line":
-                items.append((cv.create_line(*flat, fill=C["muted"], width=2, capstyle="round",
-                                             joinstyle="round", smooth=smooth), kind))
-            else:
-                items.append((cv.create_polygon(*flat, fill=C["muted"], outline="", smooth=smooth), kind))
-        return items
+    def show_language_menu(self) -> None:
+        menu = self._menu()
+        for code, label in LANGUAGES:
+            menu.add_radiobutton(label=label, value=code, variable=self.lang_var,
+                                 command=lambda c=code: self.choose_language(c))
+        self._popup(menu, self.lang_btn)
 
+    def build_menu(self):
+        """The ⋯ menu: everything that is not needed every day."""
+        ui = self.ui
+        menu = self._menu()
+        menu.add_command(label=L("settings", ui), command=lambda: open_path(config.ensure_user_config()))
+        prec = self._menu()
+        for model, key in PRECISION:
+            prec.add_radiobutton(label=L(key, ui), value=model, variable=self.model_var,
+                                 command=lambda m=model: self.choose_model(m))
+        menu.add_cascade(label=L("menu_precision", ui), menu=prec)
+        menu.add_command(label=L("copy_notes", ui), command=self.copy_last_notes)
+        menu.add_separator()
+        menu.add_command(label=L("doctor", ui), command=self.doctor)
+        menu.add_command(label=L("log", ui), command=lambda: open_path(log_path()))
+        menu.add_command(label=L("help_menu", ui), command=self.show_help)
+        menu.add_command(label=f"{L('updates', ui)} · v{__version__}", command=self.check_updates)
+        menu.add_separator()
+        menu.add_command(label=L("coffee", ui), command=self.donate, foreground=C["gold"],
+                         **({"image": self._cup, "compound": "left"} if self._cup is not None else {}))
+        return menu
+
+    def show_menu(self) -> None:
+        self._popup(self.build_menu(), self.menu_btn)
+
+    # ------------------------------------------------------------- position --
     def _remember_position(self, _event=None) -> None:
         """Tell the overlay where the window is (it shows up just below it)."""
         if getattr(self, "_pos_job", None):
@@ -661,35 +755,12 @@ class App:
         self.root.destroy()
 
     def _show_progress(self, pct) -> None:
+        """Only the percentage, no bar (Giorgio's choice)."""
         if pct is None:
             self.cv.itemconfigure(self.pct_item, state="hidden")
             return
         pct = max(0, min(100, int(pct)))
         self.cv.itemconfigure(self.pct_item, text=f"{pct}%", state="normal")
-
-    def _layout_rows(self) -> None:
-        self.root.update_idletasks()
-        gap = 6
-        for y, left, right in self.rows:
-            x = PAD
-            for b in left:
-                self.cv.coords(self.row_windows[b], x, y)
-                x += b.winfo_reqwidth() + gap
-            x = PAD + W
-            for b in reversed(right):
-                x -= b.winfo_reqwidth()
-                self.cv.coords(self.row_windows[b], x, y)
-                x -= gap
-
-    def _blink(self) -> None:
-        self.blink = not self.blink
-        for key, led in self.leds.items():
-            state = self.led_state[key]
-            colour = LED["busy"] if state == "busy" else LED["off"]
-            if state == "rec":
-                colour = LED["rec"] if self.blink else LED["rec_dim"]
-            self.cv.itemconfigure(led, fill=colour)
-        self.root.after(500, self._blink)
 
     def choose_model(self, model: str) -> None:
         if model == self.model:
@@ -697,13 +768,15 @@ class App:
         st = self.status or {}
         if st.get("engine") in ("installing", "downloading", "loading"):
             self._flash(L("model_wait", self.ui))
+            self.model_var.set(self.model)
             return
         self.model = model
+        self.model_var.set(model)
         self.relabel()
         self.run("model", model)
 
     def _flash(self, text: str, ms: int = 6000) -> None:
-        """Short message on the engine line (errors, please-wait...)."""
+        """Short message under the status (errors, please-wait...)."""
         self.flash = text
         self._set(self.engine_item, text)
 
@@ -758,17 +831,13 @@ class App:
         widget.bind("<Leave>", leave, add="+")
         widget.bind("<Button-1>", leave, add="+")
 
-    def _button(self, parent, command, primary=False, small=False, accent=False):
+    def _button(self, parent, command, small=False, accent=False):
         tk = self.tk
-        bg, fg = (C["primary"], C["primary_ink"]) if primary else (C["btn"], C["ink"])
-        if accent:
-            fg = C["gold"]
+        bg, fg = C["panel"], (C["gold"] if accent else C["ink"])
         b = tk.Label(parent, font=self.f_small if small else self.f_btn, bg=bg, fg=fg, cursor="hand2",
-                     padx=10 if small else 14, pady=5 if small else 12,
-                     highlightthickness=0 if primary else 1, highlightbackground=C["line"])
-        hover = "#d4d4d8" if primary else C["btn_hover"]
-        b.bind("<Enter>", lambda _e: b.configure(bg=hover))
-        b.bind("<Leave>", lambda _e: b.configure(bg=bg))
+                     padx=10, pady=5 if small else 8, highlightthickness=1, highlightbackground=C["line"])
+        b.bind("<Enter>", lambda _e: b.configure(bg=C["hover"], highlightbackground=C["accent"]))
+        b.bind("<Leave>", lambda _e: b.configure(bg=bg, highlightbackground=C["line"]))
         b.bind("<Button-1>", lambda _e: command())
         return b
 
@@ -783,29 +852,23 @@ class App:
     def relabel(self) -> None:
         ui = self.ui
         cv = self.cv
-        cv.itemconfigure(self.subtitle, text=L("subtitle", ui))
-        cv.itemconfigure(self.lang_title, text=L("language", ui))
-        cv.itemconfigure(self.last_title, text=L("last", ui))
-        for widget, key in ((self.copy_btn, "open_notes_file" if self.box_file else "copy"),
-                            (self.copy_notes_btn, "copy_notes"), (self.log_btn, "log"), (self.doctor_btn, "doctor"),
-                            (self.notes_btn, "notes"), (self.settings_btn, "settings"),
-                            (self.coffee_btn, "coffee"), (self.vocab_btn, "vocab")):
-            widget.configure(text=L(key, ui))
-        self.update_btn.configure(text=f"{L('updates', ui)} · v{__version__}")
         lang = self.lang_var.get()
-        self.help_btn.configure(text=LABELS["help_btn"].get(lang) or L("help_btn", ui))
-        cv.itemconfigure(self.prec_title, text=L("precision", ui))
-        for model, (b, key) in self.prec_buttons.items():
-            active = model == self.model
-            b.configure(text=L(key, ui), fg=C["primary_ink"] if active else C["muted"],
-                        bg=C["primary"] if active else C["btn"])
-            for item, kind in self.prec_icons.get(model, ()):
-                if kind not in ("eye", "hole", "holedot"):
-                    cv.itemconfigure(item, fill=C["ink"] if active else C["muted"])
-        self._layout_rows()
-        for code, b in self.lang_buttons.items():
-            active = code == self.lang_var.get()
-            b.configure(fg=C["primary_ink"] if active else C["muted"], bg=C["primary"] if active else C["btn"])
+        self.lang_btn.configure(text=f"{dict(LANGUAGES).get(lang, lang)}  ▾")
+        # thin flag under the language button
+        x, y = PAD + W - 48 - 128 + 10, 58
+        for item, (colour, share) in zip(self.lang_flag, MINI_FLAGS.get(lang, ())):
+            w = round(108 * share)
+            cv.coords(item, x, y, x + w, y + 2)
+            cv.itemconfigure(item, fill=colour)
+            x += w
+        for key, b in self.mode_btns.items():
+            active = key == self.mode
+            b.configure(text=L("mode_" + key, ui), bg=C["accent"] if active else C["panel"],
+                        fg=C["accent_ink"] if active else C["muted"])
+        cv.itemconfigure(self.last_title, text=L("last", ui))
+        self.copy_btn.configure(text=L("open_notes_file" if self.box_file else "copy", ui))
+        self.notes_btn.configure(text=L("notes_short", ui))
+        self.vocab_btn.configure(text=L("vocab", ui))
         self.show_status(self.status, refresh_only=True)
 
     def choose_language(self, code: str) -> None:
@@ -850,9 +913,19 @@ class App:
             self.busy = True
             threading.Thread(target=self._fetch_status, daemon=True).start()
         self._write_position()
-        st = self.status or {}
-        live = st.get("state") == "recording" or bool(st.get("meeting"))
-        self.root.after(250 if live else 700, self.poll)   # the face reacts quickly while you speak
+        self.root.after(150 if self._live() == "rec" else 700, self.poll)   # the wave follows the voice
+
+    def _hint(self, st: dict) -> str:
+        """Line under the status: what to do now, or how the voice arrives."""
+        ui = self.ui
+        mood = st.get("face") or ""
+        if st.get("state") == "recording" and mood in ("silent", "weak", "loud"):
+            return L("mood_" + mood, ui)
+        if mood == "doubt" and st.get("state") == "idle":
+            return L("mood_doubt", ui)
+        if self.mode == "meeting":
+            return L("hint_meeting_rec" if st.get("meeting") else "hint_meeting", ui)
+        return L("hint_dictate_rec" if st.get("state") == "recording" else "hint_dictate", ui)
 
     def show_status(self, st: dict | None, refresh_only: bool = False) -> None:
         ui = self.ui
@@ -861,24 +934,23 @@ class App:
         if st is None:
             self._set(self.status_item, L("offline" if self.status is None and not refresh_only else "starting", ui)
                       if not refresh_only else L("starting", ui), C["rec"] if not refresh_only else C["ink"])
-            self.dict_btn.configure(text=L("dictate", ui))
-            self.meet_btn.configure(text=L("meeting_start", ui))
-            self._set(self.hint_item, L("button_hint", ui))
-            self.led_state.update(dictate="off", meeting="off")
-            self._set_face("dictate", "")
-            self._set_face("meeting", "")
+            self._set(self.engine_item, self.flash or "")
+            self._set_ring("")
             self._show_progress(None)
             return
         state = st.get("state", "idle")
-        self._set(self.status_item, L(state, ui) if state in LABELS else state,
-                  C["rec"] if state in ("recording", "meeting") else C["ink"])
-        self.led_state["dictate"] = {"recording": "rec", "transcribing": "busy"}.get(state, "off")
-        self.led_state["meeting"] = ("busy" if state == "summarising"
-                                     else "rec" if st.get("meeting") else "off")
-        mood = st.get("face") or ""
-        meeting_on = bool(st.get("meeting")) or state == "summarising"
-        self._set_face("meeting", mood if meeting_on else "")
-        self._set_face("dictate", "" if meeting_on else mood)
+        if st.get("meeting") and self.mode != "meeting":      # a meeting started from elsewhere
+            self.mode = "meeting"
+            self.relabel()
+            return
+        label = "meeting" if st.get("meeting") and state == "idle" else state
+        self._set(self.status_item, L(label, ui) if label in LABELS else label,
+                  C["accent"] if label in ("recording", "meeting") else C["ink"])
+        live = self._live()
+        self._set_ring(MOOD_RING.get(st.get("face") or "", C["accent"]) if live == "rec"
+                       else (C["line"] if live == "busy" else ""))
+        if live:
+            self._start_animation()
         msg = st.get("engine_message") or ""
         self._show_progress(st.get("progress") if st.get("engine") in ("downloading", "loading") else None)
         if st.get("engine") != "ready" and msg:
@@ -887,28 +959,18 @@ class App:
             self._set(self.engine_item, self.flash)
         elif st.get("notice"):
             self._set(self.engine_item, st["notice"])
+        elif st.get("last_error") and state == "idle":
+            self._set(self.engine_item, short_line(st["last_error"]))
         else:
-            self._set(self.engine_item, short_line(st["last_error"]) if st.get("last_error") else "")
-        if st.get("model") in self.prec_buttons and st["model"] != self.model:
+            self._set(self.engine_item, self._hint(st))
+        if st.get("model") in dict(PRECISION) and st["model"] != self.model:
             self.model = st["model"]
-            self.relabel()
-            return
-        if st.get("language") in self.lang_buttons and st["language"] != self.lang_var.get():
+            self.model_var.set(self.model)
+        if st.get("language") in dict(LANGUAGES) and st["language"] != self.lang_var.get():
             self.lang_var.set(st["language"])
             self.relabel()
             return
-        self.dict_btn.configure(text=L("stop_dictate" if state == "recording" else "dictate", ui))
-        self.meet_btn.configure(text=L("meeting_stop" if st.get("meeting") else "meeting_start", ui))
-        self._set(self.hint_item, L("button_hint", ui))
         self._fill_box(st)
-
-    def _set_face(self, key: str, mood: str) -> None:
-        """Redraw the face next to a light only when its mood changes ("" hides it)."""
-        cx, cy, r, current = self.faces[key]
-        if mood == current:
-            return
-        self.faces[key] = (cx, cy, r, mood)
-        face.draw(self.cv, cx, cy, r, mood, f"face_{key}")
 
     def _set(self, item, text: str, colour: str | None = None) -> None:
         self.cv.itemconfigure(item, text=text)
@@ -948,7 +1010,6 @@ class App:
         if file != self.box_file:
             self.box_file = file
             self.copy_btn.configure(text=L("open_notes_file" if file else "copy", ui))
-            self._layout_rows()
         if text != self.text.get("1.0", "end-1c"):
             try:
                 at_end = float(self.text.yview()[1]) >= 0.99
@@ -1028,7 +1089,7 @@ class App:
                 x += w
         head.create_text(44, 20, text=title, anchor="w", font=(self.f_title.actual("family"), 16, "bold"),
                          fill=C["ink"])
-        box = tk.Text(win, width=88, height=30, wrap="word", relief="flat", bg=C["bg"], fg=C["ink"],
+        box = tk.Text(win, width=88, height=34, wrap="word", relief="flat", bg=C["bg"], fg=C["ink"],
                       font=self.f_body, padx=22, pady=10, highlightthickness=0)
         box.pack(fill="both", expand=True)
         box.insert("1.0", body)
@@ -1058,18 +1119,18 @@ class App:
         win = self._credits_win = tk.Toplevel(self.root, bg=C["bg"])
         win.title(f"{APP_NAME} — {L('credits', ui)}")
         win.resizable(False, False)
-        pad = {"padx": 18, "anchor": "w"}
+        pad = {"padx": 20, "anchor": "w"}
         art = DATA / "crediti.png"
         if art.exists():
             try:
                 self._credits_img = tk.PhotoImage(file=str(art))
-                tk.Label(win, image=self._credits_img, bg=C["bg"], bd=0).pack(padx=18, pady=(18, 8))
+                tk.Label(win, image=self._credits_img, bg=C["bg"], bd=0).pack(padx=20, pady=(20, 10))
             except tk.TclError:
                 pass
 
         def text(value, colour=C["muted"], font=None, top=2):
             tk.Label(win, text=value, font=font or self.f_small, bg=C["bg"], fg=colour, justify="left",
-                     wraplength=540).pack(pady=(top, 0), **pad)
+                     wraplength=560).pack(pady=(top, 0), **pad)
 
         def head(key):
             text(L(key, ui), C["ink"], (self.f_small[0], 9, "bold"), top=10)
@@ -1095,10 +1156,10 @@ class App:
         text(info)
 
         row = tk.Frame(win, bg=C["bg"])
-        row.pack(fill="x", padx=18, pady=14)
+        row.pack(fill="x", padx=20, pady=16)
         coffee = self._button(row, small=True, command=self.donate, accent=True)
         coffee.configure(text=L("coffee", ui))
-        if getattr(self, "_cup", None) is not None:
+        if self._cup is not None:
             coffee.configure(image=self._cup, compound="left")
         coffee.pack(side="left")
         close = self._button(row, small=True, command=win.destroy)

@@ -18,7 +18,7 @@ pronto da incollare con Ctrl+V in qualsiasi programma (X11 e Wayland: GNOME, KDE
 Con *Registra riunione* Parlà registra il microfono **e l'audio della chiamata** (Meet, Zoom, Teams…) e scrive
 le note con l'ora, chi parla (**Io** / **Altri**), un riassunto, le decisioni e le cose da fare.
 
-- 🔒 **Privato**: la trascrizione gira sul tuo computer (faster-whisper) o su un server della tua rete. Niente cloud, niente abbonamento, nessuna telemetria.
+- 🔒 **Privato**: la trascrizione gira sul tuo computer (Parakeet o Whisper) o su un server della tua rete. Niente cloud, niente abbonamento, nessuna telemetria.
 - ⌨️ **Nessun accesso alla tastiera** e nessun permesso speciale: il testo passa dagli appunti e gli accenti funzionano con qualsiasi tastiera.
 - 🗣️ **Punteggiatura a voce**: *virgola, punto interrogativo, vai a capo, nuovo paragrafo, apri parentesi…*
 - 🧹 Toglie *ehm, uhm* e le ripetizioni.
@@ -64,7 +64,7 @@ presse-papiers, prêt à coller avec Ctrl+V dans n'importe quel logiciel (X11 et
 Avec *Enregistrer la réunion*, Parlà enregistre le micro **et le son de l'appel** (Meet, Zoom, Teams…) et rédige
 les notes avec l'heure, qui parle, un résumé, les décisions et les actions à faire.
 
-- 🔒 **Privé** : la transcription se fait sur ton ordinateur (faster-whisper) ou sur un serveur de ton réseau. Pas de cloud, pas d'abonnement, aucune télémétrie.
+- 🔒 **Privé** : la transcription se fait sur ton ordinateur (Parakeet ou Whisper) ou sur un serveur de ton réseau. Pas de cloud, pas d'abonnement, aucune télémétrie.
 - ⌨️ **Aucun accès au clavier** ni permission spéciale : le texte passe par le presse-papiers et les accents fonctionnent avec n'importe quel clavier.
 - 🗣️ **Ponctuation à la voix** : *virgule, point d'interrogation, à la ligne, nouveau paragraphe, ouvrez la parenthèse…*
 - 🧹 Enlève les *euh, heu* et les répétitions ; typographie française (`ça va ?` avec l'espace fine insécable).
@@ -132,7 +132,7 @@ decisions and action items at the end.
 - 🧹 Removes *ehm, uhm / euh, heu* and stutters; French typography (`ça va ?` with a narrow no-break space)
 - 📝 Meeting mode: microphone **+ call audio** (Meet, Zoom, Teams), notes in `~/Documents/Parla`
 - 🗣️ Who speaks: the transcript is split into turns, **Io** (your microphone) / **Altri** (the call)
-- 🔒 Private: transcription on your computer (faster-whisper / whisper.cpp) or on a server in your LAN;
+- 🔒 Private: transcription on your computer (Parakeet via sherpa-onnx, faster-whisper / whisper.cpp) or on a server in your LAN;
   optional polishing and summaries with a local [Ollama](https://ollama.com) model
 - 📦 One package (`.deb`, `.rpm` or Arch), no compiled Python dependencies, no root daemon, no keyboard access
 

@@ -138,7 +138,7 @@ def cmd_doctor(_args) -> int:
     backend = cfg["stt"]["backend"]
     if backend == "faster-whisper":
         from . import engine
-        _check("local speech engine (faster-whisper)", engine.is_installed(),
+        _check("local speech engines (sherpa-onnx + faster-whisper)", engine.is_installed(),
                "installed automatically when the service starts (needs internet once); or: parla setup-local")
         if engine.uses_uv_python():
             print(f"       speech engine runs on its own Python {engine.ENGINE_PYTHON}")
@@ -192,7 +192,7 @@ def cmd_overlay(_args) -> int:
 
 
 def cmd_setup_local(args) -> int:
-    """Install faster-whisper in the private venv and switch the backend to local."""
+    """Install the local engines (sherpa-onnx + faster-whisper) in the private venv and switch to local."""
     from . import engine
 
     try:
@@ -276,8 +276,9 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("gui", help="open the Parlà window").set_defaults(func=cmd_gui)
     sub.add_parser("overlay", help="show the sound-wave indicator while recording").set_defaults(func=cmd_overlay)
 
-    sl = sub.add_parser("setup-local", help="install faster-whisper for offline transcription")
-    sl.add_argument("--model", default="small", help="tiny, base, small, medium, large-v3-turbo")
+    sl = sub.add_parser("setup-local", help="install the offline speech engines (Parakeet and Whisper)")
+    sl.add_argument("--model", default="parakeet-v3",
+                    help="parakeet-v3 (default) or a Whisper model: tiny, base, small, medium, large-v3-turbo")
     sl.set_defaults(func=cmd_setup_local)
 
     ob = sub.add_parser("offline-bundle", help="pack speech engine + models to install on a PC without internet")

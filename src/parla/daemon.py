@@ -31,7 +31,7 @@ log = logging.getLogger("parla")
 
 LANG_CYCLE = ["it", "fr", "qc"]
 DOUBT_SECONDS = 12          # how long the face stays doubtful after an unsure transcription
-MODELS = ("small", "medium", "large-v3-turbo")  # Veloce / Bilanciata / Massima
+MODELS = (stt.PARAKEET, "small", "medium", "large-v3-turbo")  # Automatica (Parakeet) / Whisper: Veloce / Bilanciata / Massima
 
 
 def log_path() -> Path:
@@ -39,6 +39,26 @@ def log_path() -> Path:
     path = Path(base) / "parla"
     path.mkdir(parents=True, exist_ok=True, mode=0o700)
     return path / "parla.log"
+
+
+def migrate_to_parakeet(cfg: dict) -> bool:
+    """0.15: move a config still on the old default (Whisper small) to Parakeet, once.
+
+    The marker ``reload = "0.15"`` remembers it was done, so a later choice of Whisper stays."""
+    st = cfg["stt"]
+    if st.get("reload") or st.get("backend") != "faster-whisper":
+        return False
+    changed = st.get("model") == "small"
+    if changed:
+        st["model"] = stt.PARAKEET
+    st["reload"] = "0.15"
+    try:
+        if changed:
+            config.save_value("stt", "model", stt.PARAKEET)
+        config.save_value("stt", "reload", "0.15")
+    except OSError as exc:
+        log.warning("cannot save the engine choice: %s", exc)
+    return changed
 
 
 class Controller:
@@ -51,6 +71,7 @@ class Controller:
         except OSError:
             pass
         self.vocab = Vocabulary()
+        migrate_to_parakeet(cfg)
         self.backend = stt.make_backend(cfg, self._vocab_prompt())
         self.injector = inject.Injector(cfg)
         self.recorder: audio.Recorder | None = None
@@ -235,7 +256,7 @@ class Controller:
 
     # -------------------------------------------------------------- model --
     def set_model(self, model: str) -> str:
-        """Change precision (small / medium / large-v3-turbo); downloads it once if needed."""
+        """Change engine/precision (parakeet-v3 / small / medium / large-v3-turbo); downloads it once if needed."""
         if model not in MODELS:
             raise ValueError(f"model must be one of {', '.join(MODELS)} (got {model!r})")
         if self.meeting or self.state != "idle":
@@ -474,7 +495,8 @@ def _download_if_needed(controller: Controller) -> None:
     """Download the chosen model with a visible percentage (only the first time)."""
     name = controller.cfg["stt"].get("model", "small")
     root = config.data_dir() / "models"
-    if stt.cached_model_path(name, root):
+    parakeet = stt.is_parakeet(name)
+    if (stt.parakeet_path(root) if parakeet else stt.cached_model_path(name, root)):
         return
     controller.engine = "downloading"
     controller.progress = 0
@@ -486,7 +508,10 @@ def _download_if_needed(controller: Controller) -> None:
         controller.progress = pct
 
     try:
-        stt.download_model(name, root, on_progress)
+        if parakeet:
+            stt.download_parakeet(root, on_progress)
+        else:
+            stt.download_model(name, root, on_progress)
     finally:
         controller.progress = None
     log.info("model %s downloaded", name)

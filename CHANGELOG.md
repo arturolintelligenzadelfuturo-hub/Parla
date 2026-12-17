@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.15.0 — 2026-12-17 "Reload"
+
+Speech engine
+- New default engine: **Parakeet TDT 0.6B v3** (NVIDIA, CC-BY-4.0) through sherpa-onnx, int8 on the CPU.
+  It writes punctuation by itself and is much faster than Whisper on a computer without a graphics card
+  (Italian and French test sentences: under one second). Downloaded once (about 490 MB), checked
+  against its SHA-256, then offline.
+- Whisper stays as the alternative: ⋯ menu > Precisione (Whisper veloce / bilanciata / massima).
+- A config still on the old default (Whisper small) moves to Parakeet once; a later choice of Whisper is kept.
+- The pinned engine list now includes sherpa-onnx 2.0.4: existing installs update the engine at first start.
+- Parakeet takes no prompt: the vocabulary's automatic fixes ("wrong => right") still work, the names to
+  recognise help only with Whisper. Parakeet recognises the language by itself.
+
+New window (variant B)
+- Black background, the cyan of the logo's wave as the only accent, "Parlà" at the top.
+- Six controls in sight: language, ⋯ menu, Dettatura | Riunione, the big button, Copia, Note, Vocabolario.
+- The big button is the Parlà logo. While you speak, the wave inside the P moves with your voice and a
+  border lights up around it: cyan = clear voice, orange = weak, red = too loud.
+- The ⋯ menu holds Impostazioni, Precisione, Copia ultima nota per AI, Diagnosi, Registro, Aiuto,
+  Aggiornamenti and Offrimi un caffè.
+- At the bottom, the round ARTURO badge and "Powered by ARTURO Project Studio" open the credits;
+  the credits show the whole ARTURO artwork without the image generator's mark.
+- App icon and button made from Giorgio's SVG logo (assets/, tools/make_reload.py).
+
 ## 0.14.4 — 2026-12-05
 Same fix as 0.14.3, which was never published with packages (its automatic tests failed on Fedora):
 the window message now says Python 3.13 is missing and gives the command for the distribution.

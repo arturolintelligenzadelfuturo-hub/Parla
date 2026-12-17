@@ -2,6 +2,9 @@
 
 Every backend implements ``transcribe(wav: bytes, language: str) -> Result``
 where ``language`` is "it", "fr", "en" or "auto".
+
+Local engines: Parakeet TDT 0.6B v3 (NVIDIA, 25 European languages, via sherpa-onnx,
+the default since 0.15) and Whisper (faster-whisper), kept as the alternative.
 """
 
 from __future__ import annotations
@@ -438,10 +441,166 @@ class WhisperCppBackend(Backend):
         return Result(text=text, language=None if language == "auto" else language)
 
 
+# ------------------------------------------------------------ Parakeet --
+# Parakeet TDT 0.6B v3 (CC-BY-4.0), int8 ONNX export published by the sherpa-onnx project.
+# The archive is pinned by its SHA-256: a changed or damaged download is refused.
+PARAKEET = "parakeet-v3"
+PARAKEET_DIR = "sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8"
+PARAKEET_URL = ("https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/"
+                + PARAKEET_DIR + ".tar.bz2")
+PARAKEET_SHA256 = "a2bc508667e1016024d4a335627c1f3d866a0b9e70a2279fed299b18e756e3d1"
+PARAKEET_BYTES = 488_251_891
+PARAKEET_FILES = ("encoder.int8.onnx", "decoder.int8.onnx", "joiner.int8.onnx", "tokens.txt")
+
+
+def is_parakeet(model: str) -> bool:
+    return model == PARAKEET
+
+
+def parakeet_path(root: Path) -> Path | None:
+    """Folder of the downloaded Parakeet model, None when it is missing or incomplete."""
+    folder = root / PARAKEET_DIR
+    return folder if all((folder / f).is_file() for f in PARAKEET_FILES) else None
+
+
+def download_parakeet(root: Path, on_progress=lambda pct: None, url: str = PARAKEET_URL,
+                      sha256: str = PARAKEET_SHA256, size: int = PARAKEET_BYTES) -> Path:
+    """Download and unpack Parakeet into ``root``; report 0..100 (download 0..90, unpack 90..100)."""
+    import hashlib
+    import tarfile
+
+    root.mkdir(parents=True, exist_ok=True)
+    part = root / (PARAKEET_DIR + ".tar.bz2.part")
+    digest = hashlib.sha256()
+    done = 0
+    try:
+        with urllib.request.urlopen(url, timeout=60) as resp, open(part, "wb") as out:
+            total = int(resp.headers.get("Content-Length") or 0) or size
+            while chunk := resp.read(1 << 20):
+                out.write(chunk)
+                digest.update(chunk)
+                done += len(chunk)
+                on_progress(min(90, int(90 * done / max(1, total))))
+        if sha256 and digest.hexdigest() != sha256:
+            raise STTError("Parakeet download is damaged or changed (checksum mismatch): try again")
+        on_progress(91)
+        with tarfile.open(part, "r:bz2") as tar:
+            members = [m for m in tar.getmembers()
+                       if m.isfile() and m.name.startswith(PARAKEET_DIR + "/")
+                       and "/test_wavs/" not in m.name and ".." not in m.name.split("/")]
+            if hasattr(tarfile, "data_filter"):
+                tar.extractall(root, members=members, filter="data")
+            else:  # pragma: no cover - Python without PEP 706
+                tar.extractall(root, members=members)
+    except (urllib.error.URLError, TimeoutError, OSError, tarfile.TarError) as exc:
+        raise STTError(f"cannot download the Parakeet model: {exc}") from exc
+    finally:
+        part.unlink(missing_ok=True)
+    path = parakeet_path(root)
+    if path is None:
+        raise STTError("the Parakeet model archive is incomplete")
+    on_progress(100)
+    return path
+
+
+def tokens_to_words(tokens, timestamps, end: float) -> list[tuple[float, float, str]]:
+    """Join sherpa-onnx BPE tokens (a word starts with a space) into (start, end, word)."""
+    words: list[list] = []
+    for tok, ts in zip(tokens, timestamps):
+        if not tok:
+            continue
+        if tok.startswith(" ") or not words:
+            words.append([float(ts), float(ts), tok.strip()])
+        else:
+            words[-1][2] += tok
+        words[-1][1] = float(ts)
+    for i, w in enumerate(words):         # a word lasts until the next one starts
+        w[1] = words[i + 1][0] if i + 1 < len(words) else max(w[1], end)
+    return [(s, e, t) for s, e, t in words if t]
+
+
+def words_to_segments(words, max_gap: float = 1.2, max_len: float = 20.0) -> list[tuple[float, float, str]]:
+    """Group words into sentence-like spans: split on . ? ! or on a pause."""
+    segs: list[tuple[float, float, str]] = []
+    cur: list[tuple[float, float, str]] = []
+    for w in words:
+        if cur and (w[0] - cur[-1][1] > max_gap or w[1] - cur[0][0] > max_len):
+            segs.append((cur[0][0], cur[-1][1], " ".join(x[2] for x in cur)))
+            cur = []
+        cur.append(w)
+        if w[2][-1:] in ".?!":
+            segs.append((cur[0][0], cur[-1][1], " ".join(x[2] for x in cur)))
+            cur = []
+    if cur:
+        segs.append((cur[0][0], cur[-1][1], " ".join(x[2] for x in cur)))
+    return segs
+
+
+class ParakeetBackend(Backend):
+    """Local transcription with Parakeet TDT 0.6B v3 through sherpa-onnx, on the CPU.
+
+    Parakeet recognises the language by itself and takes no prompt: the personal
+    vocabulary works through its automatic fixes ("wrong => right"), applied after."""
+
+    def __init__(self, threads: int = 0, vocabulary: str = ""):
+        self.model_name = PARAKEET
+        self.threads = threads or max(1, min(8, (os.cpu_count() or 2)))
+        self.vocabulary = vocabulary
+        self._rec = None
+        self._lock = threading.Lock()
+
+    def _load(self):
+        if self._rec is None:
+            try:
+                import sherpa_onnx
+            except ImportError as exc:
+                raise STTError("sherpa-onnx is not installed. Run: parla setup-local") from exc
+            from .config import data_dir
+
+            folder = parakeet_path(data_dir() / "models")
+            if folder is None:              # the window downloads it first; the CLI gets here
+                folder = download_parakeet(data_dir() / "models")
+            self._rec = sherpa_onnx.OfflineRecognizer.from_transducer(
+                encoder=str(folder / "encoder.int8.onnx"), decoder=str(folder / "decoder.int8.onnx"),
+                joiner=str(folder / "joiner.int8.onnx"), tokens=str(folder / "tokens.txt"),
+                model_type="nemo_transducer", num_threads=self.threads, decoding_method="greedy_search")
+        return self._rec
+
+    def warm_up(self, on_progress=None) -> None:
+        if self._rec is None and on_progress is not None:
+            from .config import data_dir
+            folder = parakeet_path(data_dir() / "models")
+            if folder:
+                read_with_progress(folder, on_progress)
+        self._load()
+        if on_progress is not None:
+            on_progress(100)
+
+    def transcribe(self, wav: bytes, language: str, context: str = "", words: bool = False) -> Result:
+        rec = self._load()
+        samples = wav_to_float32(wav)
+        if not len(samples):
+            return Result(text="", language=None if language == "auto" else language)
+        with self._lock:                   # one stream at a time per recognizer
+            stream = rec.create_stream()
+            stream.accept_waveform(16000, samples)
+            rec.decode_stream(stream)
+            res = stream.result
+        text = " ".join((res.text or "").split())
+        end = len(samples) / 16000
+        word_list = tokens_to_words(list(getattr(res, "tokens", []) or []),
+                                    list(getattr(res, "timestamps", []) or []), end)
+        segs = words_to_segments(word_list) if word_list else ([(0.0, end, text)] if text else [])
+        return Result(text=text, language=None if language == "auto" else language,
+                      words=word_list if words else None, segments=segs)
+
+
 def make_backend(cfg: dict, vocabulary: str | None = None) -> Backend:
     stt = cfg["stt"]
     vocab = stt.get("vocabulary", "") if vocabulary is None else vocabulary
     if stt["backend"] == "faster-whisper":
+        if is_parakeet(stt.get("model", "")):
+            return ParakeetBackend(int(stt.get("threads", 0) or 0), vocab)
         return FasterWhisperBackend(stt["model"], stt["device"], stt["compute_type"], vocab)
     if stt["backend"] == "server":
         return ServerBackend(stt["server_url"], stt["server_model"], stt.get("api_key", ""), vocab)

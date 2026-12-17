@@ -1,4 +1,4 @@
-"""Local speech engine (faster-whisper) installed in a private venv.
+"""Local speech engines (sherpa-onnx for Parakeet, faster-whisper for Whisper) in a private venv.
 
 No distribution packages faster-whisper and they all block system-wide pip,
 so on first start Parlà creates ~/.local/share/parla/venv (with access to
@@ -29,6 +29,7 @@ from .config import data_dir
 # Fallback when the exact versions of data/engine-requirements.txt cannot be
 # installed (no wheel for this Python/CPU): stay on the tested major version.
 FASTER_WHISPER = "faster-whisper>=1.1,<2"
+SHERPA_ONNX = "sherpa-onnx>=2.0,<3"
 LOCK_NAME = "engine-requirements.txt"
 # Newest Python the pinned engine (data/engine-requirements.txt) was tested on.
 TESTED_PYTHON = (3, 13)
@@ -86,7 +87,7 @@ def _install_pinned(log: Callable[[str], None]) -> None:
     if proc.returncode != 0:
         tail = (proc.stderr or proc.stdout).strip().splitlines()[-2:]
         log("pinned versions not installable here (" + " | ".join(tail) + "); using " + FASTER_WHISPER)
-        proc = _pip_install(["--upgrade", FASTER_WHISPER])
+        proc = _pip_install(["--upgrade", FASTER_WHISPER, SHERPA_ONNX])
         if proc.returncode != 0:
             tail = (proc.stderr or proc.stdout).strip().splitlines()[-3:]
             raise EngineError("pip install faster-whisper failed: " + " | ".join(tail))
@@ -120,15 +121,18 @@ def must_restart_in_venv() -> bool:
 
 
 def is_installed() -> bool:
+    """Both local engines are importable: faster-whisper (Whisper) and sherpa-onnx (Parakeet)."""
     try:
         import faster_whisper  # noqa: F401
+        import sherpa_onnx  # noqa: F401
         return True
     except ImportError:
         pass
     py = venv_python()
     if not py.exists():
         return False
-    return subprocess.run([str(py), "-c", "import faster_whisper"], capture_output=True).returncode == 0
+    return subprocess.run([str(py), "-c", "import faster_whisper, sherpa_onnx"],
+                          capture_output=True).returncode == 0
 
 
 class EngineError(RuntimeError):
@@ -269,9 +273,9 @@ def install(log: Callable[[str], None] = print) -> None:
         shutil.rmtree(venv_dir(), ignore_errors=True)
     if not venv_python().exists():
         create_venv(log)
-    log("installing faster-whisper (first time only, a few minutes)")
+    log("installing the speech engines: sherpa-onnx (Parakeet) and faster-whisper (first time only, a few minutes)")
     _install_pinned(log)
-    log("faster-whisper installed")
+    log("speech engines installed")
 
 
 def update(log: Callable[[str], None] = print) -> None:

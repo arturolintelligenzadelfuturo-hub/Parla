@@ -17,8 +17,6 @@ across it. The title uses the same white tube for A, R, L, À.
 """
 from __future__ import annotations
 
-import base64
-import io
 import math
 from pathlib import Path
 
@@ -272,26 +270,13 @@ def credits_artwork(width: int = 540) -> Image.Image:
 
 
 def main() -> None:
-    big = app_icon(1024)
-    icons = ROOT / "packaging/files/icons"
-    for n in (48, 64, 128, 256, 512):
-        big.resize((n, n), Image.LANCZOS).save(icons / f"parla-{n}.png", optimize=True)
-    big.resize((512, 512), Image.LANCZOS).save(ROOT / "parla-icona.png", optimize=True)
-    big.resize((128, 128), Image.LANCZOS).save(ROOT / "src/parla/data/parla-128.png", optimize=True)
-    buf = io.BytesIO()
-    big.resize((512, 512), Image.LANCZOS).save(buf, "PNG", optimize=True)
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
-           'width="512" height="512" viewBox="0 0 512 512">'
-           f'<image width="512" height="512" xlink:href="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}"/>'
-           '</svg>\n')
-    (ROOT / "packaging/files/parla.svg").write_text(svg)
+    # Since 0.15 the app icon, the logo button and the credits artwork come from
+    # Giorgio's SVG logo: tools/make_reload.py. This script keeps the other images.
     title, left, bottom = title_image(34)
     title.save(ROOT / "src/parla/data/titolo.png", optimize=True)
     (ROOT / "src/parla/data/titolo.txt").write_text(f"{left} {bottom}\n")   # read by gui.py
     coffee_cup().save(ROOT / "src/parla/data/tazzina.png", optimize=True)
     window_background(552, 698).save(ROOT / "src/parla/data/sfondo.png", optimize=True)
-    if ARTWORK.exists():
-        credits_artwork().save(ROOT / "src/parla/data/crediti.png", optimize=True)
     print("ok title", title.size, left, bottom)
 
 

@@ -6,10 +6,10 @@ Files: *
 Copyright: 2026 ARTURO Project and Parlà contributors
 License: MIT
 
-Files: usr/lib/parla/parla/data/crediti.png
-Copyright: 2026 ARTURO Project
+Files: usr/lib/parla/parla/data/crediti.png usr/lib/parla/parla/data/badge-arturo.png
+Copyright: 2026 Giorgio Bella (Project ARTURO Studio)
 License: all-rights-reserved
- The ARTURO logo and artwork are the property of ARTURO Project.
+ The ARTURO logo and artwork are the personal property of Giorgio Bella (Project ARTURO Studio).
  They are not covered by the MIT license and may not be copied, reused,
  modified, sold or transferred without written permission from ARTURO Project.
 
@@ -17,6 +17,11 @@ Files: usr/share/fonts/truetype/parla/Montserrat-Bold.ttf
 Copyright: 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat)
 License: OFL-1.1
  The full license text is in /usr/share/doc/parla/Montserrat-OFL.txt
+
+Comment: Speech model, not shipped in this package
+ Parlà downloads on first use the Parakeet TDT 0.6B v3 model by NVIDIA
+ (int8 ONNX export by the sherpa-onnx project), licensed CC-BY-4.0:
+ https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3
 
 License: MIT
  Permission is hereby granted, free of charge, to any person obtaining a

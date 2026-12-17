@@ -1,0 +1,238 @@
+"""0.15 "Reload": Parakeet engine (default), one-time move from Whisper small, new window."""
+import hashlib
+import importlib
+import io
+import sys
+import tarfile
+import wave
+from pathlib import Path
+from unittest import mock
+
+import pytest
+
+from parla import audio, config, daemon, stt
+
+
+@pytest.fixture
+def cfg(tmp_path, monkeypatch):
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
+    monkeypatch.setattr(audio, "recorder_command", lambda *a, **k: ["true"])
+    c = config.defaults()
+    c["general"]["notifications"] = False
+    return c
+
+
+def wav_bytes(seconds=1.0):
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes(b"\x10\x00" * int(16000 * seconds))
+    return buf.getvalue()
+
+
+# ---------------------------------------------------------------- engine --
+
+def test_parakeet_is_the_default_and_whisper_stays():
+    c = config.defaults()
+    assert c["stt"]["model"] == stt.PARAKEET and c["stt"]["reload"] == "0.15"
+    assert isinstance(stt.make_backend(c, ""), stt.ParakeetBackend)
+    c["stt"]["model"] = "small"
+    assert isinstance(stt.make_backend(c, ""), stt.FasterWhisperBackend)
+    assert daemon.MODELS[0] == stt.PARAKEET and "large-v3-turbo" in daemon.MODELS
+
+
+def test_engine_lock_pins_sherpa_onnx():
+    from parla import engine
+    lock = engine.lock_text()
+    assert "sherpa-onnx==" in lock and "faster-whisper==" in lock
+
+
+def test_old_whisper_small_config_moves_to_parakeet_once(cfg, monkeypatch):
+    saved = []
+    monkeypatch.setattr(daemon.config, "save_value", lambda *a: saved.append(a))
+    cfg["stt"].pop("reload")
+    cfg["stt"]["model"] = "small"                       # 0.14 default, saved in the user file
+    assert daemon.migrate_to_parakeet(cfg) is True
+    assert cfg["stt"]["model"] == stt.PARAKEET
+    assert ("stt", "model", stt.PARAKEET) in saved and ("stt", "reload", "0.15") in saved
+    cfg["stt"]["model"] = "small"                       # chosen again later: stays
+    assert daemon.migrate_to_parakeet(cfg) is False and cfg["stt"]["model"] == "small"
+
+
+def test_a_deliberate_whisper_choice_is_kept(cfg, monkeypatch):
+    monkeypatch.setattr(daemon.config, "save_value", lambda *a: None)
+    cfg["stt"].pop("reload")
+    cfg["stt"]["model"] = "large-v3-turbo"
+    assert daemon.migrate_to_parakeet(cfg) is False and cfg["stt"]["model"] == "large-v3-turbo"
+
+
+def test_tokens_become_words_and_sentences():
+    tokens = [" Ciao", ",", " come", " st", "ai", "?", " Bene", "."]
+    times = [0.0, 0.3, 0.6, 0.9, 1.0, 1.1, 3.0, 3.4]
+    words = stt.tokens_to_words(tokens, times, end=3.8)
+    assert [w[2] for w in words] == ["Ciao,", "come", "stai?", "Bene."]
+    assert words[0][1] == 0.6 and words[-1][1] == 3.8
+    segs = stt.words_to_segments(words)
+    assert [s[2] for s in segs] == ["Ciao, come stai?", "Bene."]
+
+
+def test_parakeet_transcribes_with_sherpa(cfg, monkeypatch, tmp_path):
+    folder = tmp_path / "data" / "parla" / "models" / stt.PARAKEET_DIR
+    folder.mkdir(parents=True)
+    for f in stt.PARAKEET_FILES:
+        (folder / f).write_bytes(b"x")
+    made = {}
+
+    class Stream:
+        def accept_waveform(self, rate, samples):
+            made["rate"], made["n"] = rate, len(samples)
+
+        result = type("R", (), {"text": " Buongiorno  a tutti.", "tokens": [" Buongiorno", " a", " tutti", "."],
+                                "timestamps": [0.0, 0.5, 0.7, 0.9]})()
+
+    class Rec:
+        @staticmethod
+        def from_transducer(**kw):
+            made["kw"] = kw
+            return Rec()
+
+        def create_stream(self):
+            return Stream()
+
+        def decode_stream(self, s):
+            made["decoded"] = True
+
+    monkeypatch.setitem(sys.modules, "sherpa_onnx", type("M", (), {"OfflineRecognizer": Rec}))
+    b = stt.ParakeetBackend(threads=2)
+    r = b.transcribe(wav_bytes(1.0), "it", words=True)
+    assert r.text == "Buongiorno a tutti." and r.language == "it"
+    assert made["rate"] == 16000 and made["n"] == 16000 and made["kw"]["model_type"] == "nemo_transducer"
+    assert r.words[-1][2] == "tutti." and r.segments == [(0.0, 1.0, "Buongiorno a tutti.")]
+    assert stt.ParakeetBackend().transcribe(wav_bytes(0.0), "fr").text == ""
+
+
+def test_parakeet_download_checks_the_archive(tmp_path):
+    src = tmp_path / "src" / stt.PARAKEET_DIR
+    src.mkdir(parents=True)
+    for f in stt.PARAKEET_FILES:
+        (src / f).write_text(f)
+    (src / "test_wavs").mkdir()
+    (src / "test_wavs" / "fr.wav").write_text("skip me")
+    archive = tmp_path / "m.tar.bz2"
+    with tarfile.open(archive, "w:bz2") as tar:
+        tar.add(src, arcname=stt.PARAKEET_DIR)
+    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+    root = tmp_path / "models"
+    seen = []
+    with pytest.raises(stt.STTError):
+        stt.download_parakeet(root, url=archive.as_uri(), sha256="0" * 64)
+    assert stt.parakeet_path(root) is None and not list(root.glob("*.part"))
+    path = stt.download_parakeet(root, seen.append, url=archive.as_uri(), sha256=digest, size=archive.stat().st_size)
+    assert path == stt.parakeet_path(root) and seen[-1] == 100 and seen == sorted(seen)
+    assert not (path / "test_wavs").exists()
+
+
+def test_prepare_engine_downloads_parakeet(cfg, monkeypatch):
+    ctl = daemon.Controller(cfg)
+    monkeypatch.setattr(daemon.engine, "is_installed", lambda: True)
+    monkeypatch.setattr(daemon.engine, "must_restart_in_venv", lambda: False)
+    calls = []
+
+    def fake_download(root, on_progress):
+        calls.append(root)
+        on_progress(50)
+        folder = root / stt.PARAKEET_DIR
+        folder.mkdir(parents=True)
+        for f in stt.PARAKEET_FILES:
+            (folder / f).write_text("x")
+    monkeypatch.setattr(daemon.stt, "download_parakeet", fake_download)
+    ctl.backend.warm_up = lambda *a: None
+    daemon._prepare_engine(ctl)
+    assert ctl.engine == "ready" and len(calls) == 1
+    daemon._prepare_engine(ctl)
+    assert len(calls) == 1                      # downloaded once
+
+
+# ---------------------------------------------------------------- window --
+
+def make_app(monkeypatch, tmp_path):
+    tk = mock.MagicMock()
+    font = mock.MagicMock()
+    font.Font.return_value.measure.return_value = 20
+    font.families.return_value = ["Montserrat"]
+    tk.font = font
+
+    class Var:
+        def __init__(self, value=None):
+            self.v = value
+
+        def get(self):
+            return self.v
+
+        def set(self, v):
+            self.v = v
+    tk.StringVar = Var
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "cfg"))
+    monkeypatch.setitem(sys.modules, "tkinter", tk)
+    monkeypatch.setitem(sys.modules, "tkinter.font", font)
+    sys.modules.pop("parla.gui", None)
+    gui = importlib.import_module("parla.gui")
+    monkeypatch.setattr(gui, "spawn_background", lambda **k: True)
+    monkeypatch.setattr(gui.threading, "Thread", mock.MagicMock())
+    return gui, gui.App()
+
+
+def test_wave_follows_the_voice():
+    from parla import gui
+    still = gui.wave_points(gui.WAVE_IDLE)
+    assert still[0][1] == pytest.approx(gui.WAVE_Y, abs=0.5) and still[-1][1] == pytest.approx(gui.WAVE_Y, abs=0.5)
+    deepest = max(still, key=lambda p: abs(p[1] - gui.WAVE_Y))
+    assert abs(deepest[0] - gui.WAVE_CENTRE) < 4         # the logo's biggest swing, in the P
+    assert gui.level_amplitude(0) < gui.level_amplitude(0.05) < gui.level_amplitude(0.12) == gui.level_amplitude(1)
+
+
+def test_logo_button_dictates_or_records_by_mode(monkeypatch, tmp_path):
+    gui, app = make_app(monkeypatch, tmp_path)
+    sent = []
+    app.run = lambda cmd, arg=None: sent.append((cmd, arg))
+    assert app.mode == "dictate"
+    app.press_logo()
+    app.choose_mode("meeting")
+    app.press_logo()
+    assert sent == [("toggle", "clipboard"), ("meeting-toggle", "")]
+    app.show_status({"state": "recording", "language": "it", "model": "parakeet-v3", "engine": "ready",
+                     "level": 0.1, "face": "weak", "meeting": None})
+    assert app.ring == gui.C["weak"]                     # weak voice: orange border
+    app.choose_mode("dictate")                           # not while recording
+    assert app.mode == "meeting" and app.flash
+    app.show_status({"state": "idle", "language": "it", "model": "parakeet-v3", "engine": "ready",
+                     "meeting": None, "last_text": "ok"})
+    assert app.ring == ""
+
+
+def test_six_controls_and_menu(monkeypatch, tmp_path):
+    gui, app = make_app(monkeypatch, tmp_path)
+    # language, ⋯, Dettatura|Riunione, logo, then Copia / Note / Vocabolario
+    assert set(app.mode_btns) == {"dictate", "meeting"}
+    menu = app.build_menu()
+    labels = [c.kwargs.get("label") for c in menu.add_command.call_args_list]
+    for key in ("settings", "doctor", "log", "help_menu"):
+        assert gui.L(key, "it") in labels
+    assert any("Aggiornamenti" in (lab or "") for lab in labels)
+    assert any("caffè" in (lab or "") for lab in labels)
+    sent = []
+    app.run = lambda cmd, arg=None: sent.append((cmd, arg))
+    app.choose_model("small")
+    assert sent == [("model", "small")] and app.model_var.get() == "small"
+
+
+def test_reload_images_present():
+    Image = pytest.importorskip("PIL.Image")
+    data = Path(__file__).resolve().parents[1] / "src/parla/data"
+    from parla import gui
+    assert Image.open(data / "logo-tasto.png").size == (gui.LOGO_PX, gui.LOGO_PX)
+    assert Image.open(data / "badge-arturo.png").size == (gui.BADGE_PX, gui.BADGE_PX)
+    assert Image.open(data / "crediti.png").width == 560

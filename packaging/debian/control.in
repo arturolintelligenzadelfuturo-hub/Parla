@@ -23,5 +23,5 @@ Description: voice dictation and meeting notes for Linux (Italian, French, Quebe
  .
  Tuned for Italian, French and Quebec French: spoken punctuation ("virgola", "point
  d'interrogation", "vai a capo"), filler removal (ehm, euh) and French
- typography. Transcription runs locally (faster-whisper, whisper.cpp) or on
+ typography. Transcription runs locally (Parakeet via sherpa-onnx, faster-whisper, whisper.cpp) or on
  a server in your LAN; optional polishing with a local Ollama model.

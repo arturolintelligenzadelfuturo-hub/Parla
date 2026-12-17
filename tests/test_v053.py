@@ -138,8 +138,8 @@ def test_window_smoke(cfg, monkeypatch):
     monkeypatch.setattr(gui, "spawn_background", lambda **k: True)
     monkeypatch.setattr(gui.threading, "Thread", mock.MagicMock())
     app = gui.App()
-    assert set(app.prec_icons) == {"small", "medium", "large-v3-turbo"}
-    assert [s[0] for s in gui.PREC_ICONS["fast"]].count("holedot") == 2   # car wheels
+    # 0.15: the precision moved into the ⋯ menu, Parakeet first ("Automatica")
+    assert [m for m, _ in gui.PRECISION] == ["parakeet-v3", "small", "medium", "large-v3-turbo"]
     st = {"state": "idle", "language": "it", "model": "large-v3-turbo", "engine": "downloading",
           "engine_message": "Scarico il modello large-v3-turbo", "progress": 42,
           "last_text": "", "last_error": "", "meeting": None, "notice": ""}

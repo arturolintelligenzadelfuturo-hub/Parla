@@ -205,7 +205,8 @@ def test_logo_button_dictates_or_records_by_mode(monkeypatch, tmp_path):
     assert sent == [("toggle", "clipboard"), ("meeting-toggle", "")]
     app.show_status({"state": "recording", "language": "it", "model": "parakeet-v3", "engine": "ready",
                      "level": 0.1, "face": "weak", "meeting": None})
-    assert app.ring == gui.C["weak"]                     # weak voice: orange border
+    assert app._listen_colour() == gui.C["weak"]         # weak voice: yellow
+    assert gui.MOOD_RING["silent"] == gui.MOOD_RING["loud"] == gui.C["rec"]   # nothing heard / bad audio: red
     app.choose_mode("dictate")                           # not while recording
     assert app.mode == "meeting" and app.flash
     app.show_status({"state": "idle", "language": "it", "model": "parakeet-v3", "engine": "ready",
@@ -236,3 +237,30 @@ def test_reload_images_present():
     assert Image.open(data / "logo-tasto.png").size == (gui.LOGO_PX, gui.LOGO_PX)
     assert Image.open(data / "badge-arturo.png").size == (gui.BADGE_PX, gui.BADGE_PX)
     assert Image.open(data / "crediti.png").width == 560
+
+
+def test_raised_buttons_click_on_release_inside(monkeypatch, tmp_path):
+    gui, app = make_app(monkeypatch, tmp_path)
+    hits = []
+    b = gui.CanvasButton(app, "action", 10, 10, 100, 40, lambda: hits.append(1), font=("Sans", 10))
+    ev = type("E", (), {"x": 50, "y": 30})()
+    out = type("E", (), {"x": 500, "y": 30})()
+    b._press(ev)
+    b._release(out)                      # dragged away: no click
+    b._press(ev)
+    b._release(ev)
+    assert hits == [1]
+    b.configure(text="Copia")
+    assert b.winfo_height() == 40
+
+
+def test_embossed_images_present():
+    Image = pytest.importorskip("PIL.Image")
+    ui = Path(__file__).resolve().parents[1] / "src/parla/data/ui"
+    from parla import gui
+    for kind, (w, h) in (("lang", (128, 36)), ("menu", (42, 36)), ("action", (140, 40))):
+        for state in ("normal", "hover", "pressed"):
+            assert Image.open(ui / f"btn-{kind}-{state}.png").size == (w + 2 * gui.UI_SHADOW, h + 2 * gui.UI_SHADOW)
+    for name in ("accent", "weak", "rec", "muted", "line"):
+        assert Image.open(ui / f"anello-{name}.png").size == (gui.LOGO_PX + 2 * gui.RING_PAD,) * 2
+    assert Image.open(ui / "sfondo.png").size == (488, 640)

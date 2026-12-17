@@ -13,7 +13,7 @@ local = ["faster-whisper>=1.1,<2"]
 parla = "parla.cli:main"
 
 [tool.setuptools.package-data]
-parla = ["data/*.toml", "data/*.png", "data/*.txt"]
+parla = ["data/*.toml", "data/*.png", "data/*.txt", "data/ui/*.png"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

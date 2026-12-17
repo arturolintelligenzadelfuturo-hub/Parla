@@ -1,6 +1,6 @@
 """Parlà window, 0.15 "Reload": black, linear, six controls in sight.
 
-Variant B chosen by Giorgio: black background, the cyan of the logo's wave as the
+Variant B chosen by Giorgio: midnight-blue background, the cyan of the logo's wave as the
 only accent, the word "Parlà" at the top, the language and a ⋯ menu beside it,
 a Dettatura | Riunione selector and one big button, which is the Parlà logo
 itself. While you speak, the wave inside the logo's P moves with your voice and
@@ -153,8 +153,8 @@ LABELS = {
     "credits_by": {"it": "Ideata e realizzata da Giorgio Bella",
                    "fr": "Conçue et réalisée par Giorgio Bella",
                    "en": "Designed and built by Giorgio Bella"},
-    "credits_copyright": {"it": "© 2026 Project ARTURO Studio.", "fr": "© 2026 Project ARTURO Studio.",
-                          "en": "© 2026 Project ARTURO Studio."},
+    "credits_copyright": {"it": "© 2026 ARTURO Project Studio.", "fr": "© 2026 ARTURO Project Studio.",
+                          "en": "© 2026 ARTURO Project Studio."},
     "credits_powered": {"it": "Powered by ARTURO Project Studio — L'intelligenza del futuro.",
                         "fr": "Powered by ARTURO Project Studio — L'intelligenza del futuro.",
                         "en": "Powered by ARTURO Project Studio — L'intelligenza del futuro."},
@@ -168,15 +168,15 @@ LABELS = {
               "the internet is only used to download the speech engine and models."},
     "credits_license_h": {"it": "Licenza", "fr": "Licence", "en": "License"},
     "credits_license": {
-        "it": "Codice: licenza MIT, libero e open source. Logo e grafica ARTURO (Project ARTURO Studio): "
+        "it": "Codice: licenza MIT, libero e open source. Logo e grafica ARTURO Project Studio: "
               "proprietà personale di Giorgio Bella, tutti i diritti riservati, fuori dalla licenza MIT; "
               "non si possono copiare, riusare né cedere. Modello vocale Parakeet TDT 0.6B v3 di NVIDIA, "
               "licenza CC-BY-4.0.",
-        "fr": "Code : licence MIT, libre et open source. Logo et visuel ARTURO (Project ARTURO Studio) : "
+        "fr": "Code : licence MIT, libre et open source. Logo et visuel ARTURO Project Studio : "
               "propriété personnelle de Giorgio Bella, tous droits réservés, hors licence MIT ; ils ne peuvent "
               "être ni copiés, ni réutilisés, ni cédés. Modèle vocal Parakeet TDT 0.6B v3 de NVIDIA, "
               "licence CC-BY-4.0.",
-        "en": "Code: MIT license, free and open source. ARTURO logo and artwork (Project ARTURO Studio): "
+        "en": "Code: MIT license, free and open source. ARTURO Project Studio logo and artwork: "
               "personal property of Giorgio Bella, all rights reserved, outside the MIT license; they may not "
               "be copied, reused or transferred. Parakeet TDT 0.6B v3 speech model by NVIDIA, CC-BY-4.0."},
     "credits_thanks_h": {"it": "Componenti open source", "fr": "Composants open source",
@@ -188,6 +188,7 @@ LABELS = {
                     "fr": "Infos copiées : colle-les dans ton signalement.",
                     "en": "Info copied: paste it into your bug report."},
     # 0.15 "Reload" window
+    "press_stop": {"it": "premi per fermare", "fr": "clique pour arrêter", "en": "click to stop"},
     "mode_dictate": {"it": "Dettatura", "fr": "Dictée", "en": "Dictation"},
     "mode_meeting": {"it": "Riunione", "fr": "Réunion", "en": "Meeting"},
     "hint_dictate": {"it": "Premi il logo, parla, premi di nuovo: il testo va negli appunti (Ctrl+V).",
@@ -242,14 +243,22 @@ COMPONENTS = (
 DOC_DIR = Path("/usr/share/doc/parla")
 
 C = {   # variant B
-    "bg": "#0e0e10", "panel": "#19191d", "line": "#34343b", "ink": "#f4f4f5", "muted": "#a1a1aa",
-    "accent": "#40d2e3", "accent_ink": "#0e0e10", "hover": "#24242a",
-    "rec": "#ff4d5e", "weak": "#f5a524", "gold": "#e0b04a",
+    "bg": "#0a1020", "panel": "#141c30", "line": "#2a3754", "ink": "#f4f4f5", "muted": "#9fb0cf",
+    "accent": "#40d2e3", "accent_ink": "#0e0e10", "hover": "#1c2640", "well": "#0d1424",
+    "rec": "#ff4d5e", "weak": "#f7c948", "gold": "#e0b04a",
     "arturo": "#e0b04a",   # golden ARTURO writing
 }
 # Border around the logo while it listens, by how the voice arrives (see face.classify_voice)
-MOOD_RING = {"good": C["accent"], "weak": C["weak"], "loud": C["rec"], "silent": C["muted"],
+# Giorgio: blue = the voice arrives well, yellow = a bit low, red = nothing heard or bad audio
+MOOD_RING = {"good": C["accent"], "weak": C["weak"], "loud": C["rec"], "silent": C["rec"],
              "thinking": C["muted"], "doubt": C["weak"], "": C["accent"]}
+# How the window looks while it listens (preview variants; see _draw_listen):
+#   "cerchio" - mockup A: a coloured disc with two rings that pulse, bars below that follow the voice
+#   "logo"    - the logo stays, its wave moves, glowing border, bars below
+#   "radiale" - a disc with the time inside and bars all around it, like a round equaliser
+LISTEN_STYLE = os.environ.get("PARLA_LISTEN_STYLE", "cerchio")
+BARS = 21                 # bars under the button
+RADIAL_BARS = 56
 QC_BLUE = "#003da5"
 MINI_FLAGS = {
     "it": (("#009246", 1 / 3), ("#ffffff", 1 / 3), ("#ce2b37", 1 / 3)),
@@ -442,6 +451,91 @@ def rounded_rect(cv, x1, y1, x2, y2, r, **kw):
     return cv.create_polygon(*pts, smooth=True, **kw)
 
 
+UI_SHADOW = 8      # margin of the embossed images around their body (tools/make_reload.SHADOW)
+RING_PAD = 16      # margin of the glowing ring images around the logo (tools/make_reload.RING_PAD)
+
+
+class CanvasButton:
+    """A raised button drawn on the canvas: embossed image (normal / hover / pressed) + text.
+
+    It answers the few widget calls the window uses (configure, bind, after, winfo_*), so
+    tooltips and menus treat it like a Tk widget."""
+
+    def __init__(self, app, kind: str, x: int, y: int, w: int, h: int, command, font, fg: str | None = None):
+        cv = self.cv = app.cv
+        self.x, self.y, self.w, self.h = x, y, w, h
+        self.command = command
+        self.tag = f"btn_{kind}_{x}_{y}"
+        self.images = {state: app._ui.get(f"btn-{kind}-{state}") for state in ("normal", "hover", "pressed")}
+        if self.images["normal"] is not None:
+            self.body = cv.create_image(x - UI_SHADOW, y - UI_SHADOW, image=self.images["normal"], anchor="nw",
+                                        tags=(self.tag,))
+        else:
+            self.body = rounded_rect(cv, x, y, x + w, y + h, 11, fill=C["panel"], outline=C["line"],
+                                     tags=(self.tag,))
+        self.label = cv.create_text(x + w // 2, y + h // 2, text="", font=font, fill=fg or C["ink"],
+                                    tags=(self.tag,))
+        self._down = False
+        cv.tag_bind(self.tag, "<Enter>", lambda _e: (self._look("pressed" if self._down else "hover"),
+                                                     cv.configure(cursor="hand2")), add="+")
+        cv.tag_bind(self.tag, "<Leave>", lambda _e: (self._look("normal"), cv.configure(cursor="")), add="+")
+        cv.tag_bind(self.tag, "<ButtonPress-1>", self._press, add="+")
+        cv.tag_bind(self.tag, "<ButtonRelease-1>", self._release, add="+")
+
+    def _look(self, state: str) -> None:
+        image = self.images.get(state)
+        if image is not None:
+            self.cv.itemconfigure(self.body, image=image)
+        else:
+            self.cv.itemconfigure(self.body, fill=C["hover"] if state == "hover" else C["panel"])
+
+    def _press(self, _e=None) -> None:
+        self._down = True
+        self._look("pressed")
+        self.cv.move(self.label, 0, 1)
+
+    def _release(self, event=None) -> None:
+        if not self._down:
+            return
+        self._down = False
+        self.cv.move(self.label, 0, -1)
+        inside = True
+        if event is not None:
+            try:
+                inside = self.x <= event.x <= self.x + self.w and self.y <= event.y <= self.y + self.h
+            except TypeError:
+                inside = True
+        self._look("hover" if inside else "normal")
+        if inside:
+            self.command()
+
+    # widget-like API ---------------------------------------------------------------
+    def configure(self, text=None, font=None, fg=None, **_ignored) -> None:
+        opts = {k: v for k, v in (("text", text), ("font", font), ("fill", fg)) if v is not None}
+        if opts:
+            self.cv.itemconfigure(self.label, **opts)
+
+    config = configure
+
+    def bind(self, sequence, func, add=None):
+        return self.cv.tag_bind(self.tag, sequence, func, add="+" if add else None)
+
+    def after(self, *args):
+        return self.cv.after(*args)
+
+    def after_cancel(self, job) -> None:
+        self.cv.after_cancel(job)
+
+    def winfo_rootx(self):
+        return self.cv.winfo_rootx() + self.x
+
+    def winfo_rooty(self):
+        return self.cv.winfo_rooty() + self.y
+
+    def winfo_height(self) -> int:
+        return self.h
+
+
 class App:
     def __init__(self):
         import tkinter as tk
@@ -490,42 +584,63 @@ class App:
         cv.pack()
         x0 = PAD
 
+        # Background: black with a faint light from the top (data/ui/sfondo.png)
+        self._ui = self._load_ui()
+        if "sfondo" in self._ui:
+            cv.create_image(0, 0, image=self._ui["sfondo"], anchor="nw")
+
         # 1-2. Top: "Parlà", language, ⋯ -----------------------------------------------
         cv.create_text(x0, 18, anchor="nw", text="Parlà", font=self.f_title, fill=C["ink"])
-        self.menu_btn = self._button(cv, command=self.show_menu)
-        self.menu_btn.configure(text="⋯", font=(sans, 14, "bold"))
-        cv.create_window(x0 + W, 20, window=self.menu_btn, anchor="ne", width=40, height=34)
-        self.lang_btn = self._button(cv, command=self.show_language_menu)
-        cv.create_window(x0 + W - 48, 20, window=self.lang_btn, anchor="ne", width=128, height=34)
+        self.menu_btn = CanvasButton(self, "menu", x0 + W - 42, 18, 42, 36, self.show_menu,
+                                     font=(sans, 14, "bold"))
+        self.menu_btn.configure(text="⋯")
+        self.lang_btn = CanvasButton(self, "lang", x0 + W - 42 - 10 - 128, 18, 128, 36,
+                                     self.show_language_menu, font=self.f_btn)
         self.lang_flag = [cv.create_rectangle(0, 0, 0, 0, width=0) for _ in range(3)]
         lang = self.cfg["general"]["language"]
         self.lang_var = tk.StringVar(value=lang)
         self._tip(self.lang_btn, "lang")
         self._tip(self.menu_btn, "menu")
 
-        # 3. Dettatura | Riunione ------------------------------------------------------
-        rounded_rect(cv, x0, 74, x0 + W, 114, 10, fill=C["panel"], outline=C["line"])
-        self.mode_btns = {}
+        # 3. Dettatura | Riunione: a sunken track with a lit, raised half ----------------
+        sx, sy = x0, 74
+        if "well-switch" in self._ui:
+            cv.create_image(sx - UI_SHADOW, sy - UI_SHADOW, image=self._ui["well-switch"], anchor="nw")
+        else:
+            rounded_rect(cv, sx, sy, sx + W, sy + 42, 13, fill=C["panel"], outline=C["line"])
+        self.switch_xy = (sx + 4, sy + 4)
         half = (W - 8) // 2
+        self.switch_half = half
+        self.thumb = (cv.create_image(sx + 4 - UI_SHADOW, sy + 4 - UI_SHADOW, image=self._ui["switch-on"],
+                                      anchor="nw") if "switch-on" in self._ui
+                      else rounded_rect(cv, sx + 4, sy + 4, sx + 4 + half, sy + 38, 10, fill=C["accent"],
+                                        outline=""))
+        self.mode_btns = {}
         for i, key in enumerate(("dictate", "meeting")):
-            b = tk.Label(cv, font=self.f_btn, cursor="hand2", bg=C["panel"], fg=C["muted"])
-            cv.create_window(x0 + 4 + i * half, 78, window=b, anchor="nw", width=half, height=32)
-            b.bind("<Button-1>", lambda _e, k=key: self.choose_mode(k))
-            self.mode_btns[key] = b
-            self._tip(b, "mode")
+            tag = f"mode_{key}"
+            hit = cv.create_rectangle(sx + 4 + i * half, sy + 4, sx + 4 + (i + 1) * half, sy + 38,
+                                      fill="", outline="", tags=(tag,))
+            self.mode_btns[key] = cv.create_text(sx + 4 + i * half + half // 2, sy + 21, font=self.f_btn,
+                                                 fill=C["muted"], tags=(tag,))
+            cv.tag_bind(tag, "<Button-1>", lambda _e, k=key: self.choose_mode(k))
+            cv.tag_bind(tag, "<Enter>", lambda _e: cv.configure(cursor="hand2"))
+            cv.tag_bind(tag, "<Leave>", lambda _e: cv.configure(cursor=""))
+            del hit
 
         # 4. The big button: the logo, with its wave drawn live --------------------------
         lx, ly = cw // 2 - LOGO_PX // 2, 134
         self.logo_box = (lx, ly)
-        self.ring_items = [rounded_rect(cv, lx + 11 - d, ly + 11 - d, lx + LOGO_PX - 11 + d,
-                                        ly + LOGO_PX - 11 + d, 34 + d, fill="", outline=C["bg"],
-                                        width=w, tags=("logo",))
-                           for d, w in ((9, 2), (4, 3))]
+        self._logo_shadow = None
+        if "logo-ombra" in self._ui:          # soft shadow: the logo stands out of the window
+            self._logo_shadow = cv.create_image(lx - 2 * UI_SHADOW, ly - 2 * UI_SHADOW,
+                                                image=self._ui["logo-ombra"], anchor="nw")
+        self.ring_item = cv.create_image(lx - RING_PAD, ly - RING_PAD, anchor="nw", state="hidden",
+                                         tags=("logo",))
         logo = DATA / "logo-tasto.png"
         if logo.exists():
             try:
                 self._logo = tk.PhotoImage(file=str(logo))
-                cv.create_image(lx, ly, image=self._logo, anchor="nw", tags=("logo",))
+                self.logo_item = cv.create_image(lx, ly, image=self._logo, anchor="nw", tags=("logo",))
             except tk.TclError:
                 pass
         s = LOGO_PX / 512
@@ -533,7 +648,8 @@ class App:
                                           capstyle="round", joinstyle="round", tags=("logo", "wave"))
                            for w, colour in WAVE_LAYERS]
         self._draw_wave()
-        cv.tag_bind("logo", "<Button-1>", lambda _e: self.press_logo())
+        cv.tag_bind("logo", "<ButtonPress-1>", lambda _e: cv.move("logo", 0, 2))      # pressed in
+        cv.tag_bind("logo", "<ButtonRelease-1>", lambda _e: (cv.move("logo", 0, -2), self.press_logo()))
         cv.tag_bind("logo", "<Enter>", lambda _e: cv.configure(cursor="hand2"))
         cv.tag_bind("logo", "<Leave>", lambda _e: cv.configure(cursor=""))
 
@@ -545,23 +661,32 @@ class App:
         self.pct_item = cv.create_text(x0 + W, 326, anchor="ne", font=(brand, 18, "bold"), fill=C["accent"],
                                        state="hidden")
 
-        # 5. Last text --------------------------------------------------------------------
-        self.last_title = cv.create_text(x0, 398, anchor="nw", font=self.f_caps, fill=C["muted"])
-        self.text = tk.Text(cv, height=5, wrap="word", relief="flat", bg=C["panel"], fg=C["ink"],
-                            insertbackground=C["ink"], font=(sans, 11), padx=10, pady=8,
-                            highlightthickness=1, highlightbackground=C["line"])
-        cv.create_window(x0, 416, window=self.text, anchor="nw", width=W, height=110)
+        # While listening: disc, rings, bars (hidden until a recording starts) -----------------
+        self.listen_centre = (cw // 2, ly + LOGO_PX // 2)
+        self.levels = [0.0] * BARS          # newest in the middle, older ones towards the sides
+        self.level = 0.0
+        self.rec_started = 0.0
+        self._listen_items(cw)
+
+        # 5. Last text, in a sunken panel -------------------------------------------------
+        self.last_title = cv.create_text(x0 + 2, 396, anchor="nw", font=self.f_caps, fill=C["muted"])
+        self.box_items = [self.last_title]
+        if "well-text" in self._ui:
+            self.box_items.append(cv.create_image(x0 - UI_SHADOW, 414 - UI_SHADOW, image=self._ui["well-text"],
+                                                  anchor="nw"))
+        self.text = tk.Text(cv, height=5, wrap="word", relief="flat", bg=C["well"], fg=C["ink"],
+                            insertbackground=C["ink"], font=(sans, 11), padx=6, pady=4,
+                            highlightthickness=0, bd=0)
+        self.box_items.append(cv.create_window(x0 + 8, 420, window=self.text, anchor="nw", width=W - 16, height=100))
         self.text.configure(state="disabled")
 
-        # 6. Copia, Note, Vocabolario -------------------------------------------------------
-        self.copy_btn = self._button(cv, command=self.copy_last)
-        self.notes_btn = self._button(cv, command=self.open_notes)
-        self.vocab_btn = self._button(cv, command=self.open_vocab)
+        # 6. Copia, Note, Vocabolario: raised buttons ----------------------------------------
         gap = 10
         bw = (W - 2 * gap) // 3
-        for i, (b, key) in enumerate(((self.copy_btn, "copy"), (self.notes_btn, "notes"),
-                                      (self.vocab_btn, "vocab"))):
-            cv.create_window(x0 + i * (bw + gap), 540, window=b, anchor="nw", width=bw, height=38)
+        self.copy_btn, self.notes_btn, self.vocab_btn = (
+            CanvasButton(self, "action", x0 + i * (bw + gap), 544, bw, 40, cmd, font=self.f_btn)
+            for i, cmd in enumerate((self.copy_last, self.open_notes, self.open_vocab)))
+        for b, key in ((self.copy_btn, "copy"), (self.notes_btn, "notes"), (self.vocab_btn, "vocab")):
             self._tip(b, key)
 
         # Footer: round ARTURO badge + "Powered by ARTURO Project Studio" -> credits ---------
@@ -598,6 +723,29 @@ class App:
         threading.Thread(target=self._ensure_service, daemon=True).start()
         root.after(300, self.poll)
 
+    def _load_ui(self) -> dict:
+        """The embossed images of data/ui (tools/make_reload.py); {} when missing (flat look)."""
+        images = {}
+        folder = DATA / "ui"
+        for path in sorted(folder.glob("*.png")) if folder.is_dir() else ():
+            try:
+                images[path.stem] = self.tk.PhotoImage(file=str(path))
+            except self.tk.TclError:
+                pass
+        return images
+
+    def _place_thumb(self) -> None:
+        """Slide the lit half of the switch under the chosen mode (a short animation)."""
+        x = self.switch_xy[0]
+        goal = x + (self.switch_half if self.mode == "meeting" else 0)
+        cur = getattr(self, "thumb_x", x)
+        d = goal - cur
+        step = d if abs(d) < 2 else round(d * 0.45)
+        if step:
+            self.cv.move(self.thumb, step, 0)
+            self.thumb_x = cur + step
+            self.root.after(16, self._place_thumb)
+
     # ------------------------------------------------------------ logo wave --
     def _draw_wave(self) -> None:
         lx, ly = self.logo_box
@@ -633,12 +781,139 @@ class App:
             target, speed = WAVE_IDLE, 0.0
         self.amp += (target - self.amp) * 0.35
         self.phase = (self.phase + speed) % (2 * math.pi * 1000)
+        self._show_listen(live == "rec")
+        if live == "rec":
+            self._draw_listen()
+            if self.status and not self.flash:
+                self._set(self.engine_item, self._timer_line(self.status))
         if not live and abs(self.amp - WAVE_IDLE) < 0.5:
             self.amp, self.phase = WAVE_IDLE, 0.0
             self._draw_wave()
             return                                       # still: no timer until the next recording
         self._draw_wave()
         self._anim_job = self.root.after(40, self._animate)
+
+    # ------------------------------------------------------------- listening --
+    def _listen_items(self, cw: int) -> None:
+        """Create the listening view once, hidden: disc + rings (or radial bars) and the bars below."""
+        cv = self.cv
+        cx, cy = self.listen_centre
+        t = ("listen", "logo")              # a click on it stops, like on the logo
+        self.rings = [cv.create_oval(cx, cy, cx, cy, outline="", width=w, state="hidden", tags=t)
+                      for w in (1, 3)]
+        self.disc = cv.create_oval(cx - 56, cy - 56, cx + 56, cy + 56, fill="", outline="", state="hidden", tags=t)
+        self.disc_glow = cv.create_oval(cx - 60, cy - 60, cx + 60, cy + 60, fill="", outline="", width=6,
+                                        state="hidden", tags=t)
+        cv.tag_raise(self.disc)
+        self.disc_time = cv.create_text(cx, cy, text="", font=(self.f_status[0], 20, "bold"), fill=C["bg"],
+                                        state="hidden", tags=t)
+        self.radial = [cv.create_line(cx, cy, cx, cy, fill="", width=3, capstyle="round", state="hidden", tags=t)
+                       for _ in range(RADIAL_BARS)]
+        gap = 13
+        x = cw // 2 - gap * (BARS - 1) // 2
+        self.bars = [cv.create_line(x + i * gap, 460, x + i * gap, 460, fill="", width=5, capstyle="round",
+                                    state="hidden", tags=("listen",)) for i in range(BARS)]
+
+    def _listen_colour(self) -> str:
+        return MOOD_RING.get((self.status or {}).get("face") or "", C["accent"])
+
+    def _show_listen(self, on: bool) -> None:
+        """Switch between the still window and the listening view."""
+        if on == getattr(self, "_listening", False):
+            return
+        self._listening = on
+        style = LISTEN_STYLE
+        meeting = bool((self.status or {}).get("meeting"))
+        cv = self.cv
+        hide_logo = on and style in ("cerchio", "radiale")
+        for item in cv.find_withtag("logo") if hasattr(cv, "find_withtag") else ():
+            if item not in self._listen_set():
+                cv.itemconfigure(item, state="hidden" if hide_logo else "normal")
+        if hide_logo:
+            cv.itemconfigure(self.ring_item, state="hidden")
+        if self._logo_shadow is not None:
+            cv.itemconfigure(self._logo_shadow, state="hidden" if hide_logo else "normal")
+        show = "normal" if on else "hidden"
+        for item in self.rings + [self.disc, self.disc_glow]:
+            cv.itemconfigure(item, state=show if style in ("cerchio", "radiale") else "hidden")
+        cv.itemconfigure(self.disc_time, state=show if style == "radiale" else "hidden")
+        for item in self.radial:
+            cv.itemconfigure(item, state=show if style == "radiale" else "hidden")
+        bars = on and not meeting and style in ("cerchio", "logo")
+        for item in self.bars:
+            cv.itemconfigure(item, state="normal" if bars else "hidden")
+        for item in self.box_items:            # the bars take the place of the last text
+            cv.itemconfigure(item, state="hidden" if bars else "normal")
+        if on:
+            import time
+            self.rec_started = time.monotonic()
+            self.levels = [0.0] * BARS
+
+    def _listen_set(self) -> set:
+        return set(self.rings + [self.disc, self.disc_glow, self.disc_time] + self.radial)
+
+    def _draw_listen(self) -> None:
+        """One frame of the listening view: everything follows the voice level."""
+        import random
+        import time
+
+        cv = self.cv
+        st = self.status or {}
+        raw = float(st.get("level") or 0.0)
+        if st.get("meeting") and not raw:              # meetings send no level: calm breathing
+            raw = 0.03 + 0.02 * math.sin(self.phase / 2)
+        target = min(1.0, raw / 0.12)
+        self.level += (target - self.level) * (0.6 if target > self.level else 0.3)   # quick up, slower down
+        v = self.level
+        colour = self._listen_colour()
+        dim = self._dim(colour, 0.45)
+        cx, cy = self.listen_centre
+        # bars: the newest value enters in the middle and moves outwards on both sides
+        new = min(1.0, v ** 1.2 * random.uniform(0.35, 1.15)) if v > 0.03 else 0.0
+        half = BARS // 2
+        side = self.levels[half + 1:] if len(self.levels) > half else []
+        side = [new] + side[:-1]
+        self.levels = list(reversed(side)) + [new] + side
+        for item, lv in zip(self.bars, self.levels):
+            x = cv.coords(item)[0] if hasattr(cv.coords(item), "__getitem__") else 0
+            h = 3 + 34 * lv
+            cv.coords(item, x, 460 - h, x, 460 + h)
+            cv.itemconfigure(item, fill=colour)
+        style = LISTEN_STYLE
+        if style in ("cerchio", "radiale"):
+            r_disc = 50 + 8 * v
+            cv.coords(self.disc, cx - r_disc, cy - r_disc, cx + r_disc, cy + r_disc)
+            cv.itemconfigure(self.disc, fill=colour if style == "cerchio" else self._dim(colour, 0.9))
+            cv.coords(self.disc_glow, cx - r_disc - 4, cy - r_disc - 4, cx + r_disc + 4, cy + r_disc + 4)
+            cv.itemconfigure(self.disc_glow, outline=self._dim(colour, 0.25))
+            if style == "cerchio":
+                for item, (base, grow, share) in zip(self.rings, ((86, 22, 0.35), (68, 12, 1.0))):
+                    r = base + grow * v
+                    cv.coords(item, cx - r, cy - r, cx + r, cy + r)
+                    cv.itemconfigure(item, outline=colour if share == 1.0 else self._dim(colour, share))
+            else:
+                for item in self.rings:
+                    cv.itemconfigure(item, outline="")
+                secs = int(time.monotonic() - self.rec_started)
+                cv.itemconfigure(self.disc_time, text=f"{secs // 60}:{secs % 60:02d}")
+                for i, item in enumerate(self.radial):
+                    a = 2 * math.pi * i / RADIAL_BARS
+                    wobble = 0.5 + 0.5 * math.sin(3 * a + self.phase * 1.7) * math.sin(5 * a - self.phase)
+                    ln = 6 + 34 * v * (0.35 + 0.65 * abs(wobble)) * random.uniform(0.8, 1.0)
+                    r0 = 64
+                    cv.coords(item, cx + r0 * math.cos(a), cy + r0 * math.sin(a),
+                              cx + (r0 + ln) * math.cos(a), cy + (r0 + ln) * math.sin(a))
+                    cv.itemconfigure(item, fill=colour if ln > 14 else dim)
+
+    def _timer_line(self, st: dict) -> str:
+        """'0:07 · premi per fermare', or the time with what is wrong with the voice."""
+        import time
+
+        ui = self.ui
+        secs = int(time.monotonic() - self.rec_started) if self.rec_started else 0
+        mood = st.get("face") or ""
+        tail = L("mood_" + mood, ui) if mood in ("silent", "weak", "loud") else L("press_stop", ui)
+        return f"{secs // 60}:{secs % 60:02d} · {tail}"
 
     def _start_animation(self) -> None:
         if self._anim_job is None:
@@ -649,9 +924,11 @@ class App:
         if colour == self.ring:
             return
         self.ring = colour
-        outer, inner = self.ring_items
-        self.cv.itemconfigure(outer, outline=self._dim(colour) if colour else C["bg"])
-        self.cv.itemconfigure(inner, outline=colour or C["bg"])
+        name = next((k for k, v in C.items() if v == colour and f"anello-{k}" in self._ui), "")
+        if not colour or not name:
+            self.cv.itemconfigure(self.ring_item, state="hidden")
+            return
+        self.cv.itemconfigure(self.ring_item, image=self._ui[f"anello-{name}"], state="normal")
 
     @staticmethod
     def _dim(colour: str, share: float = 0.35) -> str:
@@ -807,7 +1084,7 @@ class App:
             state["job"] = None
             x = widget.winfo_rootx() + 10
             y = widget.winfo_rooty() + widget.winfo_height() + 6
-            win = tk.Toplevel(widget)
+            win = tk.Toplevel(self.root)
             win.wm_overrideredirect(True)
             win.wm_geometry(f"+{x}+{y}")
             tk.Label(win, text=L("tip_" + key, self.ui), font=self.f_small, bg=C["panel"], fg=C["ink"],
@@ -855,16 +1132,16 @@ class App:
         lang = self.lang_var.get()
         self.lang_btn.configure(text=f"{dict(LANGUAGES).get(lang, lang)}  ▾")
         # thin flag under the language button
-        x, y = PAD + W - 48 - 128 + 10, 58
+        x, y = PAD + W - 42 - 10 - 128 + 12, 50
         for item, (colour, share) in zip(self.lang_flag, MINI_FLAGS.get(lang, ())):
-            w = round(108 * share)
+            w = round(104 * share)
             cv.coords(item, x, y, x + w, y + 2)
             cv.itemconfigure(item, fill=colour)
             x += w
-        for key, b in self.mode_btns.items():
+        for key, item in self.mode_btns.items():
             active = key == self.mode
-            b.configure(text=L("mode_" + key, ui), bg=C["accent"] if active else C["panel"],
-                        fg=C["accent_ink"] if active else C["muted"])
+            cv.itemconfigure(item, text=L("mode_" + key, ui), fill=C["accent_ink"] if active else C["muted"])
+        self._place_thumb()
         cv.itemconfigure(self.last_title, text=L("last", ui))
         self.copy_btn.configure(text=L("open_notes_file" if self.box_file else "copy", ui))
         self.notes_btn.configure(text=L("notes_short", ui))
@@ -945,9 +1222,11 @@ class App:
             return
         label = "meeting" if st.get("meeting") and state == "idle" else state
         self._set(self.status_item, L(label, ui) if label in LABELS else label,
-                  C["accent"] if label in ("recording", "meeting") else C["ink"])
+                  MOOD_RING.get(st.get("face") or "", C["accent"]) if label in ("recording", "meeting")
+                  else C["ink"])
         live = self._live()
-        self._set_ring(MOOD_RING.get(st.get("face") or "", C["accent"]) if live == "rec"
+        self._set_ring(MOOD_RING.get(st.get("face") or "", C["accent"])
+                       if live == "rec" and LISTEN_STYLE == "logo"
                        else (C["line"] if live == "busy" else ""))
         if live:
             self._start_animation()

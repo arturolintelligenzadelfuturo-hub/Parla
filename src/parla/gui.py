@@ -1504,7 +1504,8 @@ class App:
                                                                              self._flash(L("copied", ui), 3000)))
         if doc is not None:
             menu.add_command(label=L("share_copy_file", ui), command=lambda: self.share_copy_file(doc))
-            menu.add_command(label=L("share_folder", ui), command=lambda: show_in_folder(doc))
+            menu.add_command(label=L("share_folder", ui),
+                             command=lambda: threading.Thread(target=show_in_folder, args=(doc,), daemon=True).start())
         self._popup(menu, self.share_btn)
 
     def share_email(self, subject: str, text: str, doc: Path | None) -> None:

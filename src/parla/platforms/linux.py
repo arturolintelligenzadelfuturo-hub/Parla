@@ -183,6 +183,11 @@ class LinuxPlatform(Platform):
                                         stderr=subprocess.DEVNULL, start_new_session=True)
                 proc.stdin.write(data.encode())
                 proc.stdin.close()             # the tool stays in the background to serve the paste
+                try:
+                    if proc.wait(timeout=0.3) != 0:
+                        continue               # failed at once (no display...): try the next tool
+                except subprocess.TimeoutExpired:
+                    pass                       # still serving the clipboard: fine
                 return True
             except OSError:
                 continue

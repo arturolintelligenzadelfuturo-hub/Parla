@@ -187,15 +187,18 @@ class Controller:
             if cancel:
                 self.state = "transcribing" if self._pending else "idle"
                 return "cancelled"
-            self.state = "transcribing"
-            self._pending += 1
-            target = self._target
+            self._queue_dictation(pcm, self._target)
         beep("stop")
+        return "transcribing"
+
+    def _queue_dictation(self, pcm: bytes, target: str) -> None:
+        """Hand a recorded dictation to the transcription queue (lock held by the caller)."""
+        self.state = "transcribing"
+        self._pending += 1
         self._jobs.put((pcm, target))
         if self._jobs_worker is None or not self._jobs_worker.is_alive():
             self._jobs_worker = threading.Thread(target=self._work_jobs, daemon=True)
             self._jobs_worker.start()
-        return "transcribing"
 
     def _work_jobs(self) -> None:
         """Transcribe the dictations one after the other, in the order they were spoken."""
@@ -334,7 +337,9 @@ class Controller:
             self.last_notes_preview = session.preview(final=True)
             self.last_kind = "meeting"
         finally:
-            self.state = "idle"
+            with self._lock:
+                if self.state == "summarising":
+                    self.state = "transcribing" if self._pending else "idle"
         self._notify(t("meeting_stopped", self.ui, path=path), "normal")
         return str(path)
 
@@ -353,8 +358,14 @@ class Controller:
             session = MeetingSession(self.cfg, self.backend, title, on_error=self._error, vocab=self.vocab)
             try:
                 path = session.start(lead_in=pcm)
-            except audio.AudioError as exc:
+            except Exception as exc:  # noqa: BLE001 - never lose what was said: transcribe it as a dictation
+                log.warning("switch to a meeting failed (%s): the dictation is transcribed instead", exc)
+                try:
+                    session._queue.put(None)          # let its worker thread end
+                except Exception:  # noqa: BLE001
+                    pass
                 self._error(str(exc))
+                self._queue_dictation(pcm, self._target)
                 return "error"
             self.meeting = session
             self.state = "meeting"
@@ -371,8 +382,11 @@ class Controller:
             session, self.meeting = self.meeting, None
             if session is None:
                 return self.state
-            session.stop_recording()
-            self.state = "idle"
+            self.state = "transcribing" if self._pending else "idle"
+            try:
+                session.stop_recording()
+            except Exception:  # noqa: BLE001 - the notes are still finished below
+                log.exception("meeting microphone did not stop cleanly")
         result = self.start_dictation(target)
 
         def finish():
@@ -380,6 +394,7 @@ class Controller:
                 path = session.stop()
                 self.last_notes = str(path)
                 self.last_notes_preview = session.preview(final=True)
+                self.last_kind = "meeting"
                 self._notify(t("meeting_stopped", self.ui, path=path), "normal")
             except Exception:  # noqa: BLE001 - the dictation goes on whatever happens
                 log.exception("meeting not finished after the switch")

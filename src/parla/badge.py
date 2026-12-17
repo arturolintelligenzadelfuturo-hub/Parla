@@ -124,13 +124,19 @@ class Badge:
         self.mood = st.get("face") or ""
 
     def tick(self) -> None:
-        self.poll()
-        if self.state not in ("recording", "transcribing") or (not self.shown and self.state != "recording"):
-            self.root.destroy()
-            return
-        if self.shown and int(self.phase * 10) % 5 == 0:
-            self._visible(not window_on_screen())
-        self.draw()
+        try:
+            self.poll()
+            if self.state not in ("recording", "transcribing") or (not self.shown and self.state != "recording"):
+                self.root.destroy()
+                return
+            if self.shown and int(self.phase * 10) % 5 == 0:
+                self._visible(not window_on_screen())
+            self.draw()
+        except Exception:  # noqa: BLE001 - a drawing hiccup must never leave it on screen for ever
+            self.misses += 1
+            if self.misses > 20:
+                self.root.destroy()
+                return
         self.root.after(TICK_MS, self.tick)
 
     def draw(self) -> None:

@@ -508,6 +508,14 @@ class MeetingSession:
         meeting): it becomes the first seconds of the meeting."""
         a = self.cfg["audio"]
         m = self.cfg["meeting"]
+        if lead_in:
+            # the meeting began when the dictation did: times, title and file name from there
+            lead_s = audio.duration(lead_in, self.rate)
+            old = self.started
+            self.started = old - timedelta(seconds=lead_s)
+            self.title = self.title.replace(f"{old:%d/%m/%Y %H:%M}", f"{self.started:%d/%m/%Y %H:%M}")
+            self.path = self.path.with_name(self.path.name.replace(f"{old:%Y-%m-%d_%H-%M-%S}",
+                                                                   f"{self.started:%Y-%m-%d_%H-%M-%S}", 1))
         chunk = float(m.get("chunk_seconds", 30))
         source = m.get("source", "both")
         if source in ("both", "system") and shutil.which("parecord"):

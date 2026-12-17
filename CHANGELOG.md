@@ -31,9 +31,13 @@ New window (variant B)
   border lights up around it: cyan = clear voice, orange = weak, red = too loud.
 - The ⋯ menu holds Impostazioni, Precisione, Copia ultima nota per AI, Diagnosi, Registro, Aiuto,
   Aggiornamenti and Offrimi un caffè.
-- The small floating indicator of 0.14 (wave with a little face) is gone from under the window: it now
-  shows only when the Parlà window is closed or minimised, in the new midnight-blue look, with the wave
-  in blue / yellow / red like the window.
+- Dettatura ↔ Riunione can be switched while recording: a dictation becomes the start of a meeting
+  (times count from when you started speaking); a meeting is saved and a dictation starts at once.
+- Record works again right after Stop: dictations wait in a queue and their texts arrive in order.
+- New Condividi button (Vocabolario moved to the ⋯ menu): email with the notes attached, copy the
+  text or the file, show the file in its folder.
+- The small floating indicator of 0.14 (wave with a little face) is gone. With the window closed or
+  minimised, the same P logo with its radial bars floats at the bottom of the screen while you dictate.
 - While you record a meeting, the bars around the logo follow your voice and the call's audio; a pause
   is no longer an alarm: "Non sento niente" turns red only after 20 s of silence from you and the call
   (3 s when dictating).

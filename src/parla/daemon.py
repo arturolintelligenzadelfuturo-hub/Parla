@@ -12,6 +12,7 @@ import json
 import logging
 import logging.handlers
 import os
+import queue
 import signal
 import socket
 import subprocess
@@ -95,6 +96,9 @@ class Controller:
         self.doubt_at = 0.0                   # when Whisper was last unsure (face "doubt")
         self._engine_lock = threading.Lock()
         self._target = "focus"      # focus = paste in the active window; clipboard = only copy
+        self._jobs: queue.Queue = queue.Queue()   # dictations waiting to be transcribed, in order
+        self._jobs_worker: threading.Thread | None = None
+        self._pending = 0                          # dictations stopped but not yet delivered
         self._lock = threading.Lock()
 
     # ------------------------------------------------------------ helpers --
@@ -134,7 +138,9 @@ class Controller:
             if self.meeting is not None:
                 self._notify(t("busy_meeting", self.ui))
                 return "meeting"
-            if self.state != "idle":
+            # a new dictation may start while the previous one is still being transcribed:
+            # the texts are delivered in order (Giorgio, 17/12/2026)
+            if self.state not in ("idle", "transcribing"):
                 return self.state
             if self.engine_busy:
                 self._tell("engine_wait")
@@ -152,26 +158,24 @@ class Controller:
             log.info("dictation started (%s) with %s", target, (getattr(self.recorder, "cmd", None) or ["?"])[0])
         beep("start")
         self._notify(t("listening", self.ui) + f" ({self.language})")
-        self._show_overlay()
+        self._show_badge()
         return "recording"
 
-    def _show_overlay(self) -> None:
-        """Small always-on-top window with moving sound waves while recording."""
-        if not self.cfg["general"].get("overlay", True):
-            return
-        proc = getattr(self, "_overlay", None)
+    def _show_badge(self) -> None:
+        """The P logo with its radial bars, floating, when the Parlà window is not on screen
+        (it hides itself while the window is visible and never takes the keyboard focus)."""
+        proc = getattr(self, "_badge", None)
         if proc is not None and proc.poll() is None:
             return
         import subprocess
 
         from .platforms import parla_command
 
-        cmd = parla_command()
         try:
-            self._overlay = subprocess.Popen(cmd + ["overlay"], stdout=subprocess.DEVNULL,
-                                             stderr=subprocess.DEVNULL, start_new_session=True)
+            self._badge = subprocess.Popen(parla_command() + ["badge"], stdout=subprocess.DEVNULL,
+                                           stderr=subprocess.DEVNULL, start_new_session=True)
         except OSError as exc:
-            log.warning("overlay not started: %s", exc)
+            log.warning("listening logo not started: %s", exc)
 
     def stop_dictation(self, cancel: bool = False) -> str:
         with self._lock:
@@ -181,17 +185,34 @@ class Controller:
             log.info("dictation stopped: %.1f s of audio, level %.4f",
                      audio.duration(pcm, self.cfg["audio"]["sample_rate"]), audio.rms(pcm))
             if cancel:
-                self.state = "idle"
+                self.state = "transcribing" if self._pending else "idle"
                 return "cancelled"
             self.state = "transcribing"
+            self._pending += 1
+            target = self._target
         beep("stop")
-        threading.Thread(target=self._process, args=(pcm,), daemon=True).start()
+        self._jobs.put((pcm, target))
+        if self._jobs_worker is None or not self._jobs_worker.is_alive():
+            self._jobs_worker = threading.Thread(target=self._work_jobs, daemon=True)
+            self._jobs_worker.start()
         return "transcribing"
+
+    def _work_jobs(self) -> None:
+        """Transcribe the dictations one after the other, in the order they were spoken."""
+        while True:
+            pcm, target = self._jobs.get()
+            try:
+                self._process(pcm, target)
+            finally:
+                with self._lock:
+                    self._pending = max(0, self._pending - 1)
+                    if self._pending == 0 and self.state == "transcribing":
+                        self.state = "idle"
 
     def toggle(self, target: str = "focus") -> str:
         return self.stop_dictation() if self.state == "recording" else self.start_dictation(target)
 
-    def _process(self, pcm: bytes) -> None:
+    def _process(self, pcm: bytes, target: str = "focus") -> None:
         rate = self.cfg["audio"]["sample_rate"]
         try:
             if not pcm:
@@ -217,7 +238,7 @@ class Controller:
             self.confidence = result.confidence
             doubt = is_doubtful(result.confidence, float(self.cfg["stt"].get("doubt_below", 0.5)))
             log.info("confidence %s%s", result.confidence, " (doubtful)" if doubt else "")
-            if self._target == "clipboard":
+            if target == "clipboard":
                 inject.copy(text)
                 method = "clipboard"
                 self._notify(t("copied", self.ui))
@@ -240,8 +261,6 @@ class Controller:
         except Exception as exc:  # keep the daemon alive whatever happens
             log.exception("unexpected error")
             self._error(repr(exc))
-        finally:
-            self.state = "idle"
 
     # ----------------------------------------------------------- language --
     def set_language(self, lang: str | None = None) -> str:
@@ -318,6 +337,54 @@ class Controller:
             self.state = "idle"
         self._notify(t("meeting_stopped", self.ui, path=path), "normal")
         return str(path)
+
+    # ------------------------------------------------- switch while recording --
+    def switch_to_meeting(self, title: str = "") -> str:
+        """Dictation -> meeting without losing a word: what you said so far becomes the
+        first seconds of the meeting (Giorgio, 17/12/2026)."""
+        with self._lock:
+            if self.meeting is not None:
+                return str(self.meeting.path)
+            if self.state != "recording" or self.recorder is None:
+                return self.state
+            pcm = self.recorder.stop()
+            self.state = "idle"
+            self._refresh_vocab()
+            session = MeetingSession(self.cfg, self.backend, title, on_error=self._error, vocab=self.vocab)
+            try:
+                path = session.start(lead_in=pcm)
+            except audio.AudioError as exc:
+                self._error(str(exc))
+                return "error"
+            self.meeting = session
+            self.state = "meeting"
+            self._quiet_since = None
+        log.info("dictation switched to a meeting (%.1f s carried over)",
+                 audio.duration(pcm, self.cfg["audio"]["sample_rate"]))
+        self._notify(t("meeting_started", self.ui, path=path), "normal")
+        return str(path)
+
+    def switch_to_dictation(self, target: str = "clipboard") -> str:
+        """Meeting -> dictation: the meeting is closed and its notes are written in the
+        background, while the dictation starts at once."""
+        with self._lock:
+            session, self.meeting = self.meeting, None
+            if session is None:
+                return self.state
+            session.stop_recording()
+            self.state = "idle"
+        result = self.start_dictation(target)
+
+        def finish():
+            try:
+                path = session.stop()
+                self.last_notes = str(path)
+                self.last_notes_preview = session.preview(final=True)
+                self._notify(t("meeting_stopped", self.ui, path=path), "normal")
+            except Exception:  # noqa: BLE001 - the dictation goes on whatever happens
+                log.exception("meeting not finished after the switch")
+        threading.Thread(target=finish, daemon=True).start()
+        return result
 
     # ------------------------------------------------------------- status --
     def face(self) -> str:
@@ -403,6 +470,7 @@ class Controller:
             "last_text": self.last_text,
             "last_error": self.last_error,
             "notes_dir": str(config.notes_dir(self.cfg)),
+            "queued": self._pending,                 # dictations still being transcribed
         }
 
     def handle(self, request: dict) -> dict:
@@ -418,6 +486,8 @@ class Controller:
             "meeting-start": lambda: self.meeting_start(arg or ""),
             "meeting-stop": lambda: self.meeting_stop(),
             "meeting-toggle": lambda: self.meeting_stop() if self.meeting else self.meeting_start(arg or ""),
+            "switch-meeting": lambda: self.switch_to_meeting(arg or ""),
+            "switch-dictation": lambda: self.switch_to_dictation(arg or "clipboard"),
             "paste-last": lambda: self.injector.paste_last(),
             "status": lambda: self.status(),
             "ping": lambda: "pong",

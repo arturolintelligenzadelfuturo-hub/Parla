@@ -186,10 +186,10 @@ def cmd_gui(_args) -> int:
     return gui_main()
 
 
-def cmd_overlay(_args) -> int:
-    from .overlay import main as overlay_main
+def cmd_badge(_args) -> int:
+    from .badge import main as badge_main
 
-    return overlay_main()
+    return badge_main()
 
 
 def cmd_setup_local(args) -> int:
@@ -275,7 +275,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("doctor", help="check the system setup").set_defaults(func=cmd_doctor)
     sub.add_parser("gui", help="open the Parlà window").set_defaults(func=cmd_gui)
-    sub.add_parser("overlay", help="show the sound-wave indicator while recording").set_defaults(func=cmd_overlay)
+    sub.add_parser("badge", help="the listening logo while the window is hidden (started by the service)"
+                   ).set_defaults(func=cmd_badge)
 
     sl = sub.add_parser("setup-local", help="install the offline speech engines (Parakeet and Whisper)")
     sl.add_argument("--model", default="parakeet-v3",

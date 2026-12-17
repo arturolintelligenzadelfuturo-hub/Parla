@@ -9,8 +9,6 @@ language = "it"
 ui_language = "it"
 # Link opened by the "Buy me a coffee" button (PayPal donation).
 donate_url = "https://paypal.me/ArturoDelFuturo"
-# Floating sound-wave indicator while you dictate (the wave also moves inside the logo button).
-overlay = true
 # Send desktop notifications (notify-send).
 notifications = true
 

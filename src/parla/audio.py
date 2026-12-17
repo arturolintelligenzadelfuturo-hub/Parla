@@ -153,7 +153,7 @@ class Recorder:
         self._buffer = bytearray()
         self._pending = bytearray()
         self._lock = threading.Lock()
-        self.level = 0.0          # live loudness 0..1, for the sound-wave overlay
+        self.level = 0.0          # live loudness 0..1, for the bars around the logo
         self.history: collections.deque = collections.deque(maxlen=7)   # (rms, peak) of ~0.9 s
 
     @property

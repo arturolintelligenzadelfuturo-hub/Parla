@@ -207,8 +207,15 @@ def test_logo_button_dictates_or_records_by_mode(monkeypatch, tmp_path):
                      "level": 0.1, "face": "weak", "meeting": None})
     assert app._listen_colour() == gui.C["weak"]         # weak voice: yellow
     assert gui.MOOD_RING["silent"] == gui.MOOD_RING["loud"] == gui.C["rec"]   # nothing heard / bad audio: red
-    app.choose_mode("dictate")                           # not while recording
-    assert app.mode == "meeting" and app.flash
+    app.choose_mode("dictate")                           # a dictation is already running: just the mode
+    assert app.mode == "dictate" and not any(c.startswith("switch") for c, _ in sent)
+    app.choose_mode("meeting")                           # dictating -> the dictation becomes the meeting
+    assert sent[-1] == ("switch-meeting", "") and app.mode == "meeting" and app.flash
+    app.show_status({"version": gui.__version__, "state": "meeting", "language": "it", "model": "parakeet-v3",
+                     "engine": "ready", "meeting": "/tmp/n.md"})
+    app.choose_mode("dictate")                           # meeting -> notes saved, dictation starts
+    assert sent[-1] == ("switch-dictation", "clipboard") and app.mode == "dictate"
+    app.choose_mode("meeting")
     app.show_status({"version": gui.__version__, "state": "idle", "language": "it", "model": "parakeet-v3", "engine": "ready",
                      "meeting": None, "last_text": "ok"})
     assert app.ring == ""
@@ -529,48 +536,27 @@ def test_parakeet_confidence_scale():
     assert stt.parakeet_confidence([math.log(0.6)] * 5) == 0.0
 
 
-# --- 0.15.0: the small floating indicator follows the new look and is no duplicate -------------
+# --- 0.15.0: no floating indicator any more (Giorgio: only the new window) ---------------------
 
-def test_overlay_colours_follow_giorgio_rule():
-    from parla import overlay
-    assert overlay.mood_group("good") == overlay.mood_group("listening") == overlay.mood_group("") == "good"
-    assert overlay.mood_group("weak") == "weak"
-    assert overlay.mood_group("silent") == overlay.mood_group("loud") == "bad"
-    assert overlay.MOOD_WAVE["good"][1] == "#40d2e3" and overlay.BG == "#0a1020"
-
-
-def test_overlay_no_old_face():
+def test_no_floating_indicator_left():
+    import importlib.util
     import inspect
-    from parla import overlay
-    src = inspect.getsource(overlay)
-    assert "face.draw" not in src and "import face" not in src
+    from parla import cli, daemon, gui
+    assert importlib.util.find_spec("parla.overlay") is None
+    assert "overlay" not in inspect.getsource(daemon) and "overlay" not in inspect.getsource(cli)
 
-
-def test_overlay_hides_while_window_is_on_screen(monkeypatch):
-    from parla import overlay
-    o = overlay.Overlay.__new__(overlay.Overlay)
-    calls = []
-    o.root = type("R", (), {"deiconify": lambda s: calls.append("show"), "withdraw": lambda s: calls.append("hide"),
-                            "attributes": lambda s, *a: None, "winfo_pointerxy": lambda s: (10, 10),
-                            "winfo_screenwidth": lambda s: 1920, "winfo_screenheight": lambda s: 1080,
-                            "geometry": lambda s, g: calls.append(g)})()
-    o.shown, o.window, o.mons, o.pos = True, None, [(0, 0, 1920, 1080, True)], (0, 0)
-    monkeypatch.setattr(overlay, "read_window_file", lambda: (100, 100, 488, 640))
-    o.follow()
-    assert calls[-1] == "hide"
-    monkeypatch.setattr(overlay, "read_window_file", lambda: None)   # window minimised
-    o.follow()
-    assert "show" in calls and any(str(c).startswith("+") for c in calls)
-
-
-def test_overlay_ignores_a_window_file_left_by_a_crash(monkeypatch, tmp_path):
+def test_listening_logo_shows_only_when_window_hidden(monkeypatch, tmp_path):
     import os
     import time
-    from parla import gui, overlay
-    f = tmp_path / "window.pos"
-    f.write_text("100 100 488 640\n")
-    monkeypatch.setattr(gui, "window_file", lambda: f)
-    assert overlay.read_window_file() == (100, 100, 488, 640)
-    old = time.time() - overlay.WINDOW_FRESH_S - 2
+    from parla import badge
+    f = tmp_path / "window.visible"
+    monkeypatch.setattr(badge, "window_file", lambda: f)
+    assert not badge.window_on_screen()          # no window: the floating logo shows
+    f.touch()
+    assert badge.window_on_screen()              # window on screen: hidden, no duplicate
+    old = time.time() - badge.WINDOW_FRESH_S - 2
     os.utime(f, (old, old))
-    assert overlay.read_window_file() is None
+    assert not badge.window_on_screen()          # left by a crash: ignored
+    assert badge.place(1920, 1080)[0] == (1920 - badge.SIZE) // 2
+    assert badge.place(3840, 1080)[0] < 1920      # two screens: on the first one
+    assert badge.bar_colour("weak") == "#f7c948" and badge.bar_colour("silent") == "#ff4d5e"

@@ -503,7 +503,9 @@ class MeetingSession:
         self._offset += audio.duration(piece, self.rate)
         self._queue.put((start, piece, tracks))
 
-    def start(self) -> Path:
+    def start(self, lead_in: bytes = b"") -> Path:
+        """Start recording. ``lead_in``: audio already recorded (a dictation switched to a
+        meeting): it becomes the first seconds of the meeting."""
         a = self.cfg["audio"]
         m = self.cfg["meeting"]
         chunk = float(m.get("chunk_seconds", 30))
@@ -525,14 +527,23 @@ class MeetingSession:
             self._wav.setframerate(self.rate)
         self._write_live()
         self._worker.start()
-        self._t0 = time.monotonic()
+        lead = audio.duration(lead_in, self.rate) if lead_in else 0.0
+        self._t0 = time.monotonic() - lead
+        if lead_in:
+            if self._wav is not None:
+                self._wav.writeframes(lead_in)
+            self._enqueue(lead_in)
         self._recorder.start()
         if isinstance(self._recorder, audio.MixRecorder):
             log.info("meeting: recording microphone=%s, outputs=%s", self._recorder.use_mic,
                      ", ".join(self._recorder.system_sources) or "none")
         return self.path
 
-    def stop(self) -> Path:
+    def stop_recording(self) -> float:
+        """Stop the microphone and queue what is left (quick); returns the meeting length.
+        The transcription and the summary are finished by stop()."""
+        if getattr(self, "_stopped_at", None) is not None:
+            return self._stopped_at
         if self._recorder:
             self._recorder.stop()
             if isinstance(self._recorder, audio.MixRecorder):
@@ -543,11 +554,16 @@ class MeetingSession:
         got = self._tracks.feed(b"", b"", b"", final=True)
         if got:
             self._enqueue(got[0], got[1:])
+        self._stopped_at = time.monotonic() - self._t0
+        return self._stopped_at
+
+    def stop(self) -> Path:
+        duration = self.stop_recording()
         self._queue.put(None)
         self._worker.join()
         if self._wav is not None:
             self._wav.close()
-        return self.finish(time.monotonic() - self._t0)
+        return self.finish(duration)
 
     def finish(self, duration_s: float) -> Path:
         lang = self.lang if self.lang != "auto" else (self.detected_lang or "it")

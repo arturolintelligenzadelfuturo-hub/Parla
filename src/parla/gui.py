@@ -11,8 +11,6 @@ Everything else is in the ⋯ menu. At the bottom, the round ARTURO badge and
 
 The window talks to the background service through its socket and starts it if
 needed. Actions run in worker threads; Tk is only touched from the main thread.
-The window writes its position to the runtime folder so the sound-wave overlay
-can appear just below it (and not between two screens).
 """
 
 from __future__ import annotations
@@ -230,6 +228,12 @@ LABELS = {
     "hint_meeting_rec": {"it": "Premi il logo per terminare e salvare le note.",
                          "fr": "Clique sur le logo pour terminer et enregistrer les notes.",
                          "en": "Click the logo to stop and save the notes."},
+    "switched_meeting": {"it": "Passo a Riunione: quello che hai detto finora è l'inizio della riunione",
+                         "fr": "Je passe en Réunion : ce que tu as dit devient le début de la réunion",
+                         "en": "Switched to Meeting: what you said so far starts the meeting"},
+    "switched_dictation": {"it": "Passo a Dettatura: salvo le note della riunione",
+                           "fr": "Je passe en Dictée : j'enregistre les notes de la réunion",
+                           "en": "Switched to Dictation: saving the meeting notes"},
     "mode_busy": {"it": "Prima ferma la registrazione in corso", "fr": "Arrête d'abord l'enregistrement en cours",
                   "en": "Stop the current recording first"},
     "mood_silent": {"it": "Non sento niente: controlla il microfono", "fr": "Je n'entends rien : vérifie le micro",
@@ -368,11 +372,6 @@ def wave_points(amplitude: float, phase: float = 0.0, step: int = 3) -> list[tup
 def level_amplitude(level: float) -> float:
     """Microphone level (RMS 0..1) -> wave amplitude in logo px: lively for normal speech."""
     return 10.0 + 56.0 * min(1.0, max(0.0, level) / 0.12)
-
-
-def window_file() -> Path:
-    """Where the window position is written for the overlay."""
-    return config.runtime_dir() / "window.pos"
 
 
 def L(label_id: str, ui: str, /, **kw) -> str:
@@ -808,7 +807,6 @@ class App:
         self.model = self.cfg["stt"].get("model", "parakeet-v3")
         self.model_var = tk.StringVar(value=self.model)
         self.relabel()
-        root.bind("<Configure>", self._remember_position, add="+")
         root.protocol("WM_DELETE_WINDOW", self.close)
         threading.Thread(target=self._ensure_service, daemon=True).start()
         root.after(300, self.poll)
@@ -1049,12 +1047,22 @@ class App:
             self.run("toggle", "clipboard")
 
     def choose_mode(self, mode: str) -> None:
+        """Dettatura | Riunione. While recording it switches without losing audio:
+        a dictation becomes the start of a meeting; a meeting is saved and a dictation starts."""
         if mode == self.mode:
             return
-        if self._live() == "rec":
+        st = self.status or {}
+        if st.get("state") in ("transcribing", "summarising"):
             self._flash(L("mode_busy", self.ui), 4000)
             return
+        if st.get("state") == "recording" and not st.get("meeting") and mode == "meeting":
+            self.run("switch-meeting", "")
+            self._flash(L("switched_meeting", self.ui), 5000)
+        elif st.get("meeting") and mode == "dictate":
+            self.run("switch-dictation", "clipboard")
+            self._flash(L("switched_dictation", self.ui), 5000)
         self.mode = mode
+        self._mode_set_at = time.monotonic()
         self.relabel()
 
     # ---------------------------------------------------------------- menus --
@@ -1107,37 +1115,22 @@ class App:
         self._popup(self.build_menu(), self.menu_btn)
 
     # ------------------------------------------------------------- position --
-    def _remember_position(self, _event=None) -> None:
-        """Tell the overlay where the window is (it shows up just below it)."""
-        if getattr(self, "_pos_job", None):
-            return
-
-        def write():
-            self._pos_job = None
-            self._write_position()
-        self._pos_job = self.root.after(150, write)
-
-    def _write_position(self) -> None:
-        """Write the window geometry when it changed (also checked every poll, because
-        some window managers do not send an event at the end of a drag)."""
-        r = self.root
+    def _heartbeat(self) -> None:
+        """While the window is on screen, keep a fresh file: the floating listening logo
+        (badge.py) then stays hidden. Minimised or closed: no file, the logo shows up."""
+        from .badge import window_file
         try:
+            r = self.root
             if r.state() in ("iconic", "withdrawn") or not r.winfo_viewable():
-                # minimised: no file, so the small floating indicator shows up instead
                 window_file().unlink(missing_ok=True)
-                self._last_pos = None
-                return
-            pos = f"{r.winfo_rootx()} {r.winfo_rooty()} {r.winfo_width()} {r.winfo_height()}\n"
-            if pos != getattr(self, "_last_pos", None) or not window_file().exists():
-                window_file().write_text(pos)
-                self._last_pos = pos
             else:
-                os.utime(window_file())      # "still here": a file left by a crash soon looks old
+                window_file().touch()
         except (OSError, self.tk.TclError):
             pass
 
     def close(self) -> None:
         try:
+            from .badge import window_file
             window_file().unlink(missing_ok=True)
         except OSError:
             pass
@@ -1321,7 +1314,7 @@ class App:
         if not self.busy:
             self.busy = True
             threading.Thread(target=self._fetch_status, daemon=True).start()
-        self._write_position()
+        self._heartbeat()
         self.root.after(150 if self._live() == "rec" else 700, self.poll)   # the wave follows the voice
 
     def _steady_mood(self, st: dict) -> str:
@@ -1398,8 +1391,14 @@ class App:
             self._show_progress(None)
             return
         state = st.get("state", "idle")
-        if st.get("meeting") and self.mode != "meeting":      # a meeting started from elsewhere
+        recent = time.monotonic() - getattr(self, "_mode_set_at", 0.0) < 2.0   # a switch on its way
+        if st.get("meeting") and self.mode != "meeting" and not recent:      # a meeting started from elsewhere
             self.mode = "meeting"
+            self.relabel()
+            return
+        if (state == "recording" and not st.get("meeting") and self.mode == "meeting"
+                and not recent):                                              # dictation started from elsewhere
+            self.mode = "dictate"
             self.relabel()
             return
         label = self._steady_label("meeting" if st.get("meeting") and state == "idle" else state)

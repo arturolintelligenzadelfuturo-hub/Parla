@@ -22,6 +22,11 @@ New window (variant B)
   Aggiornamenti and Offrimi un caffè.
 - At the bottom, the round ARTURO badge and "Powered by ARTURO Project Studio" open the credits;
   the credits show the whole ARTURO artwork without the image generator's mark.
+- Raised look: rounded buttons that stand out of the window with a soft shadow and a lit top edge
+  (lighter on hover, pressed in on click), the Dettatura | Riunione switch and the text box sunk into
+  the window, the lit half of the switch sliding to the chosen mode, a shadow under the logo and a
+  glowing border around it while it listens. Drawn as images (data/ui, tools/make_reload.py): no new
+  dependency, still plain Tk.
 - App icon and button made from Giorgio's SVG logo (assets/, tools/make_reload.py).
 
 ## 0.14.4 — 2026-12-05

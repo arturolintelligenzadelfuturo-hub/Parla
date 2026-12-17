@@ -499,3 +499,31 @@ def test_one_writer_for_the_row_under_the_status():
     from parla import gui
     src = inspect.getsource(_gui_cls().show_status)
     assert 'live == "rec" and not self.flash' in src
+
+
+# ---- comparison with 0.14.4: long dictations in pieces, confidence back ----
+
+def test_long_audio_is_cut_at_quiet_points():
+    import numpy as np
+    rate = 16000
+    t = np.arange(rate * 130) / rate
+    x = (0.1 * np.sin(2 * np.pi * 200 * t)).astype(np.float32)
+    for q in (25.0, 52.0, 80.0, 111.0):            # short pauses
+        x[int(q * rate):int((q + 0.3) * rate)] = 0
+    cuts = stt.split_points(x, rate)
+    assert cuts and all(abs(c / rate - q - 0.15) < 0.2 for c, q in zip(cuts, (25.0, 52.0, 80.0)))
+    pieces = np.diff([0, *cuts, len(x)]) / rate
+    assert pieces.max() <= stt.PIECE_SECONDS + stt.PIECE_MIN_SECONDS / 2 + 0.1
+
+
+def test_short_audio_stays_one_piece():
+    import numpy as np
+    assert stt.split_points(np.zeros(16000 * 45, np.float32)) == []
+
+
+def test_parakeet_confidence_scale():
+    import math
+    assert stt.parakeet_confidence([]) is None
+    assert stt.parakeet_confidence([math.log(0.98)] * 5) > 0.85
+    assert stt.parakeet_confidence([math.log(0.9)] * 5) == 0.5
+    assert stt.parakeet_confidence([math.log(0.6)] * 5) == 0.0

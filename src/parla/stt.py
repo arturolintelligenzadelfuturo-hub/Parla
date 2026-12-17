@@ -536,6 +536,47 @@ def words_to_segments(words, max_gap: float = 1.2, max_len: float = 20.0) -> lis
     return segs
 
 
+# Parakeet looks at the whole recording at once: memory and time grow much faster than the
+# length (a 5-minute dictation took 4 GB). Longer audio is cut at quiet points into pieces
+# of 20-30 s (the last one up to 40 s), as Whisper does with its 30-second windows.
+PIECE_SECONDS = 30.0
+PIECE_MIN_SECONDS = 20.0
+
+
+def split_points(samples, rate: int = 16000, piece: float = PIECE_SECONDS,
+                 shortest: float = PIECE_MIN_SECONDS, window: float = 0.1) -> list[int]:
+    """Sample offsets where long audio is cut: the quietest 0.1 s between ``shortest`` and
+    ``piece`` seconds after the previous cut. [] when the audio fits in one piece."""
+    import numpy as np
+
+    n, size, low, win = len(samples), int(piece * rate), int(shortest * rate), int(window * rate)
+    if n <= size + low:          # up to ~50 s: one piece (no cut in the middle of a sentence)
+        return []
+    cuts, start = [], 0
+    while n - start > size + low // 2:
+        seg = np.asarray(samples[start + low:start + size], dtype=np.float32)
+        frames = len(seg) // win
+        energy = (seg[:frames * win].reshape(frames, win) ** 2).sum(axis=1)
+        cut = start + low + int(energy.argmin()) * win + win // 2
+        cuts.append(cut)
+        start = cut
+    return cuts
+
+
+def parakeet_confidence(log_probs) -> float | None:
+    """0..1 from Parakeet's token log-probabilities, on the scale of Whisper's confidence.
+
+    The mean token probability is about 0.97 on clear speech and 0.55-0.83 when words are
+    wrong (FLEURS test, with noise); 0.9 maps to 0.5, the "doubt" threshold of the face."""
+    import math
+
+    lp = [float(x) for x in (log_probs or [])]
+    if not lp:
+        return None
+    mean = math.exp(sum(lp) / len(lp))
+    return round(min(1.0, max(0.0, (mean - 0.8) / 0.2)), 3)
+
+
 class ParakeetBackend(Backend):
     """Local transcription with Parakeet TDT 0.6B v3 through sherpa-onnx, on the CPU.
 
@@ -581,17 +622,25 @@ class ParakeetBackend(Backend):
         samples = wav_to_float32(wav)
         if not len(samples):
             return Result(text="", language=None if language == "auto" else language)
-        with self._lock:                   # one stream at a time per recognizer
-            stream = rec.create_stream()
-            stream.accept_waveform(16000, samples)
-            rec.decode_stream(stream)
-            res = stream.result
-        text = " ".join((res.text or "").split())
+        bounds = [0, *split_points(samples), len(samples)]
+        texts, word_list, log_probs = [], [], []
+        for a, b in zip(bounds, bounds[1:]):
+            with self._lock:               # one stream at a time per recognizer
+                stream = rec.create_stream()
+                stream.accept_waveform(16000, samples[a:b])
+                rec.decode_stream(stream)
+                res = stream.result
+            texts.append(" ".join((res.text or "").split()))
+            off = a / 16000
+            word_list += [(s + off, e + off, w) for s, e, w in tokens_to_words(
+                list(getattr(res, "tokens", []) or []), list(getattr(res, "timestamps", []) or []),
+                (b - a) / 16000)]
+            log_probs += list(getattr(res, "ys_log_probs", []) or [])
+        text = " ".join(t for t in texts if t)
         end = len(samples) / 16000
-        word_list = tokens_to_words(list(getattr(res, "tokens", []) or []),
-                                    list(getattr(res, "timestamps", []) or []), end)
         segs = words_to_segments(word_list) if word_list else ([(0.0, end, text)] if text else [])
         return Result(text=text, language=None if language == "auto" else language,
+                      confidence=parakeet_confidence(log_probs),
                       words=word_list if words else None, segments=segs)
 
 

@@ -105,8 +105,22 @@ def peak(pcm: bytes) -> float:
     return max(max(samples), -min(samples)) / 32768.0
 
 
+VOICE_FRAME_BYTES = 4096     # ~0.13 s at 16 kHz: the block the face (face.classify_voice) looks at
+VOICE_MIN_FRAMES = 3         # ~0.4 s above the threshold counts as something said
+
+
 def is_silence(pcm: bytes, threshold: float = 0.006) -> bool:
-    return rms(pcm) < threshold
+    """True when nothing in ``pcm`` is loud enough to be speech.
+
+    Judged on short frames, as the face does, not on the average of the whole piece:
+    a 30 s meeting chunk where you speak softly for a few seconds has a low average
+    and was thrown away (the notes, and the "last meeting" box, stayed empty)."""
+    frames = [pcm[i:i + VOICE_FRAME_BYTES] for i in range(0, len(pcm), VOICE_FRAME_BYTES)]
+    frames = [f for f in frames if len(f) >= 2]
+    if not frames:
+        return True
+    loud = sum(1 for f in frames if rms(f) >= threshold)
+    return loud < min(VOICE_MIN_FRAMES, len(frames))
 
 
 class Recorder:

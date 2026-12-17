@@ -354,3 +354,34 @@ def test_mix_recorder_out_level():
     b = type("R", (), {"level": 0.5})()
     m.sources = {"mic": audio._Source("mic", mic), "a": audio._Source("a", a), "b": audio._Source("b", b)}
     assert m.out_level() == 0.5
+
+
+# ---- independent review: soft speech in a long meeting chunk is not thrown away ----
+
+def _tone(seconds: float, amp: float, rate: int = 16000) -> bytes:
+    import array as _array
+    import math as _math
+    n = int(seconds * rate)
+    return _array.array("h", (int(amp * 32767 * _math.sin(2 * _math.pi * 220 * i / rate))
+                               for i in range(n))).tobytes()
+
+
+def test_soft_speech_in_a_30s_chunk_is_not_silence():
+    from parla import audio
+    quiet = b"\0" * (16000 * 2 * 27)
+    chunk = quiet + _tone(3, 0.015)          # 3 s of soft voice (yellow light) in 30 s
+    assert audio.rms(chunk) < 0.006            # the old whole-chunk average called this silence
+    assert not audio.is_silence(chunk)
+
+
+def test_silence_and_a_single_click_stay_silence():
+    from parla import audio
+    assert audio.is_silence(b"")
+    assert audio.is_silence(b"\0" * 32000)
+    click = b"\0" * 16000 + _tone(0.05, 0.5) + b"\0" * 16000
+    assert audio.is_silence(click)
+
+
+def test_short_loud_piece_is_not_silence():
+    from parla import audio
+    assert not audio.is_silence(_tone(0.2, 0.1))

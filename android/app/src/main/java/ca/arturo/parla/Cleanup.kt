@@ -20,7 +20,7 @@ object Cleanup {
     private val UNICODE_FLAG = if (System.getProperty("java.vm.name").orEmpty().contains("Dalvik", true)) "" else "(?U)"
 
     /** Regex with Python 3 semantics: Unicode \w \d \s \b, optionally case-insensitive. */
-    private fun rx(pattern: String, ignoreCase: Boolean = false): Regex =
+    internal fun rx(pattern: String, ignoreCase: Boolean = false): Regex =
         if (ignoreCase) Regex(UNICODE_FLAG + pattern, RegexOption.IGNORE_CASE) else Regex(UNICODE_FLAG + pattern)
 
     private val FILLERS = mapOf(

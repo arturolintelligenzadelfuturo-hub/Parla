@@ -156,6 +156,18 @@ class WorkService : Service() {
                 .append(SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).format(Date(start))).append("\n")
             append("- **").append(I18n.t("duration", ui)).append(":** ").append("%d:%02d".format(minutes, secs)).append("\n")
             append("- **").append(I18n.t("language", ui)).append(":** ").append(langName).append("\n\n")
+            // Summary first, as on the desktop: the transcript lines without their [mm:ss] marks.
+            val pieces = transcript.lines().map { it.replace(Regex("^\\[\\d+:\\d+\\] "), "") }.filter { it.isNotBlank() }
+            val sum = Summary.extractive(pieces, lang)
+            fun section(key: String, items: List<String>) {
+                append("## ").append(I18n.t(key, ui)).append("\n\n")
+                if (items.isEmpty()) append("_").append(I18n.t("none", ui)).append("_\n\n")
+                else { items.forEach { append("- ").append(it).append("\n") }; append("\n") }
+            }
+            section("summary", sum.summary)
+            append(I18n.t("auto_summary_note", ui)).append("\n\n")
+            section("decisions", sum.decisions)
+            section("actions", sum.actions)
             append("## ").append(I18n.t("transcript", ui).lowercase().replaceFirstChar { it.uppercase() }).append("\n\n")
             append(transcript.ifBlank { "—\n" })
         }

@@ -85,6 +85,14 @@ object I18n {
         "date" to tr("Data", "Date", "Date"),
         "duration" to tr("Durata", "Durée", "Duration"),
         "language" to tr("Lingua", "Langue", "Language"),
+        "summary" to tr("Riassunto", "Résumé", "Summary"),
+        "decisions" to tr("Decisioni", "Décisions", "Decisions"),
+        "actions" to tr("Azioni da fare", "Actions à mener", "Action items"),
+        "none" to tr("Nessuna rilevata", "Aucune détectée", "None detected"),
+        "auto_summary_note" to tr(
+            "_Riassunto semplice automatico, fatto sul telefono senza internet._",
+            "_Résumé simple automatique, fait sur le téléphone sans internet._",
+            "_Simple automatic summary, made on the phone without internet._"),
         "error" to tr("Errore", "Erreur", "Error"),
     )
 

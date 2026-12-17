@@ -60,6 +60,7 @@ class MainActivity : Activity(), Dictation.Listener {
     private val workListener: () -> Unit = { refresh() }
     private var meetingTicker: Runnable? = null
     private var flash: String? = null
+    private var shownNote: File? = null
 
     private fun dp(v: Float) = Ui.dp(this, v)
     private fun t(id: String, vararg a: Pair<String, Any>) = Parla.t(this, id, *a)
@@ -328,7 +329,10 @@ class MainActivity : Activity(), Dictation.Listener {
                 status.text = flash ?: t("ready")
                 hint.text = t(if (meetingMode) "hint_meeting" else "hint_dictation")
                 if (meetingMode) {
-                    Work.lastNote?.let { status.text = t("meeting_saved", "name" to it.nameWithoutExtension) }
+                    Work.lastNote?.let {
+                        status.text = t("meeting_saved", "name" to it.nameWithoutExtension)
+                        if (it != shownNote && hasWindowFocus()) { shownNote = it; showNote(it) }   // open the notes once, when ready
+                    }
                     if (Work.transcript.isNotEmpty()) box.setText(Work.transcript)
                 }
             }

@@ -1,6 +1,6 @@
 """Parlà window, 0.15 "Reload": black, linear, six controls in sight.
 
-Variant B chosen by Giorgio: black background, the cyan of the logo's wave as the
+Variant B chosen by Giorgio: midnight-blue background, the cyan of the logo's wave as the
 only accent, the word "Parlà" at the top, the language and a ⋯ menu beside it,
 a Dettatura | Riunione selector and one big button, which is the Parlà logo
 itself. While you speak, the wave inside the logo's P moves with your voice and
@@ -242,8 +242,8 @@ COMPONENTS = (
 DOC_DIR = Path("/usr/share/doc/parla")
 
 C = {   # variant B
-    "bg": "#0e0e10", "panel": "#19191d", "line": "#34343b", "ink": "#f4f4f5", "muted": "#a1a1aa",
-    "accent": "#40d2e3", "accent_ink": "#0e0e10", "hover": "#24242a", "well": "#141417",
+    "bg": "#0a1020", "panel": "#141c30", "line": "#2a3754", "ink": "#f4f4f5", "muted": "#9fb0cf",
+    "accent": "#40d2e3", "accent_ink": "#0e0e10", "hover": "#1c2640", "well": "#0d1424",
     "rec": "#ff4d5e", "weak": "#f5a524", "gold": "#e0b04a",
     "arturo": "#e0b04a",   # golden ARTURO writing
 }

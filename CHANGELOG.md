@@ -14,7 +14,7 @@ Speech engine
   recognise help only with Whisper. Parakeet recognises the language by itself.
 
 New window (variant B)
-- Black background, the cyan of the logo's wave as the only accent, "Parlà" at the top.
+- Midnight-blue background, the cyan of the logo's wave as the only accent, "Parlà" at the top.
 - Six controls in sight: language, ⋯ menu, Dettatura | Riunione, the big button, Copia, Note, Vocabolario.
 - The big button is the Parlà logo. While you speak, the wave inside the P moves with your voice and a
   border lights up around it: cyan = clear voice, orange = weak, red = too loud.

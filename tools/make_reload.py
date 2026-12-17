@@ -108,7 +108,7 @@ def raised(w, h, r, top, bottom, edge="#5a5a64", drop=(3, 150, 5), outline="#050
     return Image.alpha_composite(ol, img)
 
 
-def sunken(w, h, r, fill="#141417"):
+def sunken(w, h, r, fill="#0d1424"):
     """A panel pressed into the window: dark inner shadow on top, light lip at the bottom."""
     W, H = w + 2 * SHADOW, h + 2 * SHADOW
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
@@ -143,11 +143,11 @@ def ImageChops_mul(a, b):
 def window_bg(size=WIN_SIZE):
     """Black with a faint light from the top, like a dark brushed panel."""
     w, h = size
-    img = _vgrad(size, "#1a1a1e", "#09090b")
+    img = _vgrad(size, "#15203a", "#060a14")
     glow = Image.new("L", size, 0)
     ImageDraw.Draw(glow).ellipse((-w * 0.3, -h * 0.45, w * 1.3, h * 0.55), fill=60)
     glow = glow.filter(ImageFilter.GaussianBlur(60))
-    return Image.composite(Image.new("RGB", size, (40, 40, 46)), img, glow)
+    return Image.composite(Image.new("RGB", size, (30, 44, 78)), img, glow)
 
 
 def logo_shadow(px=LOGO_SHADOW):
@@ -158,7 +158,7 @@ def logo_shadow(px=LOGO_SHADOW):
     return sh.filter(ImageFilter.GaussianBlur(9))
 
 
-RING_COLOURS = {"accent": "#40d2e3", "weak": "#f5a524", "rec": "#ff4d5e", "muted": "#a1a1aa", "line": "#34343b"}
+RING_COLOURS = {"accent": "#40d2e3", "weak": "#f5a524", "rec": "#ff4d5e", "muted": "#a1a1aa", "line": "#2a3754"}
 RING_PAD = 16            # must match gui.RING_PAD
 
 
@@ -181,9 +181,9 @@ def make_ui() -> None:
     window_bg().save(ui / "sfondo.png", optimize=True)
     logo_shadow().save(ui / "logo-ombra.png", optimize=True)
     looks = {   # state: (top, bottom, edge, drop)
-        "normal": ("#2e2e35", "#1a1a1f", "#6a6a75", (3, 170, 5)),
-        "hover": ("#383840", "#202026", "#8a8a96", (4, 190, 6)),
-        "pressed": ("#16161a", "#24242a", "#2a2a30", (1, 90, 2)),
+        "normal": ("#25324f", "#141c30", "#5d6f96", (3, 170, 5)),
+        "hover": ("#2e3d5f", "#19233a", "#7f93bd", (4, 190, 6)),
+        "pressed": ("#0f1526", "#1c2640", "#26324a", (1, 90, 2)),
     }
     for name, (w, h) in BUTTONS.items():
         for state, (top, bottom, edge, drop) in looks.items():

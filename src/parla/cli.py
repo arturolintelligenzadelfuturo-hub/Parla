@@ -153,7 +153,8 @@ def cmd_doctor(_args) -> int:
         url = cfg["stt"]["server_url"]
         base = url.split("/v1/")[0]
         try:
-            urllib.request.urlopen(base, timeout=3)
+            from .cleanup import open_url
+            open_url(base, 3).close()
             reachable = True
         except urllib.error.HTTPError:
             reachable = True  # the server answered, even if with 404 on /

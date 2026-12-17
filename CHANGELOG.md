@@ -13,6 +13,17 @@ Speech engine
 - Parakeet takes no prompt: the vocabulary's automatic fixes ("wrong => right") still work, the names to
   recognise help only with Whisper. Parakeet recognises the language by itself.
 
+Update
+- After a package update the service of the previous version kept running (old engine, no Parakeet
+  download): the package now stops it, and the window restarts a service from an older Parlà by itself.
+
+Automatic updates
+- Once a day Parlà looks at the GitHub releases. A newer version is downloaded for this Linux (.deb, .rpm
+  or Arch package), checked against the SHA-256 the release publishes, and installed only when you press
+  "Installa ora" (the system asks your password; the package is checked again as root just before).
+  "Più tardi" and "Salta questa versione" are there too; never during a dictation or a meeting.
+  Turn it off from the ⋯ menu (Aggiornamenti automatici) or with [updates] auto = false.
+
 New window (variant B)
 - Midnight-blue background, the cyan of the logo's wave as the only accent, "Parlà" at the top.
 - Six controls in sight: language, ⋯ menu, Dettatura | Riunione, the big button, Copia, Note, Vocabolario.
@@ -20,6 +31,11 @@ New window (variant B)
   border lights up around it: cyan = clear voice, orange = weak, red = too loud.
 - The ⋯ menu holds Impostazioni, Precisione, Copia ultima nota per AI, Diagnosi, Registro, Aiuto,
   Aggiornamenti and Offrimi un caffè.
+- While you record a meeting, the bars around the logo follow your voice and the call's audio; a pause
+  is no longer an alarm: "Non sento niente" turns red only after 20 s of silence from you and the call
+  (3 s when dictating).
+- While the engine downloads or loads, the logo gives way to the percentage inside an orange ring that
+  fills as it goes, with DOWNLOAD or CARICAMENTO under the number.
 - At the bottom, the round ARTURO badge and "Powered by ARTURO Project Studio" open the credits;
   the credits show the whole ARTURO artwork without the image generator's mark.
 - Raised look: rounded buttons that stand out of the window with a soft shadow and a lit top edge
@@ -27,6 +43,10 @@ New window (variant B)
   the window, the lit half of the switch sliding to the chosen mode, a shadow under the logo and a
   glowing border around it while it listens. Drawn as images (data/ui, tools/make_reload.py): no new
   dependency, still plain Tk.
+- While listening, the P logo stays in the middle and bars all around it follow the rhythm of the voice,
+  with the time under "Ti ascolto…". Colours: blue = voice ok, yellow = a bit low, red = nothing heard or
+  bad audio.
+- Credits and footer badge from the ARTURO Project Studio artwork, without the image generator's mark.
 - App icon and button made from Giorgio's SVG logo (assets/, tools/make_reload.py).
 
 ## 0.14.4 — 2026-12-05

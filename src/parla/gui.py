@@ -21,13 +21,15 @@ import hashlib
 import math
 import os
 import queue
+import shutil
 import subprocess
 import sys
 import threading
+import time
 from pathlib import Path
 
 from . import APP_NAME, __version__, config
-from .daemon import log_path, send, spawn_background
+from .daemon import log_path, restart_stale_service, send, spawn_background
 from .vocab import ensure_file as ensure_vocab_file
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -119,6 +121,12 @@ LABELS = {
                   "en": "Listening… sentences appear here about every 30 seconds."},
     "summarising_box": {"it": "Sto preparando il riassunto…", "fr": "Je prépare le résumé…",
                         "en": "Preparing the summary…"},
+    "meeting_empty": {"it": "Nessuna frase riconosciuta in questa riunione (audio troppo basso o muto, "
+                            "oppure il motore vocale ha dato un errore). Le note sono comunque salvate.",
+                      "fr": "Aucune phrase reconnue dans cette réunion (son trop faible ou coupé, "
+                            "ou erreur du moteur vocal). Les notes sont quand même enregistrées.",
+                      "en": "No sentence recognised in this meeting (audio too low or muted, "
+                            "or a speech engine error). The notes are saved anyway."},
     "open_notes_file": {"it": "Apri note", "fr": "Ouvrir les notes", "en": "Open notes"},
     "copy": {"it": "Copia", "fr": "Copier", "en": "Copy"},
     "copy_notes": {"it": "Copia ultima nota per AI", "fr": "Copier la dernière note pour l'IA",
@@ -130,10 +138,27 @@ LABELS = {
     "doctor": {"it": "Diagnosi", "fr": "Diagnostic", "en": "Diagnostics"},
     "log": {"it": "Log", "fr": "Journal", "en": "Log"},
     "updates": {"it": "Aggiornamenti", "fr": "Mises à jour", "en": "Updates"},
-    "tip_updates": {"it": "Controlla su GitHub se c'è una versione nuova (solo quando premi, nessun dato inviato).",
-                    "fr": "Vérifie sur GitHub s'il y a une nouvelle version (seulement quand tu cliques, aucune donnée envoyée).",
-                    "en": "Check GitHub for a newer version (only when you click, no data sent)."},
+    "tip_updates": {"it": "Controlla su GitHub se c'è una versione nuova (da solo una volta al giorno, se attivo; nessun dato tuo inviato).",
+                    "fr": "Vérifie sur GitHub s'il y a une nouvelle version (tout seul une fois par jour, si activé ; aucune donnée envoyée).",
+                    "en": "Check GitHub for a newer version (once a day by itself, if on; none of your data is sent)."},
     "upd_checking": {"it": "Controllo…", "fr": "Vérification…", "en": "Checking…"},
+    "upd_available": {"it": "C'è Parlà {v}: menu ⋯ > Aggiornamenti", "fr": "Parlà {v} est sortie : menu ⋯ > Mises à jour",
+                      "en": "Parlà {v} is out: ⋯ menu > Updates"},
+    "upd_auto": {"it": "Aggiornamenti automatici", "fr": "Mises à jour automatiques", "en": "Automatic updates"},
+    "upd_downloading": {"it": "Scarico Parlà {v}…", "fr": "Je télécharge Parlà {v}…", "en": "Downloading Parlà {v}…"},
+    "upd_ready_title": {"it": "Parlà {v} è pronta", "fr": "Parlà {v} est prête", "en": "Parlà {v} is ready"},
+    "upd_ready_body": {"it": "La nuova versione è scaricata e controllata (SHA-256).\nInstallarla adesso? Il sistema ti chiederà la password.",
+                       "fr": "La nouvelle version est téléchargée et vérifiée (SHA-256).\nL'installer maintenant ? Le système te demandera le mot de passe.",
+                       "en": "The new version is downloaded and checked (SHA-256).\nInstall it now? The system will ask for your password."},
+    "upd_install": {"it": "Installa ora", "fr": "Installer", "en": "Install now"},
+    "upd_later": {"it": "Più tardi", "fr": "Plus tard", "en": "Later"},
+    "upd_skip": {"it": "Salta questa versione", "fr": "Ignorer cette version", "en": "Skip this version"},
+    "upd_installing": {"it": "Installo l'aggiornamento…", "fr": "J'installe la mise à jour…", "en": "Installing the update…"},
+    "upd_done": {"it": "Aggiornata a {v}: riavvio Parlà…", "fr": "Mise à jour {v} faite : je relance Parlà…",
+                 "en": "Updated to {v}: restarting Parlà…"},
+    "upd_failed": {"it": "Installazione non riuscita: puoi farla dal terminale con: {cmd}",
+                   "fr": "Installation impossible : fais-la dans le terminal avec : {cmd}",
+                   "en": "Install failed: in a terminal, run: {cmd}"},
     "upd_none": {"it": "Hai già l'ultima versione ({v})", "fr": "Tu as déjà la dernière version ({v})",
                  "en": "You have the latest version ({v})"},
     "upd_new": {"it": "Nuova versione {v}: apro la pagina per scaricarla", "fr": "Nouvelle version {v} : j'ouvre la page de téléchargement",
@@ -188,6 +213,8 @@ LABELS = {
                     "fr": "Infos copiées : colle-les dans ton signalement.",
                     "en": "Info copied: paste it into your bug report."},
     # 0.15 "Reload" window
+    "pct_downloading": {"it": "DOWNLOAD", "fr": "TÉLÉCHARGEMENT", "en": "DOWNLOAD"},
+    "pct_loading": {"it": "CARICAMENTO", "fr": "CHARGEMENT", "en": "LOADING"},
     "press_stop": {"it": "premi per fermare", "fr": "clique pour arrêter", "en": "click to stop"},
     "mode_dictate": {"it": "Dettatura", "fr": "Dictée", "en": "Dictation"},
     "mode_meeting": {"it": "Riunione", "fr": "Réunion", "en": "Meeting"},
@@ -245,18 +272,50 @@ DOC_DIR = Path("/usr/share/doc/parla")
 C = {   # variant B
     "bg": "#0a1020", "panel": "#141c30", "line": "#2a3754", "ink": "#f4f4f5", "muted": "#9fb0cf",
     "accent": "#40d2e3", "accent_ink": "#0e0e10", "hover": "#1c2640", "well": "#0d1424",
-    "rec": "#ff4d5e", "weak": "#f7c948", "gold": "#e0b04a",
+    "rec": "#ff4d5e", "weak": "#f7c948", "progress": "#ff9f1c", "gold": "#e0b04a",
     "arturo": "#e0b04a",   # golden ARTURO writing
 }
 # Border around the logo while it listens, by how the voice arrives (see face.classify_voice)
 # Giorgio: blue = the voice arrives well, yellow = a bit low, red = nothing heard or bad audio
 MOOD_RING = {"good": C["accent"], "weak": C["weak"], "loud": C["rec"], "silent": C["rec"],
+             "listening": C["accent"],    # quiet for a moment: normal, not an alarm yet
              "thinking": C["muted"], "doubt": C["weak"], "": C["accent"]}
 # How the window looks while it listens (preview variants; see _draw_listen):
 #   "cerchio" - mockup A: a coloured disc with two rings that pulse, bars below that follow the voice
 #   "logo"    - the logo stays, its wave moves, glowing border, bars below
 #   "radiale" - a disc with the time inside and bars all around it, like a round equaliser
-LISTEN_STYLE = os.environ.get("PARLA_LISTEN_STYLE", "cerchio")
+#   "logo-radiale" - Giorgio's choice: the P logo stays, bars all around it follow the voice
+LISTEN_STYLE = os.environ.get("PARLA_LISTEN_STYLE", "logo-radiale")
+MOOD_SETTLE = 0.7   # a new voice mood must last this long before the window shows it
+MOOD_HOLD = 1.5     # ...and the shown one stays at least this long
+LABEL_HOLD = 1.0    # the status line ("Trascrivo…", "Pronto") stays at least this long
+AUTO_UPDATE_FIRST_MS = 30_000        # first automatic update check, after the window settled
+AUTO_UPDATE_EVERY_MS = 3600_000      # then look every hour whether a daily check is due
+LOGO_BARS = 76            # bars around the logo (logo-radiale)
+LOGO_BAR_GAP = 9          # space between the logo's edge and the bars
+LOGO_BAR_MAX = 20         # longest bar, px
+
+
+def rounded_square_path(cx: float, cy: float, half: float, radius: float, n: int):
+    """n points evenly spaced along a rounded square, each with its outward direction."""
+    straight = 2 * (half - radius)
+    arc = math.pi * radius / 2
+    total = 4 * (straight + arc)
+    out = []
+    for i in range(n):
+        d = total * i / n
+        side, d = divmod(d, straight + arc)
+        if d < straight:                        # flat part of a side
+            t = -half + radius + d
+            px, py, nx, ny = t, -half, 0.0, -1.0
+        else:                                   # rounded corner
+            a = -math.pi / 2 + (d - straight) / radius
+            px, py = half - radius + radius * math.cos(a), -half + radius + radius * math.sin(a)
+            nx, ny = math.cos(a), math.sin(a)
+        for _ in range(int(side)):             # rotate 90° clockwise per side
+            px, py, nx, ny = -py, px, -ny, nx
+        out.append((cx + px, cy + py, nx, ny))
+    return out
 BARS = 21                 # bars under the button
 RADIAL_BARS = 56
 QC_BLUE = "#003da5"
@@ -319,6 +378,21 @@ def window_file() -> Path:
 def L(label_id: str, ui: str, /, **kw) -> str:
     text = LABELS[label_id].get(ui) or LABELS[label_id]["en"]
     return text.format(**kw) if kw else text
+
+
+def installed_from_package() -> bool:
+    """True when this Parlà came from the .deb/.rpm/Arch package (not a source checkout)."""
+    here = Path(__file__).resolve()
+    return str(here).startswith(("/usr/lib/", "/usr/share/", "/opt/"))
+
+
+def log_line(text: str) -> None:
+    """One line in Parlà's log (the window has no logger of its own)."""
+    try:
+        with open(log_path(), "a", encoding="utf-8") as fh:
+            fh.write(f"{time.strftime('%Y-%m-%d %H:%M:%S')} INFO window: {text}\n")
+    except OSError:
+        pass
 
 
 def open_path(path: Path | str) -> None:
@@ -654,12 +728,28 @@ class App:
         cv.tag_bind("logo", "<Leave>", lambda _e: cv.configure(cursor=""))
 
         # Status under the button ---------------------------------------------------------
-        self.status_item = cv.create_text(cw // 2, 328, anchor="n", font=self.f_status, fill=C["ink"])
-        self.engine_item = cv.create_text(cw // 2, 356, anchor="n", font=self.f_small, fill=C["muted"],
+        self.status_item = cv.create_text(cw // 2, 336, anchor="n", font=self.f_status, fill=C["ink"])
+        self.engine_item = cv.create_text(cw // 2, 363, anchor="n", font=self.f_small, fill=C["muted"],
                                           width=W, justify="center")
         # Percentage while a model is downloaded or loaded (hidden otherwise)
-        self.pct_item = cv.create_text(x0 + W, 326, anchor="ne", font=(brand, 18, "bold"), fill=C["accent"],
+        # Download / loading: an orange ring that fills up around the percentage, where the logo is
+        pcx, pcy = cw // 2, ly + LOGO_PX // 2
+        r = 70
+        self.pct_items = [
+            cv.create_oval(pcx - r - 9, pcy - r - 9, pcx + r + 9, pcy + r + 9, fill=C["well"], outline="",
+                           state="hidden"),
+            cv.create_oval(pcx - r, pcy - r, pcx + r, pcy + r, outline=self._dim(C["progress"], 0.22), width=10,
+                           state="hidden"),
+            cv.create_arc(pcx - r, pcy - r, pcx + r, pcy + r, start=90, extent=0, style="arc",
+                          outline=self._dim(C["progress"], 0.45), width=16, state="hidden"),   # soft glow
+            cv.create_arc(pcx - r, pcy - r, pcx + r, pcy + r, start=90, extent=0, style="arc",
+                          outline=C["progress"], width=10, state="hidden"),
+        ]
+        self.pct_item = cv.create_text(pcx, pcy - 4, anchor="center", font=(brand, 30, "bold"), fill=C["ink"],
                                        state="hidden")
+        self.pct_sub = cv.create_text(pcx, pcy + 26, anchor="center", font=self.f_caps, fill=C["progress"],
+                                      state="hidden")
+        self._pct_shown = False
 
         # While listening: disc, rings, bars (hidden until a recording starts) -----------------
         self.listen_centre = (cw // 2, ly + LOGO_PX // 2)
@@ -722,6 +812,7 @@ class App:
         root.protocol("WM_DELETE_WINDOW", self.close)
         threading.Thread(target=self._ensure_service, daemon=True).start()
         root.after(300, self.poll)
+        root.after(AUTO_UPDATE_FIRST_MS, self._auto_update_tick)
 
     def _load_ui(self) -> dict:
         """The embossed images of data/ui (tools/make_reload.py); {} when missing (flat look)."""
@@ -770,7 +861,7 @@ class App:
         st = self.status or {}
         if live == "rec":
             level = float(st.get("level") or 0.0)
-            if st.get("meeting") and not level:    # meetings send no level: a calm breathing wave
+            if st.get("meeting") and not level:    # older service or nobody speaking: a calm breathing wave
                 target = 30.0 + 12.0 * math.sin(self.phase / 3)
             else:
                 target = level_amplitude(level)
@@ -784,8 +875,9 @@ class App:
         self._show_listen(live == "rec")
         if live == "rec":
             self._draw_listen()
-            if self.status and not self.flash:
-                self._set(self.engine_item, self._timer_line(self.status))
+            st_now = self.status or {}
+            if st_now and not self.flash and not (st_now.get("engine") != "ready" and st_now.get("engine_message")):
+                self._set(self.engine_item, self._timer_line(st_now))
         if not live and abs(self.amp - WAVE_IDLE) < 0.5:
             self.amp, self.phase = WAVE_IDLE, 0.0
             self._draw_wave()
@@ -807,8 +899,10 @@ class App:
         cv.tag_raise(self.disc)
         self.disc_time = cv.create_text(cx, cy, text="", font=(self.f_status[0], 20, "bold"), fill=C["bg"],
                                         state="hidden", tags=t)
+        n_radial = LOGO_BARS if LISTEN_STYLE == "logo-radiale" else RADIAL_BARS
         self.radial = [cv.create_line(cx, cy, cx, cy, fill="", width=3, capstyle="round", state="hidden", tags=t)
-                       for _ in range(RADIAL_BARS)]
+                       for _ in range(n_radial)]
+        self.logo_path = rounded_square_path(cx, cy, LOGO_PX / 2 - 11 + LOGO_BAR_GAP, 34 + LOGO_BAR_GAP, LOGO_BARS)
         gap = 13
         x = cw // 2 - gap * (BARS - 1) // 2
         self.bars = [cv.create_line(x + i * gap, 460, x + i * gap, 460, fill="", width=5, capstyle="round",
@@ -838,7 +932,7 @@ class App:
             cv.itemconfigure(item, state=show if style in ("cerchio", "radiale") else "hidden")
         cv.itemconfigure(self.disc_time, state=show if style == "radiale" else "hidden")
         for item in self.radial:
-            cv.itemconfigure(item, state=show if style == "radiale" else "hidden")
+            cv.itemconfigure(item, state=show if style in ("radiale", "logo-radiale") else "hidden")
         bars = on and not meeting and style in ("cerchio", "logo")
         for item in self.bars:
             cv.itemconfigure(item, state="normal" if bars else "hidden")
@@ -860,7 +954,7 @@ class App:
         cv = self.cv
         st = self.status or {}
         raw = float(st.get("level") or 0.0)
-        if st.get("meeting") and not raw:              # meetings send no level: calm breathing
+        if st.get("meeting") and not raw:              # older service or nobody speaking: calm breathing
             raw = 0.03 + 0.02 * math.sin(self.phase / 2)
         target = min(1.0, raw / 0.12)
         self.level += (target - self.level) * (0.6 if target > self.level else 0.3)   # quick up, slower down
@@ -880,7 +974,15 @@ class App:
             cv.coords(item, x, 460 - h, x, 460 + h)
             cv.itemconfigure(item, fill=colour)
         style = LISTEN_STYLE
-        if style in ("cerchio", "radiale"):
+        if style == "logo-radiale":
+            n = len(self.radial)
+            for i, (item, (px, py, nx, ny)) in enumerate(zip(self.radial, self.logo_path)):
+                a = 2 * math.pi * i / n
+                wobble = 0.5 + 0.5 * math.sin(3 * a + self.phase * 1.7) * math.sin(5 * a - self.phase)
+                ln = 3 + LOGO_BAR_MAX * v * (0.3 + 0.7 * abs(wobble)) * random.uniform(0.75, 1.0)
+                cv.coords(item, px, py, px + nx * ln, py + ny * ln)
+                cv.itemconfigure(item, fill=colour if ln > 7 else dim)
+        elif style in ("cerchio", "radiale"):
             r_disc = 50 + 8 * v
             cv.coords(self.disc, cx - r_disc, cy - r_disc, cx + r_disc, cy + r_disc)
             cv.itemconfigure(self.disc, fill=colour if style == "cerchio" else self._dim(colour, 0.9))
@@ -993,6 +1095,9 @@ class App:
         menu.add_command(label=L("log", ui), command=lambda: open_path(log_path()))
         menu.add_command(label=L("help_menu", ui), command=self.show_help)
         menu.add_command(label=f"{L('updates', ui)} · v{__version__}", command=self.check_updates)
+        from . import updates
+        self.auto_upd_var = self.tk.BooleanVar(value=updates.auto_enabled(self.cfg))
+        menu.add_checkbutton(label=L("upd_auto", ui), variable=self.auto_upd_var, command=self.toggle_auto_updates)
         menu.add_separator()
         menu.add_command(label=L("coffee", ui), command=self.donate, foreground=C["gold"],
                          **({"image": self._cup, "compound": "left"} if self._cup is not None else {}))
@@ -1031,13 +1136,30 @@ class App:
             pass
         self.root.destroy()
 
-    def _show_progress(self, pct) -> None:
-        """Only the percentage, no bar (Giorgio's choice)."""
-        if pct is None:
-            self.cv.itemconfigure(self.pct_item, state="hidden")
+    def _show_progress(self, pct, kind: str = "") -> None:
+        """The percentage inside an orange ring that fills up, in place of the logo (Giorgio's choice)."""
+        cv = self.cv
+        on = pct is not None
+        if on != self._pct_shown:
+            self._pct_shown = on
+            for item in cv.find_withtag("logo") if hasattr(cv, "find_withtag") else ():
+                if item not in self._listen_set():
+                    cv.itemconfigure(item, state="hidden" if on else "normal")
+            if not on:
+                cv.itemconfigure(self.ring_item, state="hidden")
+                self.ring = ""
+            if self._logo_shadow is not None:
+                cv.itemconfigure(self._logo_shadow, state="hidden" if on else "normal")
+            for item in self.pct_items + [self.pct_item, self.pct_sub]:
+                cv.itemconfigure(item, state="normal" if on else "hidden")
+        if not on:
             return
         pct = max(0, min(100, int(pct)))
-        self.cv.itemconfigure(self.pct_item, text=f"{pct}%", state="normal")
+        extent = -359.9 * pct / 100          # clockwise from the top
+        for item in self.pct_items[2:]:
+            cv.itemconfigure(item, extent=extent)
+        cv.itemconfigure(self.pct_item, text=f"{pct}%")
+        cv.itemconfigure(self.pct_sub, text=L("pct_" + kind, self.ui) if kind in ("downloading", "loading") else "")
 
     def choose_model(self, model: str) -> None:
         if model == self.model:
@@ -1165,6 +1287,9 @@ class App:
                 self.results.put(("error", str(exc)))
         threading.Thread(target=work, daemon=True).start()
 
+    def _restart_service(self) -> None:
+        self.results.put(("started", restart_stale_service()))
+
     def _fetch_status(self) -> None:
         try:
             self.results.put(("status", send("status", timeout=3).get("result")))
@@ -1192,6 +1317,45 @@ class App:
         self._write_position()
         self.root.after(150 if self._live() == "rec" else 700, self.poll)   # the wave follows the voice
 
+    def _steady_mood(self, st: dict) -> str:
+        """The voice mood the window shows changes only when the new one lasts (MOOD_SETTLE s)
+        and the old one has been on screen for a while (MOOD_HOLD s): no blinking colours or texts."""
+        import time
+
+        raw = st.get("face") or ""
+        now = time.monotonic()
+        live = st.get("state") == "recording" or bool(st.get("meeting"))
+        shown = getattr(self, "_mood_shown", None)
+        if not live or shown is None or raw in ("thinking", "doubt"):
+            self._mood_shown, self._mood_since, self._mood_cand, self._mood_cand_since = raw, now, raw, now
+            return raw
+        if raw != self._mood_cand:
+            self._mood_cand, self._mood_cand_since = raw, now
+        if (raw != shown and now - self._mood_cand_since >= MOOD_SETTLE
+                and now - self._mood_since >= MOOD_HOLD):
+            self._mood_shown, self._mood_since = raw, now
+        return self._mood_shown
+
+    def _steady_label(self, label: str) -> str:
+        """A status line stays at least LABEL_HOLD s, so a quick "Trascrivo…" is readable;
+        starting to listen is shown at once."""
+        import time
+
+        now = time.monotonic()
+        shown = getattr(self, "_label_shown", None)
+        if (shown is not None and label != shown and label not in ("recording", "meeting")
+                and now - self._label_since < LABEL_HOLD):
+            if not getattr(self, "_label_job", None) and hasattr(self, "root"):
+                def again():
+                    self._label_job = None
+                    if self.status is not None:
+                        self.show_status(self.status, refresh_only=True)
+                self._label_job = self.root.after(int((LABEL_HOLD - (now - self._label_since)) * 1000) + 20, again)
+            return shown
+        if label != shown:
+            self._label_shown, self._label_since = label, now
+        return label
+
     def _hint(self, st: dict) -> str:
         """Line under the status: what to do now, or how the voice arrives."""
         ui = self.ui
@@ -1206,6 +1370,17 @@ class App:
 
     def show_status(self, st: dict | None, refresh_only: bool = False) -> None:
         ui = self.ui
+        if (st is not None and not refresh_only and st.get("version") != __version__
+                and not st.get("meeting") and st.get("state", "idle") == "idle"
+                and not getattr(self, "_restarting", False)):
+            # The service still running is from the Parlà before the update: restart it once,
+            # so the new engine (Parakeet) is installed and downloaded with its percentage.
+            self._restarting = True
+            self._set(self.status_item, L("starting", ui), C["ink"])
+            threading.Thread(target=self._restart_service, daemon=True).start()
+            return
+        if st is not None and not refresh_only:
+            st = dict(st, face=self._steady_mood(st))
         if not refresh_only:
             self.status = st
         if st is None:
@@ -1220,7 +1395,7 @@ class App:
             self.mode = "meeting"
             self.relabel()
             return
-        label = "meeting" if st.get("meeting") and state == "idle" else state
+        label = self._steady_label("meeting" if st.get("meeting") and state == "idle" else state)
         self._set(self.status_item, L(label, ui) if label in LABELS else label,
                   MOOD_RING.get(st.get("face") or "", C["accent"]) if label in ("recording", "meeting")
                   else C["ink"])
@@ -1231,9 +1406,12 @@ class App:
         if live:
             self._start_animation()
         msg = st.get("engine_message") or ""
-        self._show_progress(st.get("progress") if st.get("engine") in ("downloading", "loading") else None)
+        self._show_progress(st.get("progress") if st.get("engine") in ("downloading", "loading") else None,
+                            st.get("engine") or "")
         if st.get("engine") != "ready" and msg:
             self._set(self.engine_item, short_line(f"{L('engine', ui)}: {msg}"))
+        elif live == "rec" and not self.flash:
+            pass                # while it listens, the timer line (see _animate) owns this row: no flicker
         elif self.flash:
             self._set(self.engine_item, self.flash)
         elif st.get("notice"):
@@ -1282,7 +1460,7 @@ class App:
             title, file, text = L("box_live", ui), "", L("summarising_box", ui)
         elif st.get("last_kind") == "meeting" and st.get("last_notes"):
             title, file = L("box_meeting", ui), st["last_notes"]
-            text = st.get("last_notes_preview") or ""
+            text = st.get("last_notes_preview") or L("meeting_empty", ui)
         else:
             title, file, text = L("last", ui), "", st.get("last_text") or ""
         self.cv.itemconfigure(self.last_title, text=title)
@@ -1316,21 +1494,168 @@ class App:
     def open_notes(self) -> None:
         open_path(self.notes_folder())
 
-    def check_updates(self) -> None:
+    # ------------------------------------------------------------ updates --
+    def toggle_auto_updates(self) -> None:
+        on = bool(self.auto_upd_var.get())
+        self.cfg.setdefault("updates", {})["auto"] = on
+        try:
+            config.save_value("updates", "auto", "true" if on else "false")
+        except OSError:
+            pass
+
+    def _auto_update_tick(self) -> None:
+        """Every hour: if automatic updates are on and a day has passed, look for a new release."""
         from . import updates
 
-        self._flash(L("upd_checking", self.ui), 8000)
+        self.root.after(AUTO_UPDATE_EVERY_MS, self._auto_update_tick)
+        if updates.auto_enabled(self.cfg) and updates.due(updates.load_state()):
+            self.check_updates(manual=False)
+
+    def check_updates(self, manual: bool = True) -> None:
+        """Ask GitHub for the latest release; a newer one is downloaded, checked and offered."""
+        from . import distro, updates
+
+        if getattr(self, "_upd_busy", False):
+            return
+        self._upd_busy = True
+        if manual:
+            self._flash(L("upd_checking", self.ui), 8000)
+
+        def say(msg, ms=6000):
+            self.root.after(0, lambda: self._flash(msg, ms))
 
         def work():
             try:
-                newer, version, url = updates.check()
-                msg = L("upd_new" if newer else "upd_none", self.ui, v=version if newer else __version__)
+                rel = updates.release()
+                updates.save_state(last_check=time.time())
+                version = rel["version"]
+                if not updates.is_newer(version):
+                    if manual:
+                        say(L("upd_none", self.ui, v=__version__))
+                    return
+                if not manual and updates.load_state().get("skipped") == version:
+                    return
+                fam = distro.family()
+                if not installed_from_package() or updates.package_name(version, fam) is None:
+                    # from source / a Linux without a package: tell, and open the page only on a click
+                    if manual:
+                        say(L("upd_new", self.ui, v=version))
+                        self.root.after(0, lambda: open_path(rel["url"]))
+                    elif updates.load_state().get("told") != version:
+                        updates.save_state(told=version)
+                        say(L("upd_available", self.ui, v=version), 12000)
+                    return
+                if manual:
+                    say(L("upd_downloading", self.ui, v=version), 15000)
+                path = updates.download(rel, fam)
+                sha = hashlib.sha256(path.read_bytes()).hexdigest()    # the file just checked
+                self.root.after(0, lambda: self._offer_update(version, path, fam, sha))
             except updates.UpdateError as exc:
-                newer, url = False, ""
-                msg = (L("upd_norepo", self.ui) if str(exc) == "no repository configured"
-                       else L("upd_error", self.ui, e=str(exc)[:80]))
-            self.root.after(0, lambda: (self._flash(msg, 6000), open_path(url) if newer else None))
+                if manual:
+                    say(L("upd_norepo", self.ui) if str(exc) == "no repository configured"
+                        else L("upd_error", self.ui, e=str(exc)[:80]))
+                else:
+                    log_line(f"automatic update check: {exc}")
+            except Exception as exc:  # noqa: BLE001 - never leave "Downloading…" on screen
+                log_line(f"update check failed: {exc!r}")
+                if manual:
+                    say(L("upd_error", self.ui, e=str(exc)[:80]))
+            finally:
+                self._upd_busy = False
         threading.Thread(target=work, daemon=True).start()
+
+    def _offer_update(self, version: str, path, fam: str, sha: str, retry: bool = False) -> None:
+        """Ask before installing; never in the middle of a dictation or a meeting."""
+        from . import updates
+
+        if getattr(self, "_upd_waiting", False) and not retry:
+            return                                   # already waiting for the end of a recording
+        if self._live():
+            self._upd_waiting = True
+            self.root.after(60_000, lambda: self._offer_update(version, path, fam, sha, retry=True))
+            return
+        self._upd_waiting = False
+        if getattr(self, "_upd_win", None) is not None:
+            self._upd_win.lift()
+            return
+        tk, ui = self.tk, self.ui
+        win = self._upd_win = tk.Toplevel(self.root, bg=C["bg"])
+        win.title(APP_NAME)
+        win.transient(self.root)
+        win.resizable(False, False)
+        tk.Label(win, text=L("upd_ready_title", ui, v=version), bg=C["bg"], fg=C["ink"],
+                 font=self.f_status).pack(padx=24, pady=(20, 6))
+        tk.Label(win, text=L("upd_ready_body", ui), bg=C["bg"], fg=C["muted"], justify="center",
+                 font=self.f_small).pack(padx=24, pady=(0, 14))
+        row = tk.Frame(win, bg=C["bg"])
+        row.pack(padx=20, pady=(0, 18))
+
+        def close():
+            self._upd_win = None
+            win.destroy()
+
+        def install():
+            close()
+            self._install_update(version, path, fam, sha)
+
+        def skip():
+            updates.save_state(skipped=version)
+            close()
+
+        for key, cmd, accent in (("upd_install", install, True), ("upd_later", close, False),
+                                 ("upd_skip", skip, False)):
+            tk.Button(row, text=L(key, ui), command=cmd, relief="flat", bd=0, padx=14, pady=6,
+                      bg=C["accent"] if accent else C["panel"], fg=C["bg"] if accent else C["ink"],
+                      activebackground=C["accent"] if accent else C["line"],
+                      activeforeground=C["bg"] if accent else C["ink"],
+                      highlightthickness=0).pack(side="left", padx=5)
+        win.protocol("WM_DELETE_WINDOW", close)
+        try:                                   # centred over the Parlà window
+            win.update_idletasks()
+            x = self.root.winfo_rootx() + (self.root.winfo_width() - win.winfo_reqwidth()) // 2
+            y = self.root.winfo_rooty() + 140
+            win.geometry(f"+{max(0, x)}+{max(0, y)}")
+            win.lift()
+        except tk.TclError:
+            pass
+
+    def _install_update(self, version: str, path, fam: str, sha: str) -> None:
+        from . import updates
+
+        self._flash(L("upd_installing", self.ui), 120_000)
+
+        try:
+            by_hand = "sudo " + " ".join(updates.installer(fam) + [str(path)])
+        except updates.UpdateError:
+            by_hand = str(path)
+
+        def work():
+            ok = False
+            try:
+                cmd = updates.install_command(path, fam, sha)
+                if shutil.which("pkexec"):
+                    ok = subprocess.run(cmd, stdin=subprocess.DEVNULL, check=False).returncode == 0
+            except (OSError, updates.UpdateError) as exc:
+                log_line(f"update install: {exc}")
+            if ok:
+                self.root.after(0, lambda: self._restart_after_update(version))
+            else:
+                self.root.after(0, lambda: self._flash(L("upd_failed", self.ui, cmd=by_hand), 20_000))
+        threading.Thread(target=work, daemon=True).start()
+
+    def _restart_after_update(self, version: str) -> None:
+        """The package stopped the old service; start the new window (and with it the service)."""
+        from .platforms import parla_command
+
+        self._flash(L("upd_done", self.ui, v=version), 5000)
+        cmd = parla_command() + ["gui"]
+        try:
+            subprocess.Popen(["sh", "-c", 'sleep 2; exec "$@"', "parla-restart"] + cmd,
+                             stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                             start_new_session=True)
+        except OSError:
+            return
+        self.root.after(800, self.close)
 
     def doctor(self) -> None:
         tk = self.tk

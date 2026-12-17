@@ -108,6 +108,9 @@ class Platform:
         """Read one request sent by a client of ipc_connect()."""
         return conn.recv(65536)
 
+    def stop_old_service(self) -> None:
+        """Ask this user's running Parlà service to exit (SIGTERM-like). Default: nothing."""
+
     def ipc_close(self, address: Path) -> None:
         """Clean up after ipc_listen's socket is closed."""
 

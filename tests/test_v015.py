@@ -203,13 +203,13 @@ def test_logo_button_dictates_or_records_by_mode(monkeypatch, tmp_path):
     app.choose_mode("meeting")
     app.press_logo()
     assert sent == [("toggle", "clipboard"), ("meeting-toggle", "")]
-    app.show_status({"state": "recording", "language": "it", "model": "parakeet-v3", "engine": "ready",
+    app.show_status({"version": gui.__version__, "state": "recording", "language": "it", "model": "parakeet-v3", "engine": "ready",
                      "level": 0.1, "face": "weak", "meeting": None})
     assert app._listen_colour() == gui.C["weak"]         # weak voice: yellow
     assert gui.MOOD_RING["silent"] == gui.MOOD_RING["loud"] == gui.C["rec"]   # nothing heard / bad audio: red
     app.choose_mode("dictate")                           # not while recording
     assert app.mode == "meeting" and app.flash
-    app.show_status({"state": "idle", "language": "it", "model": "parakeet-v3", "engine": "ready",
+    app.show_status({"version": gui.__version__, "state": "idle", "language": "it", "model": "parakeet-v3", "engine": "ready",
                      "meeting": None, "last_text": "ok"})
     assert app.ring == ""
 
@@ -264,3 +264,238 @@ def test_embossed_images_present():
     for name in ("accent", "weak", "rec", "muted", "line"):
         assert Image.open(ui / f"anello-{name}.png").size == (gui.LOGO_PX + 2 * gui.RING_PAD,) * 2
     assert Image.open(ui / "sfondo.png").size == (488, 640)
+
+
+def test_service_from_before_the_update_is_restarted(monkeypatch, tmp_path):
+    gui, app = make_app(monkeypatch, tmp_path)
+    started = []
+    monkeypatch.setattr(gui.threading, "Thread", lambda target, daemon: type("T", (), {"start": lambda s: started.append(target)})())
+    app.show_status({"state": "idle", "language": "it", "model": "small", "engine": "ready"})   # 0.14: no version
+    assert started == [app._restart_service] and app.status is None
+    app.show_status({"version": gui.__version__, "state": "idle", "language": "it", "model": "parakeet-v3",
+                     "engine": "downloading", "progress": 12, "engine_message": "Scarico"})
+    assert len(started) == 1 and app.status["engine"] == "downloading"
+
+
+# --- 0.15.0: the window does not cry "nothing heard" during a normal pause ---------------------
+
+class _FakeRec:
+    def __init__(self, mood="silent", level=0.0, out=0.0):
+        self.mood, self.level, self.out = mood, level, out
+
+    def voice(self):
+        return self.mood
+
+    def out_level(self):
+        return self.out
+
+
+def _controller_for_face():
+    from parla import daemon
+    c = daemon.Controller.__new__(daemon.Controller)
+    c.state, c.recorder, c.meeting, c.doubt_at, c._quiet_since = "idle", None, None, 0.0, None
+    return c
+
+
+def test_meeting_silence_is_calm_at_first_then_warns(monkeypatch):
+    from parla import daemon
+    c = _controller_for_face()
+    c.meeting = type("S", (), {"_recorder": _FakeRec("silent")})()
+    now = [100.0]
+    monkeypatch.setattr(daemon.time, "monotonic", lambda: now[0])
+    assert c.face() == "listening"
+    now[0] += daemon.MEETING_QUIET_GRACE - 1
+    assert c.face() == "listening"
+    now[0] += 2
+    assert c.face() == "silent"
+    c.meeting._recorder.mood = "good"          # you speak again: the clock starts over
+    assert c.face() == "good"
+    c.meeting._recorder.mood = "silent"
+    assert c.face() == "listening"
+
+
+def test_meeting_others_speaking_counts_as_good():
+    c = _controller_for_face()
+    c.meeting = type("S", (), {"_recorder": _FakeRec("silent", out=0.3)})()
+    assert c.face() == "good"
+
+
+def test_meeting_level_follows_you_or_the_call():
+    c = _controller_for_face()
+    c.meeting = type("S", (), {"_recorder": _FakeRec("good", level=0.1, out=0.4)})()
+    assert c._level() == 0.4
+    c.meeting._recorder.out = 0.0
+    assert c._level() == 0.1
+
+
+def test_dictation_short_pause_is_not_red(monkeypatch):
+    from parla import daemon
+    c = _controller_for_face()
+    c.state, c.recorder = "recording", _FakeRec("silent", level=0.0)
+    now = [5.0]
+    monkeypatch.setattr(daemon.time, "monotonic", lambda: now[0])
+    assert c.face() == "listening"
+    now[0] += daemon.DICTATION_QUIET_GRACE + 0.5
+    assert c.face() == "silent"
+
+
+def test_listening_mood_is_blue():
+    from parla import gui
+    assert gui.MOOD_RING["listening"] == gui.C["accent"]
+
+
+def test_mix_recorder_out_level():
+    from parla import audio
+    m = audio.MixRecorder.__new__(audio.MixRecorder)
+    import threading
+    m._lock = threading.Lock()
+    mic = type("R", (), {"level": 0.9})()
+    a = type("R", (), {"level": 0.2})()
+    b = type("R", (), {"level": 0.5})()
+    m.sources = {"mic": audio._Source("mic", mic), "a": audio._Source("a", a), "b": audio._Source("b", b)}
+    assert m.out_level() == 0.5
+
+
+# ---- independent review: soft speech in a long meeting chunk is not thrown away ----
+
+def _tone(seconds: float, amp: float, rate: int = 16000) -> bytes:
+    import array as _array
+    import math as _math
+    n = int(seconds * rate)
+    return _array.array("h", (int(amp * 32767 * _math.sin(2 * _math.pi * 220 * i / rate))
+                               for i in range(n))).tobytes()
+
+
+def test_soft_speech_in_a_30s_chunk_is_not_silence():
+    from parla import audio
+    quiet = b"\0" * (16000 * 2 * 27)
+    chunk = quiet + _tone(3, 0.015)          # 3 s of soft voice (yellow light) in 30 s
+    assert audio.rms(chunk) < 0.006            # the old whole-chunk average called this silence
+    assert not audio.is_silence(chunk)
+
+
+def test_silence_and_a_single_click_stay_silence():
+    from parla import audio
+    assert audio.is_silence(b"")
+    assert audio.is_silence(b"\0" * 32000)
+    click = b"\0" * 16000 + _tone(0.05, 0.5) + b"\0" * 16000
+    assert audio.is_silence(click)
+
+
+def test_scattered_clicks_are_silence():
+    from parla import audio
+    gap = b"\0" * 32000
+    assert audio.is_silence(gap + _tone(0.1, 0.5) + gap + _tone(0.1, 0.5) + gap + _tone(0.1, 0.5) + gap)
+
+
+def test_short_loud_piece_is_not_silence():
+    from parla import audio
+    assert not audio.is_silence(_tone(0.2, 0.1))
+
+
+# ---- independent review: Ollama / LAN server never go through an HTTP proxy ----
+
+def test_local_hosts_are_recognised():
+    from parla.cleanup import is_local_host
+    for h in ("localhost", "127.0.0.1", "::1", "[::1]", "192.168.1.20", "10.0.0.5", "nas.local", "nas",
+              "100.101.1.2"):
+        assert is_local_host(h), h
+    for h in ("api.openai.com", "8.8.8.8", "::ffff:8.8.8.8", "github.com", "", None):
+        assert not is_local_host(h), h
+
+
+def test_ollama_on_localhost_ignores_http_proxy(monkeypatch):
+    import http.server
+    import threading
+    from parla import cleanup
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = b'{"models": [{"name": "llama3.2"}]}'
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    hits = []
+
+    class Proxy(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            hits.append(self.path)
+            self.send_response(502)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+    proxy = http.server.HTTPServer(("127.0.0.1", 0), Proxy)
+    for s in (srv, proxy):
+        threading.Thread(target=s.handle_request, daemon=True).start()
+    for name in ("http_proxy", "HTTP_PROXY"):
+        monkeypatch.setenv(name, f"http://127.0.0.1:{proxy.server_port}")
+    monkeypatch.delenv("no_proxy", raising=False)
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    assert cleanup.ollama_models(f"http://127.0.0.1:{srv.server_port}", timeout=3) == ["llama3.2"]
+    assert hits == []                     # the meeting text never reached the proxy
+    srv.server_close()
+    proxy.server_close()
+
+
+# --- 0.15.0: steady texts under the button (no flicker) -----------------------------------------
+
+def _gui_cls():
+    from parla import gui
+    for name in dir(gui):
+        obj = getattr(gui, name)
+        if isinstance(obj, type) and hasattr(obj, "_steady_mood"):
+            return obj
+    raise AssertionError("window class not found")
+
+
+def test_mood_waits_before_changing(monkeypatch):
+    from parla import gui
+    w = _gui_cls().__new__(_gui_cls())
+    now = [10.0]
+    monkeypatch.setattr("time.monotonic", lambda: now[0])
+    rec = {"state": "recording"}
+    assert w._steady_mood(dict(rec, face="good")) == "good"
+    now[0] += 0.2
+    assert w._steady_mood(dict(rec, face="weak")) == "good"      # a blip is ignored
+    now[0] += 0.2
+    assert w._steady_mood(dict(rec, face="good")) == "good"
+    for _ in range(6):                                           # weak for a while: shown
+        now[0] += 0.3
+        shown = w._steady_mood(dict(rec, face="weak"))
+    assert shown == "weak"
+    now[0] += gui.MOOD_SETTLE + 0.1                              # held at least MOOD_HOLD
+    assert w._steady_mood(dict(rec, face="good")) == "weak"
+    now[0] += gui.MOOD_HOLD
+    assert w._steady_mood(dict(rec, face="good")) == "good"
+    assert w._steady_mood({"state": "idle", "face": ""}) == ""   # not listening: at once
+
+
+def test_status_label_stays_readable(monkeypatch):
+    from parla import gui
+    w = _gui_cls().__new__(_gui_cls())
+    now = [0.0]
+    monkeypatch.setattr("time.monotonic", lambda: now[0])
+    assert w._steady_label("idle") == "idle"
+    assert w._steady_label("recording") == "recording"           # starting is shown at once
+    now[0] += 3
+    assert w._steady_label("transcribing") == "transcribing"
+    now[0] += 0.3
+    assert w._steady_label("idle") == "transcribing"             # too quick to read: held
+    now[0] += gui.LABEL_HOLD
+    assert w._steady_label("idle") == "idle"
+
+
+def test_one_writer_for_the_row_under_the_status():
+    import inspect
+    from parla import gui
+    src = inspect.getsource(_gui_cls().show_status)
+    assert 'live == "rec" and not self.flash' in src

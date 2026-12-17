@@ -157,6 +157,11 @@ class LinuxPlatform(Platform):
     def session_type(self) -> str:
         return session_type()
 
+    def stop_old_service(self) -> None:
+        """SIGTERM to this user's `parla daemon` (every version handles it and exits cleanly)."""
+        subprocess.run(["pkill", "-TERM", "-U", str(os.getuid()), "-f", "--", "-m parla daemon"],
+                       capture_output=True)
+
     def open_path(self, path: Path | str) -> None:
         try:
             subprocess.Popen(["xdg-open", str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

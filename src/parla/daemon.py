@@ -31,6 +31,9 @@ log = logging.getLogger("parla")
 
 LANG_CYCLE = ["it", "fr", "qc"]
 DOUBT_SECONDS = 12          # how long the face stays doubtful after an unsure transcription
+DICTATION_QUIET_GRACE = 3.0  # seconds of silence before "nothing heard, check the microphone"
+MEETING_QUIET_GRACE = 20.0   # in a meeting you often just listen: warn only after a long silence
+OTHERS_HEARD = 0.04          # output loudness (recorder level) that counts as the call speaking
 MODELS = (stt.PARAKEET, "small", "medium", "large-v3-turbo")  # Automatica (Parakeet) / Whisper: Veloce / Bilanciata / Massima
 
 
@@ -79,6 +82,7 @@ class Controller:
         self.last_kind = ""          # "dictation" or "meeting": what the window shows
         self.last_notes = ""         # path of the newest meeting notes
         self.last_notes_preview = "" # its summary (or transcript) for the window
+        self._quiet_since: float | None = None   # when the microphone went silent (see face)
         self.state = "idle"
         self.engine = "ready"       # ready | installing | loading | error
         self.engine_message = ""
@@ -142,6 +146,7 @@ class Controller:
                 return "error"
             self._target = target
             self.doubt_at = 0.0
+            self._quiet_since = None
             self.state = "recording"
             self.last_error = ""
             log.info("dictation started (%s) with %s", target, (getattr(self.recorder, "cmd", None) or ["?"])[0])
@@ -294,6 +299,7 @@ class Controller:
                 return "error"
             self.meeting = session
             self.state = "meeting"
+            self._quiet_since = None
         self._notify(t("meeting_started", self.ui, path=path), "normal")
         return str(path)
 
@@ -318,15 +324,52 @@ class Controller:
         """Mood of the little face next to the red light and in the wave."""
         if self.state == "recording" and self.recorder:
             voice = getattr(self.recorder, "voice", None)
-            return voice() if voice else "good"
+            return self._quiet_grace(voice() if voice else "good", DICTATION_QUIET_GRACE)
         if self.meeting is not None:
             rec = getattr(self.meeting, "_recorder", None)
-            return rec.voice() if rec is not None and hasattr(rec, "voice") else "good"
+            mood = rec.voice() if rec is not None and hasattr(rec, "voice") else "good"
+            if mood == "silent" and self._others_level(rec) >= OTHERS_HEARD:
+                mood = "good"        # you are listening to the others: the call arrives
+            return self._quiet_grace(mood, MEETING_QUIET_GRACE)
         if self.state in ("transcribing", "summarising"):
             return "thinking"
         if self.doubt_at and time.monotonic() - self.doubt_at < DOUBT_SECONDS:
             return "doubt"
         return ""
+
+    def _quiet_grace(self, mood: str, grace: float) -> str:
+        """Silence turns red ("nothing heard, check the microphone") only when it lasts:
+        a pause before you speak, or a meeting where you listen, is normal."""
+        if mood != "silent":
+            self._quiet_since = None
+            return mood
+        now = time.monotonic()
+        if self._quiet_since is None:
+            self._quiet_since = now
+        return "listening" if now - self._quiet_since < grace else "silent"
+
+    @staticmethod
+    def _others_level(rec) -> float:
+        out = getattr(rec, "out_level", None)
+        try:
+            return float(out()) if callable(out) else 0.0
+        except Exception:      # never let the window break the recording
+            return 0.0
+
+    def _level(self) -> float:
+        """Live loudness for the window: your voice while dictating; in a meeting, you or the call."""
+        if self.state == "recording" and self.recorder:
+            return round(float(self.recorder.level or 0.0), 3)
+        if self.meeting is not None:
+            rec = getattr(self.meeting, "_recorder", None)
+            if rec is None:
+                return 0.0
+            try:
+                mine = float(rec.level or 0.0)
+            except Exception:
+                mine = 0.0
+            return round(max(mine, self._others_level(rec)), 3)
+        return 0.0
 
     def _meeting_preview(self) -> str:
         session = self.meeting
@@ -338,13 +381,15 @@ class Controller:
             return ""
 
     def status(self) -> dict:
+        from . import __version__
         return {
+            "version": __version__,      # the window restarts a service left over from an older Parlà
             "face": self.face(),
             "confidence": self.confidence,
             "state": self.state,
             "language": self.language,
             "model": self.cfg["stt"].get("model", ""),
-            "level": round(self.recorder.level, 3) if self.recorder and self.state == "recording" else 0.0,
+            "level": self._level(),
             "backend": self.cfg["stt"]["backend"],
             "engine": self.engine,
             "engine_message": self.engine_message,
@@ -445,6 +490,17 @@ def is_running() -> bool:
         return send("ping", timeout=2).get("result") == "pong"
     except (ConnectionError, OSError, json.JSONDecodeError):
         return False
+
+
+def restart_stale_service(wait: float = 8.0) -> bool:
+    """Stop this user's service from an older Parlà (still running after a package update) and
+    start the new one. Old services have no "quit" command: SIGTERM, which they all handle."""
+    from .platforms import current
+    current().stop_old_service()
+    deadline = time.monotonic() + 5
+    while is_running() and time.monotonic() < deadline:
+        time.sleep(0.25)
+    return spawn_background(wait)
 
 
 def spawn_background(wait: float = 8.0) -> bool:

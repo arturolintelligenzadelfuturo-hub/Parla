@@ -62,12 +62,9 @@ class WaveLogoView(ctx: Context) : View(ctx) {
         val top = (height - size) / 2
         val k = size / 512f
         val live = mode != Mode.IDLE
-        if (mode == Mode.LISTENING || mode == Mode.MEETING) {
-            drawListening(canvas, left + size / 2, top + size / 2, size)
-            postInvalidateOnAnimation()
-            return
-        }
-        if (live) {          // transcribing: a calm ring around the logo
+        val listening = mode == Mode.LISTENING || mode == Mode.MEETING
+        if (listening) drawRadial(canvas, left + size / 2, top + size / 2, size)
+        if (mode == Mode.BUSY) {          // transcribing: a calm ring around the logo
             box.set(left + 22 * k, top + 22 * k, left + 490 * k, top + 490 * k)
             ringPaint.color = ringColor
             ringPaint.alpha = 90
@@ -78,6 +75,7 @@ class WaveLogoView(ctx: Context) : View(ctx) {
             canvas.drawRoundRect(box, 110 * k, 110 * k, ringPaint)
         }
         box.set(left, top, left + size, top + size)
+        if (listening) box.inset(size * LOGO_INSET, size * LOGO_INSET)   // the P stays, smaller, inside the bars
         if (isPressed) box.inset(6 * k, 6 * k)
         canvas.drawBitmap(logo, null, box, paint)
 
@@ -117,34 +115,33 @@ class WaveLogoView(ctx: Context) : View(ctx) {
         if (live || kotlin.math.abs(amp - WAVE_IDLE) >= 0.5f) postInvalidateOnAnimation()
     }
 
-    /** While listening: a disc in the voice's colour with two rings that breathe with the voice. */
-    private fun drawListening(canvas: Canvas, cx: Float, cy: Float, size: Float) {
+    /**
+     * While listening: bars all around the logo, like a round equaliser, in the voice's colour
+     * (the desktop's "radiale" view). They grow with the voice; quick up, slower down.
+     */
+    private fun drawRadial(canvas: Canvas, cx: Float, cy: Float, size: Float) {
         val colour = when (mood) {
             Recorder.Meter.Mood.GOOD -> Ui.ACCENT
             Recorder.Meter.Mood.WEAK -> Ui.WEAK
             else -> Ui.REC
         }
-        shownLevel += ((level / 0.12f).coerceIn(0f, 1f) - shownLevel) * 0.3f
-        val pulse = shownLevel
-        val r = size * (0.27f + 0.03f * pulse) * (if (isPressed) 0.95f else 1f)
-        // soft glow
-        discPaint.style = Paint.Style.FILL
-        discPaint.color = colour
-        discPaint.alpha = 40
-        canvas.drawCircle(cx, cy, r * 1.18f, discPaint)
-        discPaint.alpha = 255
-        canvas.drawCircle(cx, cy, r, discPaint)
-        // a lighter top half: the disc looks raised like the rest of the app
-        discPaint.color = Color.WHITE
-        discPaint.alpha = 28
-        canvas.drawCircle(cx, cy - r * 0.08f, r * 0.9f, discPaint)
-        ringPaint.color = colour
-        ringPaint.alpha = 230
-        ringPaint.strokeWidth = size * 0.012f
-        canvas.drawCircle(cx, cy, size * (0.34f + 0.04f * pulse), ringPaint)
-        ringPaint.alpha = 110
-        ringPaint.strokeWidth = size * 0.006f
-        canvas.drawCircle(cx, cy, size * (0.43f + 0.05f * pulse), ringPaint)
+        val target = (level / 0.12f).coerceIn(0f, 1f)
+        shownLevel += (target - shownLevel) * (if (target > shownLevel) 0.6f else 0.3f)
+        val v = shownLevel
+        val r0 = size * 0.33f
+        discPaint.style = Paint.Style.STROKE
+        discPaint.strokeCap = Paint.Cap.ROUND
+        discPaint.strokeWidth = size * 0.016f
+        for (i in 0 until RADIAL_BARS) {
+            val a = (2 * PI * i / RADIAL_BARS).toFloat()
+            val wobble = 0.5f + 0.5f * sin(3 * a + phase * 1.7f) * sin(5 * a - phase)
+            val ln = r0 * (0.09f + 0.40f * v * (0.35f + 0.65f * kotlin.math.abs(wobble)) * (0.9f + 0.1f * random.nextFloat()))
+            discPaint.color = colour
+            discPaint.alpha = if (ln > r0 * 0.2f) 255 else 120
+            val c = cos(a)
+            val s = sin(a)
+            canvas.drawLine(cx + r0 * c, cy + r0 * s, cx + (r0 + ln) * c, cy + (r0 + ln) * s, discPaint)
+        }
     }
 
     override fun drawableStateChanged() {
@@ -161,6 +158,9 @@ class WaveLogoView(ctx: Context) : View(ctx) {
         private const val WAVE_SPREAD = 38f
         private const val WAVE_PERIOD = 32f
         private const val WAVE_IDLE = 57f
+        private const val RADIAL_BARS = 56
+        private const val LOGO_INSET = 0.2f      // the logo takes the middle 60 % while listening
+        private val random = java.util.Random()
         private val LAYERS = listOf(
             13f to Color.argb(110, 64, 210, 227),
             7f to Color.parseColor("#33b5c6"),

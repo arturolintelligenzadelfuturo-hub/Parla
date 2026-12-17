@@ -43,7 +43,6 @@ class MainActivity : Activity(), Dictation.Listener {
     private lateinit var logo: WaveLogoView
     private lateinit var status: TextView
     private lateinit var hint: TextView
-    private lateinit var bars: VoiceBars
     private lateinit var downloadCard: LinearLayout
     private lateinit var downloadText: TextView
     private lateinit var downloadButton: TextView
@@ -124,10 +123,6 @@ class MainActivity : Activity(), Dictation.Listener {
         col.addView(status, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12f) })
         hint = Ui.text(this, "", 14f, Ui.MUTED).apply { gravity = Gravity.CENTER }
         col.addView(hint, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4f) })
-        bars = VoiceBars(this)
-        col.addView(bars, LinearLayout.LayoutParams((resources.displayMetrics.widthPixels * 0.6f).toInt(), dp(46f)).apply {
-            gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(16f)
-        })
         meetingNote = Ui.text(this, "", 12.5f, Ui.WEAK).apply { gravity = Gravity.CENTER }
         col.addView(meetingNote, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6f) })
 
@@ -279,9 +274,7 @@ class MainActivity : Activity(), Dictation.Listener {
 
     private fun refresh() {
         status.setTextColor(Ui.INK)
-        val listening = Work.meeting || dictation.state == Dictation.State.LISTENING
-        bars.visibility = if (listening) View.VISIBLE else View.GONE
-        if (!listening) bars.clear()
+
         val lang = Parla.lang(this)
         langButton.text = (I18n.LANGUAGES.firstOrNull { it.first == lang }?.second ?: lang) + "  ▾"
         flag.code = lang
@@ -393,9 +386,7 @@ class MainActivity : Activity(), Dictation.Listener {
                         hint.text = listeningHint(Work.meetingStart, mood).substringAfter(" · ")
                         logo.level = Work.meetingLevel
                         logo.mood = mood
-                        bars.colour = moodColour(mood)
                         status.setTextColor(moodColour(mood))
-                        bars.push(Work.meetingLevel)
                         Parla.main.postDelayed(this, 50)
                     }
                     dictation.state == Dictation.State.LISTENING -> {
@@ -458,8 +449,6 @@ class MainActivity : Activity(), Dictation.Listener {
     override fun onLevel(level: Float, mood: Recorder.Meter.Mood) {
         logo.level = level
         logo.mood = mood
-        bars.colour = moodColour(mood)
-        bars.push(level)
         if (dictation.state == Dictation.State.LISTENING) status.setTextColor(moodColour(mood))
     }
     override fun onText(text: String) {

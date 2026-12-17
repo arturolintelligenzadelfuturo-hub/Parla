@@ -127,6 +127,9 @@ class WorkService : Service() {
             Parla.main.post {
                 Work.transcript.append("[%02d:%02d] ".format(at / 60, at % 60)).append(text).append("\n\n")
                 Work.changed()
+                // Saved as it goes (as on the desktop): if Android closes Parlà in the middle of a
+                // long meeting, what was already transcribed stays in the notes.
+                if (Work.meeting) runCatching { saveNote(Work.meetingStart, System.currentTimeMillis(), Work.transcript.toString()) }
             }
         }
     }
@@ -177,7 +180,10 @@ class WorkService : Service() {
             append("## ").append(I18n.t("transcript", ui).lowercase().replaceFirstChar { it.uppercase() }).append("\n\n")
             append(transcript.ifBlank { "—\n" })
         }
-        file.writeText(text)
+        // Written to a side file and then renamed: a note is never left half written.
+        val tmp = File(file.path + ".tmp")
+        tmp.writeText(text)
+        if (!tmp.renameTo(file)) { file.writeText(text); tmp.delete() }
         return file
     }
 

@@ -27,7 +27,7 @@ import threading
 from pathlib import Path
 
 from . import APP_NAME, __version__, config
-from .daemon import log_path, send, spawn_background
+from .daemon import log_path, restart_stale_service, send, spawn_background
 from .vocab import ensure_file as ensure_vocab_file
 
 DATA = Path(__file__).resolve().parent / "data"
@@ -1201,6 +1201,9 @@ class App:
                 self.results.put(("error", str(exc)))
         threading.Thread(target=work, daemon=True).start()
 
+    def _restart_service(self) -> None:
+        self.results.put(("started", restart_stale_service()))
+
     def _fetch_status(self) -> None:
         try:
             self.results.put(("status", send("status", timeout=3).get("result")))
@@ -1242,6 +1245,15 @@ class App:
 
     def show_status(self, st: dict | None, refresh_only: bool = False) -> None:
         ui = self.ui
+        if (st is not None and not refresh_only and st.get("version") != __version__
+                and not st.get("meeting") and st.get("state", "idle") == "idle"
+                and not getattr(self, "_restarting", False)):
+            # The service still running is from the Parlà before the update: restart it once,
+            # so the new engine (Parakeet) is installed and downloaded with its percentage.
+            self._restarting = True
+            self._set(self.status_item, L("starting", ui), C["ink"])
+            threading.Thread(target=self._restart_service, daemon=True).start()
+            return
         if not refresh_only:
             self.status = st
         if st is None:

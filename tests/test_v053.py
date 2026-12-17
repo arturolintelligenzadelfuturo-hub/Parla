@@ -140,7 +140,7 @@ def test_window_smoke(cfg, monkeypatch):
     app = gui.App()
     # 0.15: the precision moved into the ⋯ menu, Parakeet first ("Automatica")
     assert [m for m, _ in gui.PRECISION] == ["parakeet-v3", "small", "medium", "large-v3-turbo"]
-    st = {"state": "idle", "language": "it", "model": "large-v3-turbo", "engine": "downloading",
+    st = {"version": gui.__version__, "state": "idle", "language": "it", "model": "large-v3-turbo", "engine": "downloading",
           "engine_message": "Scarico il modello large-v3-turbo", "progress": 42,
           "last_text": "", "last_error": "", "meeting": None, "notice": ""}
     app.show_status(st)

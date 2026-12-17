@@ -13,6 +13,10 @@ Speech engine
 - Parakeet takes no prompt: the vocabulary's automatic fixes ("wrong => right") still work, the names to
   recognise help only with Whisper. Parakeet recognises the language by itself.
 
+Update
+- After a package update the service of the previous version kept running (old engine, no Parakeet
+  download): the package now stops it, and the window restarts a service from an older Parlà by itself.
+
 New window (variant B)
 - Midnight-blue background, the cyan of the logo's wave as the only accent, "Parlà" at the top.
 - Six controls in sight: language, ⋯ menu, Dettatura | Riunione, the big button, Copia, Note, Vocabolario.

@@ -338,7 +338,9 @@ class Controller:
             return ""
 
     def status(self) -> dict:
+        from . import __version__
         return {
+            "version": __version__,      # the window restarts a service left over from an older Parlà
             "face": self.face(),
             "confidence": self.confidence,
             "state": self.state,
@@ -445,6 +447,17 @@ def is_running() -> bool:
         return send("ping", timeout=2).get("result") == "pong"
     except (ConnectionError, OSError, json.JSONDecodeError):
         return False
+
+
+def restart_stale_service(wait: float = 8.0) -> bool:
+    """Stop this user's service from an older Parlà (still running after a package update) and
+    start the new one. Old services have no "quit" command: SIGTERM, which they all handle."""
+    from .platforms import current
+    current().stop_old_service()
+    deadline = time.monotonic() + 5
+    while is_running() and time.monotonic() < deadline:
+        time.sleep(0.25)
+    return spawn_background(wait)
 
 
 def spawn_background(wait: float = 8.0) -> bool:

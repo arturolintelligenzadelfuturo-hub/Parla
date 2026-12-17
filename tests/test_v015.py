@@ -203,13 +203,13 @@ def test_logo_button_dictates_or_records_by_mode(monkeypatch, tmp_path):
     app.choose_mode("meeting")
     app.press_logo()
     assert sent == [("toggle", "clipboard"), ("meeting-toggle", "")]
-    app.show_status({"state": "recording", "language": "it", "model": "parakeet-v3", "engine": "ready",
+    app.show_status({"version": gui.__version__, "state": "recording", "language": "it", "model": "parakeet-v3", "engine": "ready",
                      "level": 0.1, "face": "weak", "meeting": None})
     assert app._listen_colour() == gui.C["weak"]         # weak voice: yellow
     assert gui.MOOD_RING["silent"] == gui.MOOD_RING["loud"] == gui.C["rec"]   # nothing heard / bad audio: red
     app.choose_mode("dictate")                           # not while recording
     assert app.mode == "meeting" and app.flash
-    app.show_status({"state": "idle", "language": "it", "model": "parakeet-v3", "engine": "ready",
+    app.show_status({"version": gui.__version__, "state": "idle", "language": "it", "model": "parakeet-v3", "engine": "ready",
                      "meeting": None, "last_text": "ok"})
     assert app.ring == ""
 
@@ -264,3 +264,14 @@ def test_embossed_images_present():
     for name in ("accent", "weak", "rec", "muted", "line"):
         assert Image.open(ui / f"anello-{name}.png").size == (gui.LOGO_PX + 2 * gui.RING_PAD,) * 2
     assert Image.open(ui / "sfondo.png").size == (488, 640)
+
+
+def test_service_from_before_the_update_is_restarted(monkeypatch, tmp_path):
+    gui, app = make_app(monkeypatch, tmp_path)
+    started = []
+    monkeypatch.setattr(gui.threading, "Thread", lambda target, daemon: type("T", (), {"start": lambda s: started.append(target)})())
+    app.show_status({"state": "idle", "language": "it", "model": "small", "engine": "ready"})   # 0.14: no version
+    assert started == [app._restart_service] and app.status is None
+    app.show_status({"version": gui.__version__, "state": "idle", "language": "it", "model": "parakeet-v3",
+                     "engine": "downloading", "progress": 12, "engine_message": "Scarico"})
+    assert len(started) == 1 and app.status["engine"] == "downloading"

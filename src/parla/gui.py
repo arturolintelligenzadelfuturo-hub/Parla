@@ -1122,10 +1122,17 @@ class App:
         some window managers do not send an event at the end of a drag)."""
         r = self.root
         try:
+            if r.state() in ("iconic", "withdrawn") or not r.winfo_viewable():
+                # minimised: no file, so the small floating indicator shows up instead
+                window_file().unlink(missing_ok=True)
+                self._last_pos = None
+                return
             pos = f"{r.winfo_rootx()} {r.winfo_rooty()} {r.winfo_width()} {r.winfo_height()}\n"
-            if pos != getattr(self, "_last_pos", None):
+            if pos != getattr(self, "_last_pos", None) or not window_file().exists():
                 window_file().write_text(pos)
                 self._last_pos = pos
+            else:
+                os.utime(window_file())      # "still here": a file left by a crash soon looks old
         except (OSError, self.tk.TclError):
             pass
 

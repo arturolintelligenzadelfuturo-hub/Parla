@@ -527,3 +527,50 @@ def test_parakeet_confidence_scale():
     assert stt.parakeet_confidence([math.log(0.98)] * 5) > 0.85
     assert stt.parakeet_confidence([math.log(0.9)] * 5) == 0.5
     assert stt.parakeet_confidence([math.log(0.6)] * 5) == 0.0
+
+
+# --- 0.15.0: the small floating indicator follows the new look and is no duplicate -------------
+
+def test_overlay_colours_follow_giorgio_rule():
+    from parla import overlay
+    assert overlay.mood_group("good") == overlay.mood_group("listening") == overlay.mood_group("") == "good"
+    assert overlay.mood_group("weak") == "weak"
+    assert overlay.mood_group("silent") == overlay.mood_group("loud") == "bad"
+    assert overlay.MOOD_WAVE["good"][1] == "#40d2e3" and overlay.BG == "#0a1020"
+
+
+def test_overlay_no_old_face():
+    import inspect
+    from parla import overlay
+    src = inspect.getsource(overlay)
+    assert "face.draw" not in src and "import face" not in src
+
+
+def test_overlay_hides_while_window_is_on_screen(monkeypatch):
+    from parla import overlay
+    o = overlay.Overlay.__new__(overlay.Overlay)
+    calls = []
+    o.root = type("R", (), {"deiconify": lambda s: calls.append("show"), "withdraw": lambda s: calls.append("hide"),
+                            "attributes": lambda s, *a: None, "winfo_pointerxy": lambda s: (10, 10),
+                            "winfo_screenwidth": lambda s: 1920, "winfo_screenheight": lambda s: 1080,
+                            "geometry": lambda s, g: calls.append(g)})()
+    o.shown, o.window, o.mons, o.pos = True, None, [(0, 0, 1920, 1080, True)], (0, 0)
+    monkeypatch.setattr(overlay, "read_window_file", lambda: (100, 100, 488, 640))
+    o.follow()
+    assert calls[-1] == "hide"
+    monkeypatch.setattr(overlay, "read_window_file", lambda: None)   # window minimised
+    o.follow()
+    assert "show" in calls and any(str(c).startswith("+") for c in calls)
+
+
+def test_overlay_ignores_a_window_file_left_by_a_crash(monkeypatch, tmp_path):
+    import os
+    import time
+    from parla import gui, overlay
+    f = tmp_path / "window.pos"
+    f.write_text("100 100 488 640\n")
+    monkeypatch.setattr(gui, "window_file", lambda: f)
+    assert overlay.read_window_file() == (100, 100, 488, 640)
+    old = time.time() - overlay.WINDOW_FRESH_S - 2
+    os.utime(f, (old, old))
+    assert overlay.read_window_file() is None

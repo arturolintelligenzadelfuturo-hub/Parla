@@ -1,18 +1,12 @@
-"""Floating sound-wave indicator shown while dictating.
+"""Small floating indicator shown while dictating with the Parlà window closed or minimised.
 
-Started by the background service when recording begins; it polls the
-service for the live microphone level and draws the cyan sine wave of the
-logo, taller when you speak louder. Grey while it transcribes, then it
-closes. It appears only after a short delay, so a quick tap does not flash it.
-
-Position: just below the Parlà window when it is open, otherwise at the
-bottom of the screen under the mouse pointer (never across two screens).
-It follows the window: if you move Parlà to the other screen while you
-dictate, the wave moves with it.
-
-Next to the red dot a small face shows how your voice arrives (silent,
-weak, clear, too loud); after the transcription it can look doubtful for a
-moment when Whisper was not sure of what it heard.
+Started by the background service when recording begins. When the Parlà window is on
+screen it stays hidden: the window already shows everything (logo, bars, colours) and two
+indicators would be a duplicate. When you dictate with the window minimised (keyboard
+shortcut into another program) it appears at the bottom of the screen under the mouse
+pointer, in the 0.15 look: midnight blue, the logo's wave in the colour of how your voice
+arrives (blue = fine, yellow = a bit low, red = nothing heard / too loud), grey while it
+transcribes. It appears only after a short delay, so a quick tap does not flash it.
 """
 
 from __future__ import annotations
@@ -23,20 +17,24 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import face
 from .daemon import send
 
 W, H = 172, 30                               # small and compact
-BG, BORDER = "#161618", "#3a3a40"           # same colours as the window
-WAVE = ("#0b5566", "#20b8d8", "#c8fbff")     # glow, middle, core: the logo's cyan wave
-BUSY = ("#3a3a40", "#a1a1aa", "#f4f4f5")     # grey while transcribing
-DOT_ON, DOT_OFF = "#ff4d5e", "#4a2a2e"
+BG, BORDER = "#0a1020", "#2a3754"           # midnight blue, like the 0.15 window
+# glow, middle, core of the wave, by how the voice arrives (same colours as the window)
+MOOD_WAVE = {
+    "good": ("#123b52", "#40d2e3", "#d6fbff"),
+    "weak": ("#4a3c12", "#f7c948", "#fff3c4"),
+    "bad": ("#4a1620", "#ff4d5e", "#ffd6da"),
+}
+WAVE = MOOD_WAVE["good"]
+BUSY = ("#2a3754", "#9fb0cf", "#e6ecf8")     # grey-blue while transcribing
+DOT_ON, DOT_OFF = "#ff4d5e", "#3a1a22"
 SHOW_AFTER_MS = 250
 TICK_MS = 40
 POINTS = 44
 FOLLOW_EVERY = 5          # ticks (~0.2 s) between checks of where the Parlà window is
-DOUBT_LINGER_MS = 3000    # keep showing the doubtful face this long after the text arrives
-FACE_X, FACE_R = 31, 9
+DOUBT_LINGER_MS = 3000    # keep the yellow "not sure" dot this long after the text arrives
 
 
 # ---------------------------------------------------------------- position --
@@ -95,10 +93,19 @@ def overlay_position(window, mons, pointer, w: int = W, h: int = H, gap: int = 1
     return mx + (mw - w) // 2, my + mh - h - 80
 
 
+WINDOW_FRESH_S = 5.0     # the window refreshes its file at least every 0.7 s; older = closed or crashed
+
+
 def read_window_file() -> tuple[int, int, int, int] | None:
+    """Where the Parlà window is, or None when it is closed, minimised or gone (stale file)."""
+    import time
+
     from .gui import window_file   # imports nothing graphical
     try:
-        x, y, w, h = (int(v) for v in Path(window_file()).read_text().split())
+        path = Path(window_file())
+        if time.time() - path.stat().st_mtime > WINDOW_FRESH_S:
+            return None
+        x, y, w, h = (int(v) for v in path.read_text().split())
         return (x, y, w, h) if w > 50 and h > 50 else None
     except (OSError, ValueError):
         return None
@@ -132,7 +139,7 @@ class Overlay:
         flat = [0, 0] * POINTS
         self.lines = [cv.create_line(*flat, fill=c, width=wd, smooth=True, capstyle="round")
                       for c, wd in zip(WAVE, (5, 2.5, 1))]
-        self.mood = ""
+        self.mood = "good"
         self.linger = 0
         self.amp = 0.0
         self.level = 0.0
@@ -146,9 +153,19 @@ class Overlay:
 
     def show(self) -> None:
         if self.state == "recording":
+            self.shown = True
+            self._visible(read_window_file() is None)
+
+    def _visible(self, on: bool) -> None:
+        """On screen only while the Parlà window is not (no duplicate indicator)."""
+        if on == getattr(self, "_on", None):
+            return
+        self._on = on
+        if on:
             self.root.deiconify()
             self.root.attributes("-topmost", True)
-            self.shown = True
+        else:
+            self.root.withdraw()
 
     def poll(self) -> None:
         try:
@@ -159,36 +176,34 @@ class Overlay:
             st = {"state": "recording" if self.misses < 20 else "idle"}
         self.state = st.get("state", "idle")
         self.level = float(st.get("level") or 0.0)
-        mood = st.get("face") or ""
-        self.face_mood = "good" if mood == "listening" else mood   # a short pause is no alarm
+        self.face_mood = st.get("face") or ""
 
     def follow(self) -> None:
-        """Move along with the Parlà window (e.g. dragged to the other screen)."""
+        """Hide while the Parlà window is on screen; otherwise stay at the bottom of the screen."""
         win = read_window_file()
-        if win == self.window or win is None:
+        if self.shown:
+            self._visible(win is None)
+        if win is not None or self.window is None:
+            self.window = win
             return
-        self.window = win
-        mon_known = any(m[0] <= win[0] + win[2] // 2 < m[0] + m[2] for m in self.mons)
-        if not mon_known:      # screens changed (plugged in / rearranged)
+        self.window = None
+        try:
             self.mons = monitors(self.root.winfo_screenwidth(), self.root.winfo_screenheight())
-        pos = overlay_position(win, self.mons, None)
+            pointer = self.root.winfo_pointerxy()
+        except Exception:      # noqa: BLE001 - keep the old place
+            return
+        pos = overlay_position(None, self.mons, pointer)
         if pos != self.pos:
             self.pos = pos
             self.root.geometry(f"+{pos[0]}+{pos[1]}")
-
-    def set_face(self, mood: str) -> None:
-        if mood != self.mood:
-            self.mood = mood
-            face.draw(self.cv, FACE_X, H // 2, FACE_R, mood, "face")
 
     def tick(self) -> None:
         self.poll()
         active = self.state in ("recording", "transcribing")
         if not active and self.shown and self.face_mood == "doubt" and self.linger < DOUBT_LINGER_MS:
-            # the text has arrived but Whisper was unsure: show the doubtful face a moment
+            # the text has arrived but the engine was unsure: a yellow dot for a moment
             self.linger += TICK_MS
-            self.set_face("doubt")
-            self.cv.itemconfigure(self.dot, fill=face.COLOURS["doubt"])
+            self.cv.itemconfigure(self.dot, fill=MOOD_WAVE["weak"][1])
             self.amp += (0.05 - self.amp) * 0.35
             for item, colour in zip(self.lines, BUSY):
                 self.cv.coords(item, *wave_points(self.amp, self.phase))
@@ -201,20 +216,30 @@ class Overlay:
         self.t += 1
         if self.t % FOLLOW_EVERY == 0:
             self.follow()
-        self.set_face(self.face_mood or ("good" if self.state == "recording" else "thinking"))
         recording = self.state == "recording"
+        colours = MOOD_WAVE[mood_group(self.face_mood)] if recording else BUSY
         self.cv.itemconfigure(self.dot, fill=(DOT_ON if (self.t // 12) % 2 == 0 else DOT_OFF)
                               if recording else BUSY[1])
         target = (0.08 + 0.92 * min(1.0, self.level * 1.4)) if recording else 0.25
         self.amp += (target - self.amp) * 0.35
         self.phase += 0.45 if recording else 0.25
-        for item, colour in zip(self.lines, WAVE if recording else BUSY):
+        for item, colour in zip(self.lines, colours):
             self.cv.coords(item, *wave_points(self.amp, self.phase))
             self.cv.itemconfigure(item, fill=colour)
         self.root.after(TICK_MS, self.tick)
 
 
-def wave_points(amp: float, phase: float, x0: int = 46, x1: int = W - 8, cy: int = H // 2) -> list[float]:
+def mood_group(mood: str) -> str:
+    """Giorgio's colours: blue = the voice arrives well, yellow = a bit low,
+    red = nothing heard (for a while) or too loud. A short pause stays blue."""
+    if mood == "weak":
+        return "weak"
+    if mood in ("silent", "loud"):
+        return "bad"
+    return "good"
+
+
+def wave_points(amp: float, phase: float, x0: int = 26, x1: int = W - 10, cy: int = H // 2) -> list[float]:
     """Sine wave with a bell-shaped envelope, like the one in the logo."""
     pts = []
     top = (H // 2 - 4) * amp

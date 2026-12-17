@@ -267,6 +267,9 @@ MOOD_RING = {"good": C["accent"], "weak": C["weak"], "loud": C["rec"], "silent":
 #   "radiale" - a disc with the time inside and bars all around it, like a round equaliser
 #   "logo-radiale" - Giorgio's choice: the P logo stays, bars all around it follow the voice
 LISTEN_STYLE = os.environ.get("PARLA_LISTEN_STYLE", "logo-radiale")
+MOOD_SETTLE = 0.7   # a new voice mood must last this long before the window shows it
+MOOD_HOLD = 1.5     # ...and the shown one stays at least this long
+LABEL_HOLD = 1.0    # the status line ("Trascrivo…", "Pronto") stays at least this long
 LOGO_BARS = 76            # bars around the logo (logo-radiale)
 LOGO_BAR_GAP = 9          # space between the logo's edge and the bars
 LOGO_BAR_MAX = 20         # longest bar, px
@@ -835,8 +838,9 @@ class App:
         self._show_listen(live == "rec")
         if live == "rec":
             self._draw_listen()
-            if self.status and not self.flash:
-                self._set(self.engine_item, self._timer_line(self.status))
+            st_now = self.status or {}
+            if st_now and not self.flash and not (st_now.get("engine") != "ready" and st_now.get("engine_message")):
+                self._set(self.engine_item, self._timer_line(st_now))
         if not live and abs(self.amp - WAVE_IDLE) < 0.5:
             self.amp, self.phase = WAVE_IDLE, 0.0
             self._draw_wave()
@@ -1273,6 +1277,45 @@ class App:
         self._write_position()
         self.root.after(150 if self._live() == "rec" else 700, self.poll)   # the wave follows the voice
 
+    def _steady_mood(self, st: dict) -> str:
+        """The voice mood the window shows changes only when the new one lasts (MOOD_SETTLE s)
+        and the old one has been on screen for a while (MOOD_HOLD s): no blinking colours or texts."""
+        import time
+
+        raw = st.get("face") or ""
+        now = time.monotonic()
+        live = st.get("state") == "recording" or bool(st.get("meeting"))
+        shown = getattr(self, "_mood_shown", None)
+        if not live or shown is None or raw in ("thinking", "doubt"):
+            self._mood_shown, self._mood_since, self._mood_cand, self._mood_cand_since = raw, now, raw, now
+            return raw
+        if raw != self._mood_cand:
+            self._mood_cand, self._mood_cand_since = raw, now
+        if (raw != shown and now - self._mood_cand_since >= MOOD_SETTLE
+                and now - self._mood_since >= MOOD_HOLD):
+            self._mood_shown, self._mood_since = raw, now
+        return self._mood_shown
+
+    def _steady_label(self, label: str) -> str:
+        """A status line stays at least LABEL_HOLD s, so a quick "Trascrivo…" is readable;
+        starting to listen is shown at once."""
+        import time
+
+        now = time.monotonic()
+        shown = getattr(self, "_label_shown", None)
+        if (shown is not None and label != shown and label not in ("recording", "meeting")
+                and now - self._label_since < LABEL_HOLD):
+            if not getattr(self, "_label_job", None) and hasattr(self, "root"):
+                def again():
+                    self._label_job = None
+                    if self.status is not None:
+                        self.show_status(self.status, refresh_only=True)
+                self._label_job = self.root.after(int((LABEL_HOLD - (now - self._label_since)) * 1000) + 20, again)
+            return shown
+        if label != shown:
+            self._label_shown, self._label_since = label, now
+        return label
+
     def _hint(self, st: dict) -> str:
         """Line under the status: what to do now, or how the voice arrives."""
         ui = self.ui
@@ -1296,6 +1339,8 @@ class App:
             self._set(self.status_item, L("starting", ui), C["ink"])
             threading.Thread(target=self._restart_service, daemon=True).start()
             return
+        if st is not None and not refresh_only:
+            st = dict(st, face=self._steady_mood(st))
         if not refresh_only:
             self.status = st
         if st is None:
@@ -1310,7 +1355,7 @@ class App:
             self.mode = "meeting"
             self.relabel()
             return
-        label = "meeting" if st.get("meeting") and state == "idle" else state
+        label = self._steady_label("meeting" if st.get("meeting") and state == "idle" else state)
         self._set(self.status_item, L(label, ui) if label in LABELS else label,
                   MOOD_RING.get(st.get("face") or "", C["accent"]) if label in ("recording", "meeting")
                   else C["ink"])
@@ -1325,6 +1370,8 @@ class App:
                             st.get("engine") or "")
         if st.get("engine") != "ready" and msg:
             self._set(self.engine_item, short_line(f"{L('engine', ui)}: {msg}"))
+        elif live == "rec" and not self.flash:
+            pass                # while it listens, the timer line (see _animate) owns this row: no flicker
         elif self.flash:
             self._set(self.engine_item, self.flash)
         elif st.get("notice"):

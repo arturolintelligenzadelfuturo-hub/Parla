@@ -444,3 +444,58 @@ def test_ollama_on_localhost_ignores_http_proxy(monkeypatch):
     assert hits == []                     # the meeting text never reached the proxy
     srv.server_close()
     proxy.server_close()
+
+
+# --- 0.15.0: steady texts under the button (no flicker) -----------------------------------------
+
+def _gui_cls():
+    from parla import gui
+    for name in dir(gui):
+        obj = getattr(gui, name)
+        if isinstance(obj, type) and hasattr(obj, "_steady_mood"):
+            return obj
+    raise AssertionError("window class not found")
+
+
+def test_mood_waits_before_changing(monkeypatch):
+    from parla import gui
+    w = _gui_cls().__new__(_gui_cls())
+    now = [10.0]
+    monkeypatch.setattr("time.monotonic", lambda: now[0])
+    rec = {"state": "recording"}
+    assert w._steady_mood(dict(rec, face="good")) == "good"
+    now[0] += 0.2
+    assert w._steady_mood(dict(rec, face="weak")) == "good"      # a blip is ignored
+    now[0] += 0.2
+    assert w._steady_mood(dict(rec, face="good")) == "good"
+    for _ in range(6):                                           # weak for a while: shown
+        now[0] += 0.3
+        shown = w._steady_mood(dict(rec, face="weak"))
+    assert shown == "weak"
+    now[0] += gui.MOOD_SETTLE + 0.1                              # held at least MOOD_HOLD
+    assert w._steady_mood(dict(rec, face="good")) == "weak"
+    now[0] += gui.MOOD_HOLD
+    assert w._steady_mood(dict(rec, face="good")) == "good"
+    assert w._steady_mood({"state": "idle", "face": ""}) == ""   # not listening: at once
+
+
+def test_status_label_stays_readable(monkeypatch):
+    from parla import gui
+    w = _gui_cls().__new__(_gui_cls())
+    now = [0.0]
+    monkeypatch.setattr("time.monotonic", lambda: now[0])
+    assert w._steady_label("idle") == "idle"
+    assert w._steady_label("recording") == "recording"           # starting is shown at once
+    now[0] += 3
+    assert w._steady_label("transcribing") == "transcribing"
+    now[0] += 0.3
+    assert w._steady_label("idle") == "transcribing"             # too quick to read: held
+    now[0] += gui.LABEL_HOLD
+    assert w._steady_label("idle") == "idle"
+
+
+def test_one_writer_for_the_row_under_the_status():
+    import inspect
+    from parla import gui
+    src = inspect.getsource(_gui_cls().show_status)
+    assert 'live == "rec" and not self.flash' in src

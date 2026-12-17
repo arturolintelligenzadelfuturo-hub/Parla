@@ -26,7 +26,6 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupMenu
-import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import java.io.File
@@ -46,7 +45,7 @@ class MainActivity : Activity(), Dictation.Listener {
     private lateinit var downloadCard: LinearLayout
     private lateinit var downloadText: TextView
     private lateinit var downloadButton: TextView
-    private lateinit var progress: ProgressBar
+    private lateinit var progress: ProgressRing
     private lateinit var keyboardCard: LinearLayout
     private lateinit var keyboardText: TextView
     private lateinit var keyboardButton: TextView
@@ -131,12 +130,10 @@ class MainActivity : Activity(), Dictation.Listener {
         downloadCard = card()
         downloadText = Ui.text(this, "", 14.5f)
         downloadCard.addView(downloadText)
-        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
-            progressTintList = android.content.res.ColorStateList.valueOf(Ui.ACCENT)
-            progressBackgroundTintList = android.content.res.ColorStateList.valueOf(Ui.LINE)
-        }
-        downloadCard.addView(progress, LinearLayout.LayoutParams(-1, dp(10f)).apply { topMargin = dp(10f) })
+        progress = ProgressRing(this)
+        downloadCard.addView(progress, LinearLayout.LayoutParams(dp(130f), dp(130f)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(14f)
+        })
         downloadButton = Ui.buttonText(this, "", accent = true) { startDownload() }
         downloadCard.addView(downloadButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12f) })
         col.addView(downloadCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18f) })
@@ -289,12 +286,13 @@ class MainActivity : Activity(), Dictation.Listener {
         if (!installed) {
             downloadText.text = when {
                 Work.downloading && Work.downloadPct > 90 -> t("unpacking")
-                Work.downloading -> t("downloading", "pct" to Work.downloadPct)
+                Work.downloading -> t("downloading_plain")
+                Work.downloadError == t("download_net") -> t("download_net")
                 Work.downloadError != null -> t("download_failed", "err" to Work.downloadError!!)
                 else -> t("model_missing")
             }
             progress.visibility = if (Work.downloading) View.VISIBLE else View.GONE
-            progress.progress = Work.downloadPct
+            progress.percent = Work.downloadPct
             downloadButton.visibility = if (Work.downloading) View.GONE else View.VISIBLE
         }
         keyboardCard.visibility = if (keyboardEnabled()) View.GONE else View.VISIBLE

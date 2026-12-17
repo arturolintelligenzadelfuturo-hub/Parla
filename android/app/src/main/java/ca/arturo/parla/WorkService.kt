@@ -77,7 +77,13 @@ class WorkService : Service() {
             }.exceptionOrNull()
             Parla.main.post {
                 Work.downloading = false
-                Work.downloadError = err?.let { if (it is Engine.Cancelled) null else (it.message ?: it.toString()) }
+                Work.downloadError = when (err) {
+                    null, is Engine.Cancelled -> null
+                    // no network, DNS, a captive portal or a filtering proxy: say it in plain words
+                    is java.net.UnknownHostException, is java.net.ConnectException, is java.net.SocketTimeoutException,
+                    is javax.net.ssl.SSLException -> Parla.t(this, "download_net")
+                    else -> err.message ?: err.toString()
+                }
                 Work.changed()
                 if (err == null) Parla.preload(this)
                 done()

@@ -34,8 +34,13 @@ object I18n {
             "Parlà needs the Parakeet speech model (490 MB, only once). Use Wi-Fi."),
         "download" to tr("Scarica il modello", "Télécharger le modèle", "Download the model"),
         "downloading" to tr("Scarico il modello Parakeet… {pct}%", "Je télécharge le modèle Parakeet… {pct} %", "Downloading the Parakeet model… {pct}%"),
+        "downloading_plain" to tr("Scarico il modello Parakeet…", "Je télécharge le modèle Parakeet…", "Downloading the Parakeet model…"),
         "unpacking" to tr("Preparo il modello…", "Je prépare le modèle…", "Preparing the model…"),
         "download_failed" to tr("Download non riuscito: {err}", "Échec du téléchargement : {err}", "Download failed: {err}"),
+        "download_net" to tr(
+            "Non riesco a raggiungere internet: controlla il Wi-Fi e riprova.",
+            "Je n'arrive pas à joindre internet : vérifie le Wi-Fi et réessaie.",
+            "Cannot reach the internet: check the Wi-Fi and try again."),
         "loading" to tr("Carico il modello vocale in memoria…", "Je charge le modèle vocal en mémoire…", "Loading the speech model into memory…"),
         "engine_ready" to tr("Motore vocale pronto", "Moteur vocal prêt", "Speech engine ready"),
         "engine_error" to tr("Il motore vocale non parte: {err}", "Le moteur vocal ne démarre pas : {err}", "The speech engine does not start: {err}"),

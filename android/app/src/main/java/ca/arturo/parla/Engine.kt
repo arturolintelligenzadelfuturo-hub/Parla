@@ -61,20 +61,55 @@ object Engine {
         OfflineRecognizer(null, config).also { recognizer = it }
     }
 
-    /** Raw text of a 16 kHz mono recording. Parakeet recognises the language by itself. */
+    /**
+     * Raw text of a 16 kHz mono recording. Parakeet recognises the language by itself.
+     * Long recordings are decoded in pieces of at most ~30 s (see [splitPoints]): in one go,
+     * memory and time grow much faster than the length (5 minutes took 4 GB on the desktop).
+     */
     fun transcribe(ctx: Context, samples: FloatArray): String {
         if (samples.isEmpty()) return ""
         val rec = load(ctx)
-        synchronized(lock) {                      // one stream at a time per recognizer
-            val stream = rec.createStream()
-            try {
-                stream.acceptWaveform(samples, RATE)
-                rec.decode(stream)
-                return rec.getResult(stream).text.split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
-            } finally {
-                stream.release()
+        val bounds = listOf(0) + splitPoints(samples) + listOf(samples.size)
+        return bounds.zipWithNext().joinToString(" ") { (a, b) ->
+            synchronized(lock) {                  // one stream at a time per recognizer
+                val stream = rec.createStream()
+                try {
+                    stream.acceptWaveform(samples.copyOfRange(a, b), RATE)
+                    rec.decode(stream)
+                    rec.getResult(stream).text
+                } finally {
+                    stream.release()
+                }
             }
+        }.split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
+    }
+
+    /**
+     * Where long audio is cut (as stt.split_points on the desktop): the quietest 0.1 s between
+     * 20 and 30 s after the previous cut. Empty when the audio fits in one piece (up to ~50 s).
+     */
+    fun splitPoints(samples: FloatArray, rate: Int = RATE, piece: Double = 30.0, shortest: Double = 20.0): List<Int> {
+        val n = samples.size
+        val size = (piece * rate).toInt()
+        val low = (shortest * rate).toInt()
+        val win = rate / 10
+        if (n <= size + low) return emptyList()
+        val cuts = ArrayList<Int>()
+        var start = 0
+        while (n - start > size + low / 2) {
+            var best = start + low
+            var bestEnergy = Double.MAX_VALUE
+            var pos = start + low
+            while (pos + win <= start + size) {
+                var e = 0.0
+                for (j in pos until pos + win) e += samples[j] * samples[j]
+                if (e < bestEnergy) { bestEnergy = e; best = pos + win / 2 }
+                pos += win
+            }
+            cuts.add(best)
+            start = best
         }
+        return cuts
     }
 
     /**

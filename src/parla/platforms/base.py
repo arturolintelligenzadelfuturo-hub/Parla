@@ -108,6 +108,18 @@ class Platform:
         """Read one request sent by a client of ipc_connect()."""
         return conn.recv(65536)
 
+    # -- sharing notes and texts (the Condividi button) --
+    def share_email_command(self, subject: str, text: str, doc: Path | None) -> list[str] | None:
+        """Command that opens the user's mail program with the message ready, or None."""
+        return None
+
+    def copy_file(self, path: Path) -> bool:
+        """Put a file (not its text) on the clipboard; False when not possible."""
+        return False
+
+    def show_in_folder(self, path: Path) -> None:
+        self.open_path(Path(path).parent)
+
     def stop_old_service(self) -> None:
         """Ask this user's running Parlà service to exit (SIGTERM-like). Default: nothing."""
 

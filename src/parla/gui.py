@@ -5,7 +5,7 @@ only accent, the word "Parlà" at the top, the language and a ⋯ menu beside it
 a Dettatura | Riunione selector and one big button, which is the Parlà logo
 itself. While you speak, the wave inside the logo's P moves with your voice and
 a cyan border lights up around it (orange when the voice is weak, red when it is
-too loud). Below: the last text and three buttons (Copia, Note, Vocabolario).
+too loud). Below: the last text and three buttons (Copia, Note, Condividi); Vocabolario is in the ⋯ menu.
 Everything else is in the ⋯ menu. At the bottom, the round ARTURO badge and
 "Powered by ARTURO Project Studio" open the credits.
 
@@ -55,6 +55,25 @@ LABELS = {
         "fr": "Rapide = modèle small. Équilibrée = medium. Maximale = large-v3-turbo (plus précis, plus lent sur le processeur).\nLe modèle se télécharge une seule fois, puis tout marche hors ligne.",
         "en": "Fast = small model. Balanced = medium. Maximum = large-v3-turbo (more accurate, slower on CPU).\nDownloaded once, then works offline."},
     "vocab": {"it": "Vocabolario", "fr": "Vocabulaire", "en": "Vocabulary"},
+    "share": {"it": "Condividi", "fr": "Partager", "en": "Share"},
+    "tip_share": {"it": "Manda il riassunto della riunione (o l'ultimo testo) per email, oppure copialo.",
+                  "fr": "Envoie le résumé de la réunion (ou le dernier texte) par e-mail, ou copie-le.",
+                  "en": "Send the meeting summary (or the last text) by email, or copy it."},
+    "share_email": {"it": "Invia per email…", "fr": "Envoyer par e-mail…", "en": "Send by email…"},
+    "share_copy_text": {"it": "Copia il testo", "fr": "Copier le texte", "en": "Copy the text"},
+    "share_copy_file": {"it": "Copia il file (da incollare in chat o in una cartella)",
+                        "fr": "Copier le fichier (à coller dans une discussion ou un dossier)",
+                        "en": "Copy the file (to paste into a chat or a folder)"},
+    "share_folder": {"it": "Mostra il file nella cartella", "fr": "Montrer le fichier dans le dossier",
+                     "en": "Show the file in its folder"},
+    "share_nothing": {"it": "Niente da condividere: detta o registra una riunione prima",
+                      "fr": "Rien à partager : dicte ou enregistre une réunion d'abord",
+                      "en": "Nothing to share yet: dictate or record a meeting first"},
+    "share_no_mail": {"it": "Nessun programma di posta: ho copiato il testo, incollalo dove vuoi",
+                      "fr": "Pas de logiciel de messagerie : j'ai copié le texte, colle-le où tu veux",
+                      "en": "No mail program: the text is copied, paste it anywhere"},
+    "share_copied_file": {"it": "File copiato: incollalo con Ctrl+V", "fr": "Fichier copié : colle-le avec Ctrl+V",
+                          "en": "File copied: paste it with Ctrl+V"},
     "tip_vocab": {
         "it": "Nomi e termini che usi spesso (uno per riga) e correzioni automatiche \"sbagliato => corretto\".\nSi applica subito, senza riavviare.",
         "fr": "Noms et termes que tu utilises souvent (un par ligne) et corrections automatiques « faux => correct ».\nEffet immédiat, sans redémarrer.",
@@ -377,6 +396,21 @@ def level_amplitude(level: float) -> float:
 def L(label_id: str, ui: str, /, **kw) -> str:
     text = LABELS[label_id].get(ui) or LABELS[label_id]["en"]
     return text.format(**kw) if kw else text
+
+
+def share_email_command(subject: str, text: str, doc: Path | None) -> list[str] | None:
+    from .platforms import current
+    return current().share_email_command(subject, text, doc)
+
+
+def copy_file_to_clipboard(path: Path) -> bool:
+    from .platforms import current
+    return current().copy_file(path)
+
+
+def show_in_folder(path: Path) -> None:
+    from .platforms import current
+    current().show_in_folder(path)
 
 
 def installed_from_package() -> bool:
@@ -769,13 +803,13 @@ class App:
         self.box_items.append(cv.create_window(x0 + 8, 420, window=self.text, anchor="nw", width=W - 16, height=100))
         self.text.configure(state="disabled")
 
-        # 6. Copia, Note, Vocabolario: raised buttons ----------------------------------------
+        # 6. Copia, Note, Condividi: raised buttons (Vocabolario moved to the ⋯ menu) ---------
         gap = 10
         bw = (W - 2 * gap) // 3
-        self.copy_btn, self.notes_btn, self.vocab_btn = (
+        self.copy_btn, self.notes_btn, self.share_btn = (
             CanvasButton(self, "action", x0 + i * (bw + gap), 544, bw, 40, cmd, font=self.f_btn)
-            for i, cmd in enumerate((self.copy_last, self.open_notes, self.open_vocab)))
-        for b, key in ((self.copy_btn, "copy"), (self.notes_btn, "notes"), (self.vocab_btn, "vocab")):
+            for i, cmd in enumerate((self.copy_last, self.open_notes, self.show_share)))
+        for b, key in ((self.copy_btn, "copy"), (self.notes_btn, "notes"), (self.share_btn, "share")):
             self._tip(b, key)
 
         # Footer: round ARTURO badge + "Powered by ARTURO Project Studio" -> credits ---------
@@ -1097,6 +1131,7 @@ class App:
             prec.add_radiobutton(label=L(key, ui), value=model, variable=self.model_var,
                                  command=lambda m=model: self.choose_model(m))
         menu.add_cascade(label=L("menu_precision", ui), menu=prec)
+        menu.add_command(label=L("vocab", ui), command=self.open_vocab)
         menu.add_command(label=L("copy_notes", ui), command=self.copy_last_notes)
         menu.add_separator()
         menu.add_command(label=L("doctor", ui), command=self.doctor)
@@ -1267,7 +1302,7 @@ class App:
         cv.itemconfigure(self.last_title, text=L("last", ui))
         self.copy_btn.configure(text=L("open_notes_file" if self.box_file else "copy", ui))
         self.notes_btn.configure(text=L("notes_short", ui))
-        self.vocab_btn.configure(text=L("vocab", ui))
+        self.share_btn.configure(text=L("share", ui))
         self.show_status(self.status, refresh_only=True)
 
     def choose_language(self, code: str) -> None:
@@ -1443,6 +1478,58 @@ class App:
     def _clipboard(self, text: str) -> None:
         self.root.clipboard_clear()
         self.root.clipboard_append(text)
+
+    # ------------------------------------------------------------- share --
+    def _share_item(self) -> tuple[str, str, Path | None]:
+        """(subject, text, file) of what the box shows: the meeting notes or the last text."""
+        text = self.text.get("1.0", "end-1c").strip()
+        if self.box_file and not (self.status or {}).get("meeting"):
+            md = Path(self.box_file)
+            files = [md.with_suffix(s) for s in (".pdf", ".docx")] + [md]
+            doc = next((f for f in files if f.exists()), None)
+            subject = f"{APP_NAME}: " + md.stem.replace("_", " ")
+            return subject, text, doc
+        return APP_NAME, text, None
+
+    def show_share(self) -> None:
+        subject, text, doc = self._share_item()
+        if not text and doc is None:
+            self._flash(L("share_nothing", self.ui), 4000)
+            return
+        ui = self.ui
+        menu = self._menu()
+        menu.add_command(label=L("share_email", ui), command=lambda: self.share_email(subject, text, doc))
+        if text:
+            menu.add_command(label=L("share_copy_text", ui), command=lambda: (self._clipboard(text),
+                                                                             self._flash(L("copied", ui), 3000)))
+        if doc is not None:
+            menu.add_command(label=L("share_copy_file", ui), command=lambda: self.share_copy_file(doc))
+            menu.add_command(label=L("share_folder", ui), command=lambda: show_in_folder(doc))
+        self._popup(menu, self.share_btn)
+
+    def share_email(self, subject: str, text: str, doc: Path | None) -> None:
+        """The user's mail program, with the text in the message and the notes attached."""
+        cmd = share_email_command(subject, text, doc)
+        if cmd is None:
+            if text:
+                self._clipboard(text)
+            self._flash(L("share_no_mail", self.ui), 6000)
+            return
+        try:
+            subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                             stderr=subprocess.DEVNULL, start_new_session=True)
+        except OSError:
+            if text:
+                self._clipboard(text)
+            self._flash(L("share_no_mail", self.ui), 6000)
+
+    def share_copy_file(self, doc: Path) -> None:
+        """Put the file itself on the clipboard (file managers, Telegram, WhatsApp web... paste it)."""
+        if copy_file_to_clipboard(doc):
+            self._flash(L("share_copied_file", self.ui), 4000)
+        else:
+            self._clipboard(str(doc))
+            self._flash(L("share_copied_file", self.ui), 4000)
 
     def copy_last(self) -> None:
         if self.box_file:

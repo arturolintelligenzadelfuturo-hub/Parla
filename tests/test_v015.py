@@ -560,3 +560,29 @@ def test_listening_logo_shows_only_when_window_hidden(monkeypatch, tmp_path):
     assert badge.place(1920, 1080)[0] == (1920 - badge.SIZE) // 2
     assert badge.place(3840, 1080)[0] < 1920      # two screens: on the first one
     assert badge.bar_colour("weak") == "#f7c948" and badge.bar_colour("silent") == "#ff4d5e"
+
+
+# --- 0.15.0: Condividi in place of Vocabolario -------------------------------------------------
+
+def test_share_email_opens_the_mail_program_with_the_notes(monkeypatch, tmp_path):
+    from parla.platforms import linux
+    monkeypatch.setattr(linux.shutil, "which", lambda name: "/usr/bin/" + name)
+    doc = tmp_path / "riunione.pdf"
+    doc.write_bytes(b"%PDF")
+    cmd = linux.LinuxPlatform().share_email_command("Parlà: riunione", "• punto", doc)
+    assert cmd[:2] == ["xdg-email", "--utf8"] and "--attach" in cmd and cmd[-1] == str(doc.resolve())
+    assert "Parlà: riunione" in cmd and "• punto" in cmd
+    monkeypatch.setattr(linux.shutil, "which", lambda name: None)
+    assert linux.LinuxPlatform().share_email_command("s", "t", doc) is None
+
+
+def test_share_button_replaces_vocabulary(monkeypatch, tmp_path):
+    gui, app = make_app(monkeypatch, tmp_path)
+    assert hasattr(app, "share_btn") and not hasattr(app, "vocab_btn")
+    md = tmp_path / "2026-12-17_10-00-00_meeting.md"
+    md.write_text("notes")
+    (tmp_path / "2026-12-17_10-00-00_meeting.docx").write_bytes(b"x")
+    app.box_file = str(md)
+    app.status = {"state": "idle"}
+    subject, _text, doc = app._share_item()
+    assert doc.suffix == ".docx" and "2026-12-17" in subject

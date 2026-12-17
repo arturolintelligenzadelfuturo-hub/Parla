@@ -42,12 +42,16 @@ android {
     namespace = "ca.arturo.parla"
     compileSdk = 35
 
+    // ./gradlew connectedAndroidTest -PreleaseTests: the device tests run on the release-signed
+    // app, to check the update's signature reading on a real Android version.
+    if (project.hasProperty("releaseTests")) testBuildType = "release"
+
     defaultConfig {
         applicationId = "ca.arturo.parla"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.15.0-android1"
+        versionCode = 2
+        versionName = "0.15.0-android2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             // Phones of the last ten years. For the emulator on a PC: ./gradlew assembleDebug -Pemulator
@@ -56,9 +60,22 @@ android {
         }
     }
 
+    // Release signing key: the same for every version, or Android refuses the update.
+    // Kept outside the repository; given by environment variables (see README.md).
+    val keystore = System.getenv("PARLA_KEYSTORE")
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = file(keystore)
+            storePassword = System.getenv("PARLA_KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("PARLA_KEY_ALIAS") ?: "parla"
+            keyPassword = System.getenv("PARLA_KEY_PASSWORD") ?: System.getenv("PARLA_KEYSTORE_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            if (keystore != null) signingConfig = signingConfigs.getByName("release")
         }
     }
 

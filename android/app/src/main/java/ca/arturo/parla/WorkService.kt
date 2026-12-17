@@ -21,7 +21,21 @@ object Work {
     var downloadPct = 0
     var downloadError: String? = null
 
+    var updateAvailable: Updater.Release? = null
+    var updating = false
+    var updatePct = 0
+    var updateError: String? = null
+    /** Downloaded and checked: waiting for the user to confirm in Android's window. */
+    var updateConfirm = false
+    /** Android's window was opened once by itself; after that the card's button reopens it. */
+    var confirmShown = false
+    /** The error can't be fixed by trying again (wrong signature, not newer…). */
+    var updateErrorFinal = false
+    var installIntent: Intent? = null
+
     var meeting = false
+    /** The meeting stopped but its last pieces are still being transcribed and saved. */
+    var saving = false
     var meetingStart = 0L
     var meetingLevel = 0f
     val meetingMeter = Recorder.Meter()
@@ -40,6 +54,7 @@ object Work {
  */
 class WorkService : Service() {
     @Volatile private var cancelDownload = false
+    @Volatile private var cancelUpdate = false
     private var recorder: Recorder? = null
     private var chunkIndex = 0
     private var lang = "it"
@@ -51,7 +66,9 @@ class WorkService : Service() {
             ACTION_DOWNLOAD -> startDownload()
             ACTION_MEETING_START -> startMeeting()
             ACTION_MEETING_STOP -> stopMeeting()
+            ACTION_UPDATE -> startUpdate()
             ACTION_CANCEL -> { cancelDownload = true }
+            ACTION_CANCEL_UPDATE -> { cancelUpdate = true }
         }
         return START_NOT_STICKY
     }
@@ -91,10 +108,77 @@ class WorkService : Service() {
         }, "parla-download").start()
     }
 
+    // --------------------------------------------------------------- update --
+    private fun startUpdate() {
+        if (Work.updating) return                    // a second tap: the running update goes on
+        val rel = Work.updateAvailable
+        // Never during a meeting or the model download: they own the foreground notification,
+        // and installing replaces the app (which would end the meeting).
+        if (rel == null || Work.updateConfirm || Work.meeting || Work.saving || Work.downloading) {
+            if (!Work.meeting && !Work.saving && !Work.downloading) {
+                goForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC, Parla.t(this, "update_downloading"), 0)
+                done()
+            }
+            return
+        }
+        goForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC, Parla.t(this, "update_downloading"), 0)
+        Work.updating = true
+        Work.updatePct = 0
+        Work.updateError = null
+        Work.updateErrorFinal = false
+        Work.changed()
+        cancelUpdate = false
+        Thread({
+            val result = runCatching {
+                val file = Updater.download(this, rel, { pct ->
+                    Parla.main.post {
+                        Work.updatePct = pct
+                        Work.changed()
+                        if (!Work.meeting) notifyProgress(Parla.t(this, "update_downloading"), pct)
+                    }
+                }, { cancelUpdate })
+                Updater.verify(this, file)?.let { why -> file.delete(); throw Updater.Refused(why) }
+                // Posted before the commit, so Android's answers (also posted to the main thread)
+                // always come after it and are never overwritten by it.
+                Parla.main.post {
+                    Work.updating = false
+                    Work.updateConfirm = true
+                    Work.confirmShown = false
+                    Work.changed()
+                }
+                Updater.install(this, file)
+            }.exceptionOrNull()
+            Parla.main.post {
+                Work.updating = false
+                if (result != null) {
+                    Work.updateConfirm = false
+                    Work.updateErrorFinal = result is Updater.Refused && result.key in Updater.FINAL
+                    Work.updateError = when (result) {
+                        is Engine.Cancelled -> null
+                        is Updater.Refused -> Parla.t(this, result.key)
+                        is java.net.UnknownHostException, is java.net.ConnectException, is java.net.SocketTimeoutException,
+                        is javax.net.ssl.SSLException -> Parla.t(this, "download_net")
+                        else -> Parla.t(this, "update_generic")
+                    }
+                }
+                Work.changed()
+                done()
+            }
+        }, "parla-update").start()
+    }
+
     // -------------------------------------------------------------- meeting --
     private fun startMeeting() {
-        if (Work.meeting) return
-        if (!Parla.hasMic(this) || !Engine.isInstalled(this)) { stopSelf(); return }
+        if (Work.meeting || Work.saving) return
+        if (!Parla.hasMic(this) || !Engine.isInstalled(this)) {
+            // started with startForegroundService: go foreground once before stopping
+            // (dataSync, as the microphone type needs the permission we may not have)
+            if (!Work.downloading && !Work.updating) {
+                goForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC, Parla.t(this, "meeting"), -1)
+                done()
+            }
+            return
+        }
         goForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE, Parla.t(this, "meeting"), -1)
         lang = Parla.lang(this)
         chunkIndex = 0
@@ -147,11 +231,13 @@ class WorkService : Service() {
         val start = Work.meetingStart
         val end = System.currentTimeMillis()
         Work.meeting = false
+        Work.saving = true
         Work.changed()
         notifyProgress(Parla.t(this, "transcribing"), -1)
         Parla.worker.execute {                       // runs after every piece is transcribed
             Parla.main.post {
                 Work.lastNote = saveNote(start, end, Work.transcript.toString())
+                Work.saving = false
                 Work.changed()
                 done()
             }
@@ -219,23 +305,54 @@ class WorkService : Service() {
             .build()
     }
 
+    /** One job ended: stop only when no other job still needs the service in the foreground. */
     private fun done() {
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
+        when {
+            Work.meeting -> goForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE, Parla.t(this, "meeting"), -1)
+            Work.saving -> notifyProgress(Parla.t(this, "transcribing"), -1)   // still foreground, until saved
+            Work.downloading -> goForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+                Parla.t(this, "downloading", "pct" to Work.downloadPct), Work.downloadPct)
+            Work.updating -> goForeground(ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
+                Parla.t(this, "update_downloading"), Work.updatePct)
+            else -> { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
+        }
     }
 
     companion object {
         const val ACTION_DOWNLOAD = "ca.arturo.parla.DOWNLOAD"
         const val ACTION_CANCEL = "ca.arturo.parla.CANCEL"
+        const val ACTION_UPDATE = "ca.arturo.parla.UPDATE"
+        const val ACTION_CANCEL_UPDATE = "ca.arturo.parla.CANCEL_UPDATE"
         const val ACTION_MEETING_START = "ca.arturo.parla.MEETING_START"
         const val ACTION_MEETING_STOP = "ca.arturo.parla.MEETING_STOP"
         const val CHUNK_SECONDS = 30
         private const val CHANNEL = "work"
         private const val NOTE_ID = 7
+        private const val CONFIRM_ID = 8
+
+        /** The update waits for the user's yes: a tap opens Parlà, which shows Android's window. */
+        fun notifyConfirm(ctx: Context) {
+            val nm = ctx.getSystemService(NotificationManager::class.java)
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Parlà", NotificationManager.IMPORTANCE_LOW))
+            val open = PendingIntent.getActivity(ctx, 1, Intent(ctx, MainActivity::class.java),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            runCatching {
+                nm.notify(CONFIRM_ID, Notification.Builder(ctx, CHANNEL)
+                    .setSmallIcon(R.drawable.ic_stat_parla)
+                    .setContentTitle("Parlà")
+                    .setContentText(Parla.t(ctx, "update_tap_confirm"))
+                    .setContentIntent(open)
+                    .setAutoCancel(true)
+                    .build())
+            }
+        }
+
+        fun cancelConfirm(ctx: Context) =
+            ctx.getSystemService(NotificationManager::class.java).cancel(CONFIRM_ID)
 
         fun send(ctx: Context, action: String) {
             val i = Intent(ctx, WorkService::class.java).setAction(action)
-            if (action == ACTION_DOWNLOAD || action == ACTION_MEETING_START) ctx.startForegroundService(i)
+            if (action == ACTION_DOWNLOAD || action == ACTION_MEETING_START || action == ACTION_UPDATE) ctx.startForegroundService(i)
             else ctx.startService(i)
         }
     }

@@ -11,6 +11,12 @@
 - Stesse regole del desktop: pulizia del testo (ehm, punteggiatura detta, tipografia francese e del Québec) e
   vocabolario personale (`sbagliato => corretto`, lo stesso file `vocabolario.txt` del computer).
 
+- **Aggiornamenti**: una volta al giorno (e da ⋯ > Controlla aggiornamenti) l'app guarda le release su GitHub. Se c'è
+  `parla-android_<versione>.apk` più nuovo, propone **Aggiorna**: lo scarica, controlla lo SHA-256 pubblicato da GitHub,
+  che sia la stessa app con versione più alta e firmata con la chiave di Parlà (certificato fissato in `Updater.kt`),
+  poi Android chiede la conferma. Si spegne da ⋯ > Aggiornamenti automatici. Le versioni di prova (firma di debug)
+  non si aggiornano: va installato una volta l'APK della release.
+
 Motore: **Parakeet TDT 0.6B v3** (NVIDIA, CC-BY-4.0) con **sherpa-onnx** (Apache-2.0), lo stesso modello int8 del desktop.
 Al primo avvio l'app scarica il modello (490 MB, una volta sola, controllato con SHA-256). Servono circa 1 GB di RAM libera
 e un telefono a 64 bit (arm64).
@@ -24,6 +30,19 @@ cd android
 ./gradlew testDebugUnitTest assembleDebug        # APK: app/build/outputs/apk/debug/app-debug.apk
 ./gradlew assembleDebug -Pemulator               # anche x86_64, per l'emulatore su PC
 ```
+
+### Release firmata
+
+Tutte le versioni devono essere firmate con **la stessa chiave**, altrimenti Android rifiuta l'aggiornamento.
+La chiave non sta nel repository: si passa con le variabili `PARLA_KEYSTORE`, `PARLA_KEYSTORE_PASSWORD`,
+`PARLA_KEY_ALIAS` (predefinito `parla`) e `PARLA_KEY_PASSWORD`.
+
+```sh
+sh android/tools/release-apk.sh      # -> dist/parla-android_<versione>.apk, da allegare alla release
+```
+
+Con i segreti `PARLA_KEYSTORE_B64` (il keystore in base64) e `PARLA_KEYSTORE_PASSWORD` nel repository, la CI lo
+allega da sola a ogni release. Per una nuova versione: alzare `versionCode` e `versionName` in `app/build.gradle.kts`.
 
 La libreria sherpa-onnx (`.aar`) viene scaricata dalla build e verificata con SHA-256 (vedi `app/build.gradle.kts`).
 

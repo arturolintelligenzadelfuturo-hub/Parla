@@ -2,12 +2,14 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Only to download the speech model once (and the "coffee" link). Voice never leaves the phone. -->
+    <!-- Only to download the speech model once and to look for updates. Voice never leaves the phone. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Updates: Android still asks the user to confirm every install. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:allowBackup="false"
@@ -43,5 +45,7 @@
             android:name=".WorkService"
             android:exported="false"
             android:foregroundServiceType="microphone|dataSync" />
+
+        <receiver android:name=".UpdateReceiver" android:exported="false" />
     </application>
 </manifest>

@@ -43,6 +43,10 @@ class MainActivity : Activity(), Dictation.Listener {
     private lateinit var status: TextView
     private lateinit var hint: TextView
     private lateinit var downloadCard: LinearLayout
+    private lateinit var updateCard: LinearLayout
+    private lateinit var updateText: TextView
+    private lateinit var updateRing: ProgressRing
+    private lateinit var updateButton: TextView
     private lateinit var downloadText: TextView
     private lateinit var downloadButton: TextView
     private lateinit var progress: ProgressRing
@@ -137,6 +141,18 @@ class MainActivity : Activity(), Dictation.Listener {
         downloadButton = Ui.buttonText(this, "", accent = true) { startDownload() }
         downloadCard.addView(downloadButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12f) })
         col.addView(downloadCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18f) })
+
+        // Update card: a new version on GitHub
+        updateCard = card()
+        updateText = Ui.text(this, "", 14.5f)
+        updateCard.addView(updateText)
+        updateRing = ProgressRing(this)
+        updateCard.addView(updateRing, LinearLayout.LayoutParams(dp(110f), dp(110f)).apply {
+            gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(12f)
+        })
+        updateButton = Ui.buttonText(this, "", accent = true) { startUpdate() }
+        updateCard.addView(updateButton, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12f) })
+        col.addView(updateCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(18f) })
 
         // Last text
         boxLabel = Ui.text(this, "", 12f, Ui.MUTED, bold = true).apply { letterSpacing = 0.08f }
@@ -247,6 +263,112 @@ class MainActivity : Activity(), Dictation.Listener {
         meetingMode = meetingMode || Work.meeting
         if (box.text.isEmpty() && !meetingMode) box.setText(Parla.lastText(this))
         refresh()
+        // Daily check. A found version lives only in memory, so after Android closed Parlà
+        // the next start asks again (the check time is saved only when nothing new was found).
+        if (Parla.autoUpdate(this) && Work.updateAvailable == null &&
+            System.currentTimeMillis() - Parla.lastUpdateCheck(this) > Updater.DAY_MS) {
+            checkUpdates(quiet = true)
+        }
+    }
+
+    // ----------------------------------------------------------------- updates --
+    private var checking = false
+
+    /** Asks GitHub for a newer version; [quiet] = the daily check, which says nothing when all is fine. */
+    private fun checkUpdates(quiet: Boolean) {
+        if (checking) return
+        checking = true
+        val app = applicationContext
+        Thread({
+            val result = runCatching { Updater.check(app) }
+            Parla.main.post {
+                checking = false
+                result.onSuccess { rel ->
+                    if (rel == null) Parla.setLastUpdateCheck(app, System.currentTimeMillis())
+                    Work.updateAvailable = rel
+                    Work.updateError = null
+                    if (rel == null && !quiet) {
+                        flash = t("update_none", "ver" to Updater.currentVersion(this)); refresh()
+                    }
+                    Work.changed()
+                }.onFailure {
+                    // offline: the quiet check tries again in an hour, not at every return to the app
+                    Parla.setLastUpdateCheck(app, System.currentTimeMillis() - Updater.DAY_MS + 3_600_000L)
+                    if (!quiet) { flash = t("download_net"); refresh() }
+                }
+            }
+        }, "parla-update-check").start()
+    }
+
+    private fun startUpdate() {
+        when {
+            Work.updating -> { WorkService.send(this, WorkService.ACTION_CANCEL_UPDATE); return }   // "Cancel"
+            Work.updateConfirm -> {                  // reopen Android's window
+                val confirm = Work.installIntent
+                if (confirm == null) { Work.updateConfirm = false; refresh() }   // lost: offer the update again
+                else if (!Work.meeting && !Work.saving) runCatching { startActivity(confirm) }
+                return
+            }
+            Work.updateAvailable == null || Work.updateErrorFinal -> {   // "Close"
+                if (Work.updateErrorFinal) Parla.setLastUpdateCheck(this, System.currentTimeMillis())
+                Work.updateAvailable = null
+                Work.updateError = null
+                Work.updateErrorFinal = false
+                refresh()
+                return
+            }
+        }
+        if (Work.meeting || Work.saving || Work.downloading) {
+            dialog().setMessage(t("update_busy")).setPositiveButton(t("close"), null).show()
+            return
+        }
+        if (!Updater.installedIsRelease(this)) {
+            dialog().setMessage(t("update_test_build")).setPositiveButton(t("close"), null).show()
+            return
+        }
+        if (!packageManager.canRequestPackageInstalls()) {
+            dialog().setMessage(t("update_allow")).setPositiveButton("OK") { _, _ ->
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            }.setNegativeButton(t("cancel"), null).show()
+            return
+        }
+        askNotifications()
+        WorkService.send(this, WorkService.ACTION_UPDATE)
+    }
+
+    private fun refreshUpdate() {
+        // Android's confirmation for the checked update opens by itself once, while the window is
+        // in front and never during a meeting (installing replaces the app and would end it).
+        // The intent is kept until Android answers, so the card's button can open it again.
+        val busy = Work.meeting || Work.saving
+        Work.installIntent?.let { confirm ->
+            if (!Work.confirmShown && hasWindowFocus() && !busy) {
+                Work.confirmShown = true
+                WorkService.cancelConfirm(this)
+                runCatching { startActivity(confirm) }
+            }
+        }
+        val rel = Work.updateAvailable
+        updateCard.visibility = if (rel != null || Work.updateError != null) View.VISIBLE else View.GONE
+        if (updateCard.visibility != View.VISIBLE) return
+        updateText.text = when {
+            Work.updateConfirm && busy -> t("update_after_meeting")
+            Work.updateConfirm -> t("update_confirm")
+            Work.updating -> t("update_downloading")
+            Work.updateError != null -> t("update_failed", "err" to Work.updateError!!)
+            else -> t("update_available", "ver" to (rel?.version ?: ""))
+        }
+        updateRing.visibility = if (Work.updating) View.VISIBLE else View.GONE
+        updateRing.percent = Work.updatePct
+        updateButton.text = when {
+            Work.updating -> t("cancel")
+            Work.updateConfirm -> t("update_install")
+            rel == null || Work.updateErrorFinal -> t("close")
+            else -> t("update_button")
+        }
+        updateButton.visibility = if (Work.updateConfirm && busy) View.GONE else View.VISIBLE
+        updateButton.alpha = if (rel != null && !Work.updating && !Work.updateConfirm &&
+            (Work.meeting || Work.saving || Work.downloading)) 0.45f else 1f
     }
 
     override fun onPause() {
@@ -296,6 +418,7 @@ class MainActivity : Activity(), Dictation.Listener {
             downloadButton.visibility = if (Work.downloading) View.GONE else View.VISIBLE
         }
         keyboardCard.visibility = if (keyboardEnabled()) View.GONE else View.VISIBLE
+        refreshUpdate()
 
         when {
             Work.meeting -> {
@@ -509,6 +632,12 @@ class MainActivity : Activity(), Dictation.Listener {
         menu.menu.add(t("notes")).setOnMenuItemClickListener { showNotes(); true }
         menu.menu.add(t("keyboard_switch")).setOnMenuItemClickListener {
             getSystemService(InputMethodManager::class.java).showInputMethodPicker(); true
+        }
+        menu.menu.add(t("update_check")).setOnMenuItemClickListener { checkUpdates(quiet = false); true }
+        menu.menu.add(t("update_auto")).apply {
+            isCheckable = true
+            isChecked = Parla.autoUpdate(this@MainActivity)
+            setOnMenuItemClickListener { Parla.setAutoUpdate(this@MainActivity, !it.isChecked); true }
         }
         menu.menu.add(t("donate")).setOnMenuItemClickListener {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(DONATE_URL))); true

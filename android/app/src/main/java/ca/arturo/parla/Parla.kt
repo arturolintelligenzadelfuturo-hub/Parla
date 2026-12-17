@@ -26,6 +26,12 @@ object Parla {
     fun ui(ctx: Context): String = prefs(ctx).getString("ui", null) ?: defaultLang().let { if (it == "qc") "fr" else it }
     fun setUi(ctx: Context, code: String) = prefs(ctx).edit().putString("ui", code).apply()
 
+    /** Look for a new version on GitHub once a day (on by default). */
+    fun autoUpdate(ctx: Context): Boolean = prefs(ctx).getBoolean("auto_update", true)
+    fun setAutoUpdate(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("auto_update", on).apply()
+    fun lastUpdateCheck(ctx: Context): Long = prefs(ctx).getLong("update_checked", 0)
+    fun setLastUpdateCheck(ctx: Context, t: Long) = prefs(ctx).edit().putLong("update_checked", t).apply()
+
     fun lastText(ctx: Context): String = prefs(ctx).getString("last_text", "") ?: ""
     fun setLastText(ctx: Context, text: String) = prefs(ctx).edit().putString("last_text", text).apply()
 

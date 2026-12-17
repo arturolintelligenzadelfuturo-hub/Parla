@@ -159,3 +159,46 @@ jobs:
             tools/release_notes.sh "$TAG" > notes.md
             gh release create "$TAG" dist/* --title "Parlà $TAG" --notes-file notes.md
           fi
+
+  # The signed Android APK on the release (phones update from it). Runs only when the repository
+  # has the PARLA_KEYSTORE_B64 and PARLA_KEYSTORE_PASSWORD secrets; otherwise attach the file
+  # made by android/tools/release-apk.sh by hand.
+  android-release:
+    if: github.event_name == 'release' || startsWith(github.ref, 'refs/tags/v')
+    needs: [android, release]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      # The keystore secret is given only to the steps that need it.
+      - id: key
+        env:
+          KEYSTORE_B64: ${{ secrets.PARLA_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "::notice::No PARLA_KEYSTORE_B64 secret, so the Android APK is not attached. Attach it by hand."; fi
+      - if: steps.key.outputs.ok == '1'
+        uses: actions/checkout@v4
+      - if: steps.key.outputs.ok == '1'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Signed APK on the GitHub Release
+        if: steps.key.outputs.ok == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || github.ref_name }}
+          KEYSTORE_B64: ${{ secrets.PARLA_KEYSTORE_B64 }}
+          PARLA_KEYSTORE_PASSWORD: ${{ secrets.PARLA_KEYSTORE_PASSWORD }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/release.jks"' EXIT
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          export PARLA_KEYSTORE="$RUNNER_TEMP/release.jks"
+          sh android/tools/release-apk.sh
+          gh release upload "$TAG" dist/parla-android_*.apk --clobber
+          # the same SHA256SUMS as the desktop packages, so both updaters trust the same list
+          if gh release download "$TAG" -p SHA256SUMS -D "$RUNNER_TEMP/sums"; then
+            (cd dist && sha256sum parla-android_*.apk) >> "$RUNNER_TEMP/sums/SHA256SUMS"
+            gh release upload "$TAG" "$RUNNER_TEMP/sums/SHA256SUMS" --clobber
+          fi

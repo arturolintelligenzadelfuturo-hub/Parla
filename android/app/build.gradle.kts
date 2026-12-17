@@ -50,8 +50,8 @@ android {
         applicationId = "ca.arturo.parla"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.15.0-android2"
+        versionCode = 3
+        versionName = "0.15.0-android3"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
             // Phones of the last ten years. For the emulator on a PC: ./gradlew assembleDebug -Pemulator

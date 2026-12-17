@@ -63,7 +63,7 @@ object Engine {
 
     /**
      * Raw text of a 16 kHz mono recording. Parakeet recognises the language by itself.
-     * Long recordings are decoded in pieces of at most ~30 s (see [splitPoints]): in one go,
+     * Recordings over ~50 s are decoded in pieces of 20-30 s, the last up to 40 s (see [splitPoints]): in one go,
      * memory and time grow much faster than the length (5 minutes took 4 GB on the desktop).
      */
     fun transcribe(ctx: Context, samples: FloatArray): String {
@@ -93,6 +93,7 @@ object Engine {
         val size = (piece * rate).toInt()
         val low = (shortest * rate).toInt()
         val win = rate / 10
+        require(win > 0 && piece > shortest) { "rate >= 10 and piece > shortest" }
         if (n <= size + low) return emptyList()
         val cuts = ArrayList<Int>()
         var start = 0

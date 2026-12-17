@@ -289,11 +289,38 @@ def check_http_url(url: str) -> str:
     return url
 
 
+def is_local_host(host: str | None) -> bool:
+    """This PC or the home network: localhost, 127.x, ::1, private LAN addresses, *.local."""
+    import ipaddress
+
+    host = (host or "").strip("[]").lower()
+    if host in ("localhost", "localhost.localdomain") or host.endswith((".localhost", ".local")):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return ip.is_loopback or ip.is_private or ip.is_link_local
+
+
+def open_url(req, timeout: float):
+    """urlopen that never sends a request for this PC or the LAN through an HTTP proxy.
+
+    urllib follows http(s)_proxy for every host unless no_proxy lists it: the text of a
+    meeting sent to the local Ollama (or audio to a LAN server) would go to the proxy."""
+    from urllib.parse import urlsplit
+
+    url = req.full_url if isinstance(req, urllib.request.Request) else req
+    if is_local_host(urlsplit(url).hostname):
+        return urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=timeout)
+    return urllib.request.urlopen(req, timeout=timeout)
+
+
 def ollama_models(url: str, timeout: float = 3) -> list[str]:
     """Models installed in Ollama ([] if Ollama is not there)."""
     try:
         check_http_url(url)
-        with urllib.request.urlopen(url.rstrip("/") + "/api/tags", timeout=timeout) as resp:
+        with open_url(url.rstrip("/") + "/api/tags", timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except (ValueError, urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError):
         return []
@@ -331,7 +358,7 @@ def ollama_generate(url: str, model: str, prompt: str, timeout: int = 60) -> str
         url.rstrip("/") + "/api/generate", data=payload, headers={"Content-Type": "application/json"}
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with open_url(req, timeout) as resp:
             data = json.loads(resp.read().decode("utf-8"))
     except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as exc:
         raise OllamaError(f"Ollama not reachable at {url}: {exc}") from exc

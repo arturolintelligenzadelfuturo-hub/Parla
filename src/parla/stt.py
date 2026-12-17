@@ -362,7 +362,7 @@ class ServerBackend(Backend):
         prompt = with_context(build_prompt(language if language != "auto" else "", self.vocabulary), context)
         if prompt:
             fields["prompt"] = prompt
-        from .cleanup import check_http_url
+        from .cleanup import check_http_url, open_url
         try:
             check_http_url(self.url)
         except ValueError as exc:
@@ -373,7 +373,7 @@ class ServerBackend(Backend):
         if self.api_key:
             req.add_header("Authorization", f"Bearer {self.api_key}")
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            with open_url(req, self.timeout) as resp:
                 raw = resp.read().decode("utf-8")
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", "replace")[:300]

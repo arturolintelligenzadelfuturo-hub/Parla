@@ -26,10 +26,9 @@ from typing import Callable
 
 from .config import data_dir
 
-# Fallback when the exact versions of data/engine-requirements.txt cannot be
-# installed (no wheel for this Python/CPU): stay on the tested major version.
+# Only used to install from old offline bundles (made before 0.9.1, without the list of
+# versions). Online, Parlà installs exactly data/engine-requirements.txt and nothing else.
 FASTER_WHISPER = "faster-whisper>=1.1,<2"
-SHERPA_ONNX = "sherpa-onnx>=2.0,<3"
 LOCK_NAME = "engine-requirements.txt"
 # Newest Python the pinned engine (data/engine-requirements.txt) was tested on.
 TESTED_PYTHON = (3, 13)
@@ -74,7 +73,8 @@ def _pip_install(args: list[str]) -> subprocess.CompletedProcess:
 
 
 def _install_pinned(log: Callable[[str], None]) -> None:
-    """Install the pinned versions; fall back to the version range if that is impossible."""
+    """Install exactly the pinned versions. No fallback to unpinned "latest" packages: what runs
+    with the microphone is only what was tested (a new release on PyPI is never pulled in)."""
     import tempfile
 
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as fh:
@@ -86,11 +86,7 @@ def _install_pinned(log: Callable[[str], None]) -> None:
         os.unlink(req)
     if proc.returncode != 0:
         tail = (proc.stderr or proc.stdout).strip().splitlines()[-2:]
-        log("pinned versions not installable here (" + " | ".join(tail) + "); using " + FASTER_WHISPER)
-        proc = _pip_install(["--upgrade", FASTER_WHISPER, SHERPA_ONNX])
-        if proc.returncode != 0:
-            tail = (proc.stderr or proc.stdout).strip().splitlines()[-3:]
-            raise EngineError("pip install faster-whisper failed: " + " | ".join(tail))
+        raise EngineError("cannot install the tested speech engine versions here: " + " | ".join(tail))
     stamp_path().write_text(lock_id() + "\n")
 
 

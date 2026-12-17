@@ -121,7 +121,7 @@ def test_engine_needs_update_follows_stamp(tmp_path, monkeypatch):
     assert engine.needs_update() is True                # new Parlà with other versions
 
 
-def test_engine_update_falls_back_to_range(tmp_path, monkeypatch):
+def test_engine_update_never_installs_unpinned_versions(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
     engine.venv_python().parent.mkdir(parents=True)
     calls = []
@@ -134,9 +134,10 @@ def test_engine_update_falls_back_to_range(tmp_path, monkeypatch):
         calls.append(args)
         return P(1 if "-r" in args else 0)
     monkeypatch.setattr(engine, "_pip_install", fake)
-    engine.update(lambda m: None)
-    assert calls[0][0] == "-r" and engine.FASTER_WHISPER in calls[1]
-    assert engine.stamp_path().read_text().strip() == engine.lock_id()
+    with pytest.raises(engine.EngineError):
+        engine.update(lambda m: None)
+    assert len(calls) == 1 and calls[0][0] == "-r"       # only the pinned list, no "latest" retry
+    assert not engine.stamp_path().exists()
 
 
 def test_engine_update_failure_keeps_old_engine(tmp_path, monkeypatch):

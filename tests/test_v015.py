@@ -385,3 +385,55 @@ def test_silence_and_a_single_click_stay_silence():
 def test_short_loud_piece_is_not_silence():
     from parla import audio
     assert not audio.is_silence(_tone(0.2, 0.1))
+
+
+# ---- independent review: Ollama / LAN server never go through an HTTP proxy ----
+
+def test_local_hosts_are_recognised():
+    from parla.cleanup import is_local_host
+    for h in ("localhost", "127.0.0.1", "::1", "[::1]", "192.168.1.20", "10.0.0.5", "nas.local"):
+        assert is_local_host(h), h
+    for h in ("api.openai.com", "8.8.8.8", "github.com", "", None):
+        assert not is_local_host(h), h
+
+
+def test_ollama_on_localhost_ignores_http_proxy(monkeypatch):
+    import http.server
+    import threading
+    from parla import cleanup
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            body = b'{"models": [{"name": "llama3.2"}]}'
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *a):
+            pass
+
+    hits = []
+
+    class Proxy(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            hits.append(self.path)
+            self.send_response(502)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *a):
+            pass
+
+    srv = http.server.HTTPServer(("127.0.0.1", 0), H)
+    proxy = http.server.HTTPServer(("127.0.0.1", 0), Proxy)
+    for s in (srv, proxy):
+        threading.Thread(target=s.handle_request, daemon=True).start()
+    for name in ("http_proxy", "HTTP_PROXY"):
+        monkeypatch.setenv(name, f"http://127.0.0.1:{proxy.server_port}")
+    monkeypatch.delenv("no_proxy", raising=False)
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    assert cleanup.ollama_models(f"http://127.0.0.1:{srv.server_port}", timeout=3) == ["llama3.2"]
+    assert hits == []                     # the meeting text never reached the proxy
+    srv.server_close()
+    proxy.server_close()

@@ -2,6 +2,9 @@
 
 ## 0.15.0 — 2026-12-17 "Reload"
 
+Credits
+- Credits: Parlà Reload stays free; clickable links to buy a ristretto on PayPal (https://www.paypal.com/paypalme/ArturoDelFuturo) and to the ARTURO Project Studio YouTube channel. Old saved paypal.me links open the new one.
+
 Speech engine
 - New default engine: **Parakeet TDT 0.6B v3** (NVIDIA, CC-BY-4.0) through sherpa-onnx, int8 on the CPU.
   It writes punctuation by itself and is much faster than Whisper on a computer without a graphics card

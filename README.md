@@ -307,6 +307,6 @@ parla offline-install parla-offline-py311.tar.gz
 
 ## Support
 
-Parlà is free and open source. If it helps you, you can [buy me a coffee](https://paypal.me/ArturoDelFuturo) ☕
+Parlà is free and open source. If it helps you, you can [buy me a coffee](https://www.paypal.com/paypalme/ArturoDelFuturo) ☕
 
 The window title uses Montserrat Bold (SIL Open Font License 1.1), shipped in the package.

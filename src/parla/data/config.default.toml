@@ -8,7 +8,7 @@ language = "it"
 # Language of UI messages and notifications: "it", "fr" or "en".
 ui_language = "it"
 # Link opened by the "Buy me a coffee" button (PayPal donation).
-donate_url = "https://paypal.me/ArturoDelFuturo"
+donate_url = "https://www.paypal.com/paypalme/ArturoDelFuturo"
 # Send desktop notifications (notify-send).
 notifications = true
 # While you dictate, show the text phrase by phrase in the window (transcribed at each pause).

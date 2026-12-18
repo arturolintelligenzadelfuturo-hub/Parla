@@ -227,6 +227,14 @@ LABELS = {
               "be copied, reused or transferred. Parakeet TDT 0.6B v3 speech model by NVIDIA, CC-BY-4.0."},
     "credits_thanks_h": {"it": "Componenti open source", "fr": "Composants open source",
                          "en": "Open-source components"},
+    "credits_support_h": {"it": "Parlà Reload è gratis", "fr": "Parlà Reload est gratuit",
+                          "en": "Parlà Reload is free"},
+    "credits_coffee_link": {"it": "☕ Offrimi un caffè ristretto (PayPal)",
+                            "fr": "☕ Offre-moi un café serré (PayPal)",
+                            "en": "☕ Buy me a ristretto (PayPal)"},
+    "credits_youtube_link": {"it": "▶ Il canale YouTube di ARTURO Project Studio",
+                             "fr": "▶ La chaîne YouTube d'ARTURO Project Studio",
+                             "en": "▶ ARTURO Project Studio on YouTube"},
     "credits_system_h": {"it": "Sistema", "fr": "Système", "en": "System"},
     "licenses_btn": {"it": "Licenze", "fr": "Licences", "en": "Licenses"},
     "copy_info": {"it": "Copia info", "fr": "Copier les infos", "en": "Copy info"},
@@ -358,7 +366,8 @@ LANGUAGES = (("it", "Italiano"), ("fr", "Français"), ("qc", "Québec"))
 # Engines in the ⋯ menu > Precisione: (model, label)
 PRECISION = (("parakeet-v3", "engine_auto"), ("small", "engine_small"), ("medium", "engine_medium"),
              ("large-v3-turbo", "engine_max"))
-DONATE_URL = "https://paypal.me/ArturoDelFuturo"
+DONATE_URL = "https://www.paypal.com/paypalme/ArturoDelFuturo"
+YOUTUBE_URL = "https://www.youtube.com/@ArturoProjectStudio/videos"
 
 # The logo button (data/logo-tasto.png, made by tools/make_reload.py from assets/parla-logo-senza-onda.svg)
 LOGO_PX = 176
@@ -380,7 +389,8 @@ def _sha256(text: str) -> str:
 
 # sha256 of old "buy me a coffee" links that may still be saved in a config.toml; they are
 # replaced by DONATE_URL. Kept as hashes so no personal handle appears in the code.
-OLD_DONATE_HASHES = {"31d375d81f95ab55c4c54d9a3d47915ae1f44d2a6d0f5fa3369ae37a62c3f1f8"}
+OLD_DONATE_HASHES = {"31d375d81f95ab55c4c54d9a3d47915ae1f44d2a6d0f5fa3369ae37a62c3f1f8",
+                     "b2aab31747ca1d8bcc6c08b86af2d5f1329ee1b5c19eaf59380e21b2018363dd"}  # old paypal.me short form
 W = 440          # content width in px
 PAD = 24         # inner margin
 
@@ -1937,6 +1947,16 @@ class App:
             r, c = divmod(i, 2)
             tk.Label(grid, text=f"{name} — {licence}", font=self.f_small, bg=C["bg"], fg=C["muted"]
                      ).grid(row=r, column=c, sticky="w", padx=(0, 24))
+        head("credits_support_h")
+
+        def link(key, action):
+            lbl = tk.Label(win, text=L(key, ui), font=(self.f_small[0], 10, "underline"), bg=C["bg"],
+                           fg=C["accent"], cursor="hand2", justify="left")
+            lbl.pack(pady=(2, 0), **pad)
+            lbl.bind("<Button-1>", lambda _e: action())
+
+        link("credits_coffee_link", self.donate)
+        link("credits_youtube_link", lambda: open_path(YOUTUBE_URL))
         head("credits_system_h")
         info = self.system_info()
         text(info)

@@ -27,7 +27,9 @@ object Updater {
     private const val DOWNLOAD_PREFIX = "https://github.com/$REPO/releases/download/"
     private const val MAX_BYTES = 200L * 1024 * 1024
     private val ASSET = Regex("^parla-android_([0-9][0-9A-Za-z.\\-]*)\\.apk$")
+    /** How often the automatic check runs: once a month (Giorgio's choice); ⋯ > Check for updates any time. */
     const val DAY_MS = 24L * 3600 * 1000
+    const val CHECK_EVERY_MS = 30L * 24 * 3600 * 1000
 
     data class Asset(val tag: String, val name: String, val url: String, val sha256: String, val size: Long,
                      val draft: Boolean = false, val prerelease: Boolean = false)

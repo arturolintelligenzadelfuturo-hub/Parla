@@ -245,10 +245,10 @@ class MainActivity : Activity(), Dictation.Listener {
         meetingMode = meetingMode || Work.meeting
         if (box.text.isEmpty() && !meetingMode) box.setText(Parla.lastText(this))
         refresh()
-        // Daily check. A found version lives only in memory, so after Android closed Parlà
+        // Monthly check. A found version lives only in memory, so after Android closed Parlà
         // the next start asks again (the check time is saved only when nothing new was found).
         if (Parla.autoUpdate(this) && Work.updateAvailable == null &&
-            System.currentTimeMillis() - Parla.lastUpdateCheck(this) > Updater.DAY_MS) {
+            (System.currentTimeMillis() - Parla.lastUpdateCheck(this)).let { it < 0 || it > Updater.CHECK_EVERY_MS }) {   // < 0: clock was wrong
             checkUpdates(quiet = true)
         }
     }
@@ -256,7 +256,7 @@ class MainActivity : Activity(), Dictation.Listener {
     // ----------------------------------------------------------------- updates --
     private var checking = false
 
-    /** Asks GitHub for a newer version; [quiet] = the daily check, which says nothing when all is fine. */
+    /** Asks GitHub for a newer version; [quiet] = the monthly check, which says nothing when all is fine. */
     private fun checkUpdates(quiet: Boolean) {
         if (checking) return
         checking = true
@@ -274,7 +274,7 @@ class MainActivity : Activity(), Dictation.Listener {
                     Work.changed()
                 }.onFailure {
                     // offline: the quiet check tries again in an hour, not at every return to the app
-                    Parla.setLastUpdateCheck(app, System.currentTimeMillis() - Updater.DAY_MS + 3_600_000L)
+                    Parla.setLastUpdateCheck(app, System.currentTimeMillis() - Updater.CHECK_EVERY_MS + 3_600_000L)
                     if (!quiet) { flash = t("download_net"); refresh() }
                 }
             }
@@ -292,7 +292,8 @@ class MainActivity : Activity(), Dictation.Listener {
     private fun startUpdate() {
         val rel = Work.updateAvailable
         if (rel == null || updateOpened) {          // "Close"
-            if (rel != null) Parla.setLastUpdateCheck(this, System.currentTimeMillis())
+            // closed after opening the link: ask again tomorrow, in case the install did not happen
+            if (rel != null) Parla.setLastUpdateCheck(this, System.currentTimeMillis() - Updater.CHECK_EVERY_MS + Updater.DAY_MS)
             Work.updateAvailable = null
             updateOpened = false
             refresh()

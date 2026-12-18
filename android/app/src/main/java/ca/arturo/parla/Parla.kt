@@ -33,7 +33,7 @@ object Parla {
     private val CODES = setOf("it", "fr", "qc")
     fun setUi(ctx: Context, code: String) = prefs(ctx).edit().putString("ui", code).apply()
 
-    /** Look for a new version on GitHub once a day (on by default). */
+    /** Look for a new version on GitHub once a month (on by default). */
     fun autoUpdate(ctx: Context): Boolean = prefs(ctx).getBoolean("auto_update", true)
     fun setAutoUpdate(ctx: Context, on: Boolean) = prefs(ctx).edit().putBoolean("auto_update", on).apply()
     fun lastUpdateCheck(ctx: Context): Long = prefs(ctx).getLong("update_checked", 0)

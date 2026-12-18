@@ -66,7 +66,7 @@ object I18n {
             "Open the downloaded file (from the notifications or Downloads) and confirm: Android installs it only if it is signed like this app. The first time, Android asks you to let the browser install apps."),
         "update_none" to tr("Hai già l'ultima versione ({ver}).", "Tu as déjà la dernière version ({ver}).", "You already have the latest version ({ver})."),
         "update_check" to tr("Controlla aggiornamenti", "Vérifier les mises à jour", "Check for updates"),
-        "update_auto" to tr("Aggiornamenti automatici", "Mises à jour automatiques", "Automatic updates"),
+        "update_auto" to tr("Aggiornamenti automatici (1 volta al mese)", "Mises à jour automatiques (1 fois par mois)", "Automatic updates (once a month)"),
         "update_test_build" to tr(
             "Questa è una versione di prova con un'altra firma: disinstallala e installa l'APK della release una volta, poi gli aggiornamenti arrivano da soli.",
             "Ceci est une version d'essai avec une autre signature : désinstalle-la et installe une fois l'APK de la release, puis les mises à jour arrivent toutes seules.",

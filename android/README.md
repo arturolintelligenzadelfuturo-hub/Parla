@@ -11,7 +11,7 @@
 - Stesse regole del desktop: pulizia del testo (ehm, punteggiatura detta, tipografia francese e del Québec) e
   vocabolario personale (`sbagliato => corretto`, lo stesso file `vocabolario.txt` del computer).
 
-- **Aggiornamenti**: una volta al giorno (e da ⋯ > Controlla aggiornamenti) l'app guarda le release su GitHub. Se c'è
+- **Aggiornamenti**: una volta al mese (e da ⋯ > Controlla aggiornamenti) l'app guarda le release su GitHub. Se c'è
   `parla-android_<versione>.apk` più nuovo, propone **Aggiorna**: lo scarica, controlla lo SHA-256 pubblicato da GitHub,
   che sia la stessa app con versione più alta e firmata con la chiave di Parlà (certificato fissato in `Updater.kt`),
   poi Android chiede la conferma. Si spegne da ⋯ > Aggiornamenti automatici. Le versioni di prova (firma di debug)

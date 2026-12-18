@@ -588,3 +588,12 @@ def test_wide_wave_grows_with_the_voice_and_goes_back_into_the_p():
     noise = gui.wide_wave_points(244, 200, 488, 0.1, 0.0)[0::2]                # room noise: still in the P
     assert max(noise) <= 244 + half_p + 1
     assert gui.mix("#000000", "#ffffff", 0.5) == "#808080"
+
+
+def test_reload_stamp_beside_the_title():
+    from PIL import Image
+    from parla import gui
+    img = Image.open(gui.DATA / "ui" / "reload.png")
+    assert img.mode == "RGBA" and 60 <= img.width <= 110 and img.height <= 40
+    src = (gui.Path(gui.__file__)).read_text(encoding="utf-8")
+    assert 'self._ui["reload"]' in src

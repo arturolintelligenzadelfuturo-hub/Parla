@@ -9,6 +9,7 @@ Reads assets/parla-logo.svg, assets/parla-logo-senza-onda.svg and assets/arturo-
   src/parla/data/logo-tasto.png       the big button: logo WITHOUT the wave (gui.py draws the moving wave)
   src/parla/data/badge-arturo.png     small round ARTURO badge for the footer
   src/parla/data/crediti.png          the ARTURO artwork for the credits, with the generator mark removed
+  src/parla/data/ui/reload.png        the red "RELOAD" stamp beside the word "Parlà" (Giorgio, 18/12/2026)
   src/parla/data/ui/*.png             raised (embossed) buttons and sunken panels of the window, with soft
                                       shadows and a light top edge; gui.py writes the text on top
 """
@@ -181,9 +182,31 @@ def logo_ring(colour: str, px: int = LOGO_SHADOW) -> Image.Image:
     return img
 
 
+RELOAD_RED = "#ff4d5e"    # gui.C["rec"]
+RELOAD_FONT = ROOT / "packaging/files/fonts/Montserrat-Bold.ttf"
+
+
+def reload_stamp(height: int = 27, angle: float = 7, colour: str = RELOAD_RED, scale: int = 4) -> Image.Image:
+    """'RELOAD' in a rounded stamp outline, slightly tilted, on a transparent background."""
+    from PIL import ImageFont
+    h = height * scale
+    font = ImageFont.truetype(str(RELOAD_FONT), round(h * 0.62))
+    l, t, r, b = font.getbbox("RELOAD")
+    pad_x, bw = round(h * 0.32), max(2, round(h * 0.09))
+    w = (r - l) + 2 * pad_x
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((bw // 2, bw // 2, w - 1 - bw // 2, h - 1 - bw // 2), radius=round(h * 0.2),
+                        outline=colour, width=bw)
+    d.text((pad_x - l, (h - (b - t)) / 2 - t), "RELOAD", font=font, fill=colour)
+    img = img.rotate(angle, expand=True, resample=Image.BICUBIC)
+    return img.resize((max(1, img.width // scale), max(1, img.height // scale)), Image.LANCZOS)
+
+
 def make_ui() -> None:
     ui = DATA / "ui"
     ui.mkdir(exist_ok=True)
+    reload_stamp().save(ui / "reload.png", optimize=True)
     window_bg().save(ui / "sfondo.png", optimize=True)
     logo_shadow().save(ui / "logo-ombra.png", optimize=True)
     looks = {   # state: (top, bottom, edge, drop)

@@ -735,7 +735,10 @@ class App:
             cv.create_image(0, 0, image=self._ui["sfondo"], anchor="nw")
 
         # 1-2. Top: "Parlà", language, ⋯ -----------------------------------------------
-        cv.create_text(x0, 18, anchor="nw", text="Parlà", font=self.f_title, fill=C["ink"])
+        title = cv.create_text(x0, 18, anchor="nw", text="Parlà", font=self.f_title, fill=C["ink"])
+        if "reload" in self._ui:     # the red "RELOAD" stamp right after the word (Giorgio, 18/12/2026)
+            box = cv.bbox(title) or (x0, 18, x0 + 92, 56)
+            cv.create_image(box[2] + 8, (box[1] + box[3]) // 2 + 3, image=self._ui["reload"], anchor="w")
         self.menu_btn = CanvasButton(self, "menu", x0 + W - 42, 18, 42, 36, self.show_menu,
                                      font=(sans, 14, "bold"))
         self.menu_btn.configure(text="⋯")

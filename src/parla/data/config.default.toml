@@ -109,6 +109,7 @@ pdf = true
 summary_timeout = 900
 
 [updates]
-# Once a day, check the GitHub releases for a newer Parlà. If there is one, the package is
-# downloaded and checked (SHA-256); it is installed only when you say yes (password asked).
+# Once a month, check the GitHub releases for a newer Parlà. If there is one, the package is
+# downloaded and checked (SHA-256). Debian/Ubuntu: installed by itself, no question (only the
+# newest official release). Fedora/Arch: installed when you say yes (password asked).
 auto = true

@@ -31,7 +31,7 @@ Apri l'[ultima versione](https://github.com/arturolintelligenzadelfuturo-hub/Par
 
 | Distribuzione | File | Comando |
 |---|---|---|
-| Debian, Ubuntu, Mint | `parla_<versione>_all.deb` | `sudo apt install ./parla_<versione>_all.deb` |
+| Debian, Ubuntu, Mint | `parla-reload_<versione>_all.deb` | `sudo apt install ./parla-reload_<versione>_all.deb` |
 | Fedora | `parla-<versione>-1.noarch.rpm` | `sudo dnf install ./parla-<versione>-1.noarch.rpm` |
 | Arch, Manjaro, EndeavourOS | `parla-<versione>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<versione>-1-any.pkg.tar.zst` |
 
@@ -77,7 +77,7 @@ dans **Assets** le fichier de ta distribution et installe-le depuis le terminal,
 
 | Distribution | Fichier | Commande |
 |---|---|---|
-| Debian, Ubuntu, Mint | `parla_<version>_all.deb` | `sudo apt install ./parla_<version>_all.deb` |
+| Debian, Ubuntu, Mint | `parla-reload_<version>_all.deb` | `sudo apt install ./parla-reload_<version>_all.deb` |
 | Fedora | `parla-<version>-1.noarch.rpm` | `sudo dnf install ./parla-<version>-1.noarch.rpm` |
 | Arch, Manjaro, EndeavourOS | `parla-<version>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<version>-1-any.pkg.tar.zst` |
 
@@ -144,7 +144,7 @@ then install it with your system's own tool, which also pulls the dependencies:
 
 | Distribution | Package | Command |
 |---|---|---|
-| Debian 12+, Ubuntu 24.04+, Mint | `parla_<version>_all.deb` | `sudo apt install ./parla_<version>_all.deb` |
+| Debian 12+, Ubuntu 24.04+, Mint | `parla-reload_<version>_all.deb` | `sudo apt install ./parla-reload_<version>_all.deb` |
 | Fedora 41+ | `parla-<version>-1.noarch.rpm` | `sudo dnf install ./parla-<version>-1.noarch.rpm` |
 | Arch Linux, Manjaro, EndeavourOS | `parla-<version>-1-any.pkg.tar.zst` | `sudo pacman -U ./parla-<version>-1-any.pkg.tar.zst` |
 
@@ -230,7 +230,7 @@ Dictate button ─► parecord ─► STT backend ─► cleanup (rules → Olla
 
 ```sh
 python3 -m pytest          # tests (no audio hardware needed)
-./build-deb.sh             # -> dist/parla_<version>_all.deb
+./build-deb.sh             # -> dist/parla-reload_<version>_all.deb
 # .rpm and Arch package (needs nfpm; GitHub Actions builds all three on every push):
 sh packaging/install.sh build/root
 PARLA_VERSION=<version> nfpm package -f packaging/nfpm.yaml -p rpm -t dist/
@@ -301,7 +301,7 @@ For a PC without internet (same distribution and Python version):
 
 ```
 parla offline-bundle ~/Desktop          # on a connected PC where Parlà already works
-sudo apt install ./parla_*.deb          # on the offline PC
+sudo apt install ./parla-reload_*.deb          # on the offline PC
 parla offline-install parla-offline-py311.tar.gz
 ```
 

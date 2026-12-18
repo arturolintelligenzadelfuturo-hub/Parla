@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>ARTURO Project Studio</vendor>
+  <action id="ca.arturo.parla.update">
+    <description>Install the latest Parlà Reload release</description>
+    <description xml:lang="it">Installa l'ultima versione di Parlà Reload</description>
+    <description xml:lang="fr">Installer la dernière version de Parlà Reload</description>
+    <message>Parlà Reload wants to install its latest official version</message>
+    <message xml:lang="it">Parlà Reload vuole installare la sua ultima versione ufficiale</message>
+    <message xml:lang="fr">Parlà Reload veut installer sa dernière version officielle</message>
+    <!-- No password for the person sitting at the computer; it can only install the newest
+         official Parlà Reload release, checked by the helper itself. Remote/inactive: password. -->
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/parla/parla-update-helper</annotate>
+  </action>
+</policyconfig>

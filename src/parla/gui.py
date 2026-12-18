@@ -159,9 +159,9 @@ LABELS = {
     "doctor": {"it": "Diagnosi", "fr": "Diagnostic", "en": "Diagnostics"},
     "log": {"it": "Log", "fr": "Journal", "en": "Log"},
     "updates": {"it": "Aggiornamenti", "fr": "Mises à jour", "en": "Updates"},
-    "tip_updates": {"it": "Controlla su GitHub se c'è una versione nuova (da solo una volta al giorno, se attivo; nessun dato tuo inviato).",
-                    "fr": "Vérifie sur GitHub s'il y a une nouvelle version (tout seul une fois par jour, si activé ; aucune donnée envoyée).",
-                    "en": "Check GitHub for a newer version (once a day by itself, if on; none of your data is sent)."},
+    "tip_updates": {"it": "Controlla su GitHub se c'è una versione nuova (da solo una volta al mese, se attivo; nessun dato tuo inviato).",
+                    "fr": "Vérifie sur GitHub s'il y a une nouvelle version (tout seul une fois par mois, si activé ; aucune donnée envoyée).",
+                    "en": "Check GitHub for a newer version (once a month by itself, if on; none of your data is sent)."},
     "upd_checking": {"it": "Controllo…", "fr": "Vérification…", "en": "Checking…"},
     "upd_available": {"it": "C'è Parlà Reload {v}: menu ⋯ > Aggiornamenti", "fr": "Parlà Reload {v} est sortie : menu ⋯ > Mises à jour",
                       "en": "Parlà Reload {v} is out: ⋯ menu > Updates"},
@@ -320,7 +320,7 @@ MOOD_SETTLE = 0.7   # a new voice mood must last this long before the window sho
 MOOD_HOLD = 1.5     # ...and the shown one stays at least this long
 LABEL_HOLD = 1.0    # the status line ("Trascrivo…", "Pronto") stays at least this long
 AUTO_UPDATE_FIRST_MS = 30_000        # first automatic update check, after the window settled
-AUTO_UPDATE_EVERY_MS = 3600_000      # then look every hour whether a daily check is due
+AUTO_UPDATE_EVERY_MS = 3600_000      # then look every hour whether the monthly check is due
 LOGO_BARS = 76            # bars around the logo (logo-radiale)
 LOGO_BAR_GAP = 9          # space between the logo's edge and the bars
 LOGO_BAR_MAX = 20         # longest bar, px
@@ -1648,7 +1648,7 @@ class App:
             pass
 
     def _auto_update_tick(self) -> None:
-        """Every hour: if automatic updates are on and a day has passed, look for a new release."""
+        """Every hour: if automatic updates are on and a month has passed, look for a new release."""
         from . import updates
 
         self.root.after(AUTO_UPDATE_EVERY_MS, self._auto_update_tick)
@@ -1657,7 +1657,7 @@ class App:
 
     def check_updates(self, manual: bool = True) -> None:
         """Ask GitHub for the latest release; a newer one is downloaded, checked and offered."""
-        from . import distro, updates
+        from . import distro, update_helper, updates
 
         if getattr(self, "_upd_busy", False):
             return
@@ -1688,6 +1688,10 @@ class App:
                     elif updates.load_state().get("told") != version:
                         updates.save_state(told=version)
                         say(L("upd_available", self.ui, v=version), 12000)
+                    return
+                if not manual and fam == distro.DEBIAN and update_helper.available():
+                    # Debian: installed silently by the root helper, which downloads and checks it itself
+                    self.root.after(0, lambda: self._silent_update(version))
                     return
                 if manual:
                     say(L("upd_downloading", self.ui, v=version), 15000)
@@ -1787,10 +1791,44 @@ class App:
                 self.root.after(0, lambda: self._flash(L("upd_failed", self.ui, cmd=by_hand), 20_000))
         threading.Thread(target=work, daemon=True).start()
 
+    def _silent_update(self, version: str, retry: bool = False) -> None:
+        """Debian: install the new release without asking (Giorgio, 18/12/2026), never in the
+        middle of a dictation or a meeting; the root helper fetches and checks it itself."""
+        from . import update_helper
+
+        if getattr(self, "_upd_waiting", False) and not retry:
+            return
+        if self._live() or getattr(self, "_upd_busy", False):
+            self._upd_waiting = True
+            self.root.after(60_000, lambda: self._silent_update(version, retry=True))
+            return
+        self._upd_waiting = False
+        self._upd_busy = True
+
+        def work():
+            code, err = -1, ""
+            try:
+                done = subprocess.run(["pkexec", update_helper.HELPER], stdin=subprocess.DEVNULL,
+                                      capture_output=True, text=True, check=False)
+                code, err = done.returncode, done.stderr.strip()[:300]
+            except OSError as exc:
+                err = str(exc)
+            finally:
+                self._upd_busy = False
+            if code == 0:
+                self.root.after(0, lambda: self._restart_after_update(version))
+            elif code not in (update_helper.NOTHING_NEW, update_helper.TOO_SOON):
+                log_line(f"silent update failed ({code}): {err}")
+                self.root.after(0, lambda: self._flash(L("upd_available", self.ui, v=version), 12000))
+        threading.Thread(target=work, daemon=True).start()
+
     def _restart_after_update(self, version: str) -> None:
         """The package stopped the old service; start the new window (and with it the service)."""
         from .platforms import parla_command
 
+        if self._live():          # a recording started meanwhile: restart when it is over
+            self.root.after(30_000, lambda: self._restart_after_update(version))
+            return
         self._flash(L("upd_done", self.ui, v=version), 5000)
         cmd = parla_command() + ["gui"]
         try:

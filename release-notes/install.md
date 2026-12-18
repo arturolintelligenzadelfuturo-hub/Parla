@@ -5,7 +5,7 @@
 
 | Distribuzione / Distribution | File | Comando / Commande / Command |
 |---|---|---|
-| Debian, Ubuntu, Mint | `parla_VERSION_all.deb` | `sudo apt install ./parla_VERSION_all.deb` |
+| Debian, Ubuntu, Mint | `parla-reload_VERSION_all.deb` | `sudo apt install ./parla-reload_VERSION_all.deb` |
 | Fedora | `parla-VERSION-1.noarch.rpm` | `sudo dnf install ./parla-VERSION-1.noarch.rpm` |
 | Arch Linux | `parla-VERSION-1-any.pkg.tar.zst` | `sudo pacman -U ./parla-VERSION-1-any.pkg.tar.zst` |
 

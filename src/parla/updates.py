@@ -1,9 +1,10 @@
-"""Updates from the GitHub releases: a daily check, download with SHA-256 check, install on a yes.
+"""Updates from the GitHub releases: a monthly check, download with SHA-256 check, install.
 
-Once a day (can be turned off: ⋯ menu, or [updates] auto = false) Parlà asks GitHub for the
-latest release. If it is newer, the package for this Linux is downloaded, checked against the
-SHA-256 the release publishes, and installed only after the user says yes (password via pkexec).
-No data is sent besides the HTTPS requests themselves.
+Once a month (can be turned off: ⋯ menu, or [updates] auto = false) Parlà asks GitHub for the
+latest release. If it is newer, the package for this Linux is downloaded and checked against the
+SHA-256 the release publishes. On Debian/Ubuntu it is then installed silently by a root helper
+(update_helper.py, allowed by a polkit rule); on Fedora/Arch after the user says yes (password via
+pkexec). No data is sent besides the HTTPS requests themselves.
 """
 
 from __future__ import annotations
@@ -59,23 +60,25 @@ def check(repo: str = "") -> tuple[bool, str, str]:
 
 
 # --------------------------------------------------------------------------- automatic ---
-# Giorgio (17/12/2026): Parlà checks by itself, once a day, whether the repository has a new
-# release; if so it downloads the package for this Linux, checks its SHA-256 and asks before
-# installing (installing needs the administrator password, asked by the system: pkexec).
+# Giorgio (17/12/2026): Parlà checks by itself whether the repository has a new release; if so
+# it downloads the package for this Linux, checks its SHA-256 and installs it. 18/12/2026: once a
+# month instead of once a day, and silent on Debian (see update_helper.py).
 #
 # Safety:
 #   - only HTTPS, only from https://github.com/<repo>/releases/download/... (GitHub then
 #     redirects to its own download servers, still HTTPS);
 #   - the SHA-256 must be published by the release (GitHub's asset digest and/or SHA256SUMS);
 #     when both exist they must agree; no checksum = no download;
-#   - nothing is installed without the user's yes; nothing is sent besides the HTTPS requests.
+#   - Fedora/Arch: nothing is installed without the user's yes; Debian: only the newest official
+#     parla-reload release, fetched and checked by the root helper itself;
+#   - nothing is sent besides the HTTPS requests.
 
 import hashlib
 import os
 import time
 from pathlib import Path
 
-CHECK_EVERY_S = 24 * 3600
+CHECK_EVERY_S = 30 * 24 * 3600              # once a month (Giorgio, 18/12/2026)
 MAX_PACKAGE_BYTES = 60 * 1024 * 1024        # a Parlà package is under 1 MB: anything huge is wrong
 _SHA_RE = re.compile(r"^[0-9a-f]{64}$")
 
@@ -122,7 +125,7 @@ def _int(value) -> int:
 def package_name(version: str, fam: str) -> str | None:
     """File name of the package built by the release workflow for this Linux family."""
     from . import distro
-    return {distro.DEBIAN: f"parla_{version}_all.deb",
+    return {distro.DEBIAN: f"parla-reload_{version}_all.deb",     # was parla_X_all.deb until 0.15
             distro.FEDORA: f"parla-{version}-1.noarch.rpm",
             distro.ARCH: f"parla-{version}-1-any.pkg.tar.zst"}.get(fam)
 

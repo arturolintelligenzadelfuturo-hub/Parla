@@ -18,10 +18,13 @@ Update
   download): the package now stops it, and the window restarts a service from an older Parlà by itself.
 
 Automatic updates
-- Once a day Parlà looks at the GitHub releases. A newer version is downloaded for this Linux (.deb, .rpm
-  or Arch package), checked against the SHA-256 the release publishes, and installed only when you press
+- Once a month Parlà looks at the GitHub releases. A newer version is downloaded for this Linux,
+  checked against the SHA-256 the release publishes and installed, never during a dictation or a
+  meeting. Debian/Ubuntu: silently, by a small root helper allowed by a polkit rule, which can only
+  install the newest official parla-reload release and checks it itself. Fedora/Arch: when you press
   "Installa ora" (the system asks your password; the package is checked again as root just before).
-  "Più tardi" and "Salta questa versione" are there too; never during a dictation or a meeting.
+- The Debian package is now called parla-reload (file parla-reload_<version>_all.deb): installing it
+  replaces the old "parla" package. The command is still `parla`.
   Turn it off from the ⋯ menu (Aggiornamenti automatici) or with [updates] auto = false.
 
 New window (variant B)

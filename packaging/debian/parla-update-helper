@@ -1,0 +1,5 @@
+#!/bin/sh
+# Parlà Reload silent update (Debian/Ubuntu): started by the window through pkexec, allowed
+# without a password by /usr/share/polkit-1/actions/ca.arturo.parla.update.policy.
+# Arguments are ignored: it only installs the latest official release, if newer (update_helper.py).
+exec /usr/bin/python3 -I -S -B -c 'import sys; sys.path.insert(0, "/usr/lib/parla"); from parla.update_helper import main; sys.exit(main())'

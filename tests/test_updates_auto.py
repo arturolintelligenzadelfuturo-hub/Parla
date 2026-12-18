@@ -11,8 +11,8 @@ REPO = updates.GITHUB_REPO
 BASE = f"https://github.com/{REPO}/releases/download/v0.16.0/"
 
 
-def _rel(digest=f"sha256:{SHA}", sums=True, url=BASE + "parla_0.16.0_all.deb"):
-    assets = [{"name": "parla_0.16.0_all.deb", "url": url, "digest": digest, "size": len(PKG)}]
+def _rel(digest=f"sha256:{SHA}", sums=True, url=BASE + "parla-reload_0.16.0_all.deb"):
+    assets = [{"name": "parla-reload_0.16.0_all.deb", "url": url, "digest": digest, "size": len(PKG)}]
     if sums:
         assets.append({"name": "SHA256SUMS", "url": BASE + "SHA256SUMS", "digest": "", "size": 100})
     return {"version": "0.16.0", "url": f"https://github.com/{REPO}/releases/tag/v0.16.0",
@@ -25,7 +25,7 @@ def _fetch(sums_sha=SHA, body=PKG):
     def fetch(url, limit, timeout=30, on_chunk=None):
         calls.append(url)
         if url.endswith("SHA256SUMS"):
-            return f"{sums_sha}  parla_0.16.0_all.deb\n0000  other\n".encode()
+            return f"{sums_sha}  parla-reload_0.16.0_all.deb\n0000  other\n".encode()
         return body
     fetch.calls = calls
     return fetch
@@ -40,7 +40,7 @@ def test_release_reads_assets(monkeypatch):
 
 
 def test_package_names_match_the_release_workflow():
-    assert updates.package_name("0.16.0", distro.DEBIAN) == "parla_0.16.0_all.deb"
+    assert updates.package_name("0.16.0", distro.DEBIAN) == "parla-reload_0.16.0_all.deb"
     assert updates.package_name("0.16.0", distro.FEDORA) == "parla-0.16.0-1.noarch.rpm"
     assert updates.package_name("0.16.0", distro.ARCH) == "parla-0.16.0-1-any.pkg.tar.zst"
     assert updates.package_name("0.16.0", "other") is None
@@ -48,7 +48,7 @@ def test_package_names_match_the_release_workflow():
 
 def test_download_checks_sha256(tmp_path):
     path = updates.download(_rel(), distro.DEBIAN, tmp_path, fetch=_fetch())
-    assert path.read_bytes() == PKG and path.name == "parla_0.16.0_all.deb"
+    assert path.read_bytes() == PKG and path.name == "parla-reload_0.16.0_all.deb"
 
 
 def test_wrong_bytes_are_thrown_away(tmp_path):
@@ -77,15 +77,15 @@ def test_one_checksum_is_enough(tmp_path):
 
 
 def test_only_downloads_from_the_repository_releases(tmp_path):
-    for bad in ("http://github.com/" + REPO + "/releases/download/v0.16.0/parla_0.16.0_all.deb",
-                "https://evil.example/parla_0.16.0_all.deb",
-                "https://github.com/someone/else/releases/download/v0.16.0/parla_0.16.0_all.deb"):
+    for bad in ("http://github.com/" + REPO + "/releases/download/v0.16.0/parla-reload_0.16.0_all.deb",
+                "https://evil.example/parla-reload_0.16.0_all.deb",
+                "https://github.com/someone/else/releases/download/v0.16.0/parla-reload_0.16.0_all.deb"):
         with pytest.raises(updates.UpdateError):
             updates.download(_rel(url=bad), distro.DEBIAN, tmp_path, fetch=_fetch())
 
 
 def test_install_asks_the_password_with_pkexec(tmp_path):
-    p = tmp_path / "parla_0.16.0_all.deb"
+    p = tmp_path / "parla-reload_0.16.0_all.deb"
     cmd = updates.install_command(p, distro.DEBIAN, SHA)
     assert cmd[:3] == ["pkexec", "/bin/sh", "-c"]
     assert cmd[5:7] == [str(p.resolve()), SHA] and cmd[-3:] == ["apt-get", "install", "-y"]
@@ -98,7 +98,7 @@ def test_install_asks_the_password_with_pkexec(tmp_path):
 
 def test_root_side_checks_the_hash_again(tmp_path):
     import subprocess
-    pkg = tmp_path / "parla_0.16.0_all.deb"
+    pkg = tmp_path / "parla-reload_0.16.0_all.deb"
     pkg.write_bytes(PKG)
     seen = tmp_path / "seen"
     base = updates.install_command(pkg, distro.DEBIAN, SHA)[1:7]     # /bin/sh -c SCRIPT name PKG SHA
@@ -139,3 +139,42 @@ def test_default_config_turns_it_on():
 
 def test_is_newer():
     assert updates.is_newer("99.0.0") and not updates.is_newer("0.1.0") and not updates.is_newer("junk")
+
+
+# --- Debian silent update helper (root, no arguments) --------------------------------------------
+def test_silent_helper_installs_only_a_newer_parla_reload(tmp_path, monkeypatch):
+    from parla import update_helper, updates
+    pkg = tmp_path / "parla-reload_0.16.0_all.deb"
+    pkg.write_bytes(b"x")
+    rel = {"version": "0.16.0", "assets": [], "repo": REPO, "url": ""}
+    fields = {"Package": "parla-reload", "Version": "0.16.0"}
+    monkeypatch.setattr(update_helper, "deb_field", lambda path, f: fields[f])
+    installed = []
+    run = lambda current: update_helper.run(release=lambda: rel, download=lambda r, fam, dest: pkg,
+                                            install=installed.append, current=current)
+    assert run("0.15.0-7") == (0, "0.16.0") and installed == [pkg]
+    assert run("0.16.0") == (update_helper.NOTHING_NEW, "0.16.0")          # same: nothing
+    assert run("0.17.0") == (update_helper.NOTHING_NEW, "0.16.0")          # never older
+    fields["Package"] = "something-else"
+    with pytest.raises(updates.UpdateError):
+        run("0.15.0")
+    fields.update(Package="parla-reload", Version="0.15.0")                # file older than claimed
+    with pytest.raises(updates.UpdateError):
+        run("0.15.0")
+    assert len(installed) == 1
+
+
+def test_monthly_check():
+    from parla import updates
+    assert not updates.due({"last_check": 1000.0}, now=1000.0 + 29 * 86400)
+    assert updates.due({"last_check": 1000.0}, now=1000.0 + 31 * 86400)
+
+
+def test_polkit_rule_is_narrow():
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    pol = (root / "packaging/debian/ca.arturo.parla.update.policy").read_text(encoding="utf-8")
+    assert "<allow_active>yes</allow_active>" in pol and "<allow_any>auth_admin</allow_any>" in pol
+    assert ">/usr/lib/parla/parla-update-helper</annotate>" in pol
+    helper = (root / "packaging/debian/parla-update-helper").read_text(encoding="utf-8")
+    assert "python3 -I -S -B" in helper and '"$@"' not in helper and "$1" not in helper

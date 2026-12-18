@@ -142,9 +142,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name || github.ref_name }}
         run: |
+          # Parlà 0.15 test builds look for parla_<v>_all.deb: the same .deb under its old name too
+          V="${TAG#v}"
+          if [ -f "dist/parla-reload_${V}_all.deb" ]; then
+            cp "dist/parla-reload_${V}_all.deb" "dist/parla_${V}_all.deb"
+            (cd dist && sha256sum "parla_${V}_all.deb" >> SHA256SUMS)
+          else
+            echo "::warning::no parla-reload_${V}_all.deb: legacy copy for 0.15 test builds skipped"
+          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* --clobber
           else
             tools/release_notes.sh "$TAG" > notes.md
-            gh release create "$TAG" dist/* --title "Parlà $TAG" --notes-file notes.md
+            gh release create "$TAG" dist/* --title "Parlà Reload $TAG" --notes-file notes.md
           fi

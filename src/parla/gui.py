@@ -133,9 +133,13 @@ LABELS = {
     "last": {"it": "ULTIMO TESTO", "fr": "DERNIER TEXTE", "en": "LAST TEXT"},
     "box_live": {"it": "RIUNIONE IN CORSO", "fr": "RÉUNION EN COURS", "en": "MEETING IN PROGRESS"},
     "box_meeting": {"it": "ULTIMA RIUNIONE", "fr": "DERNIÈRE RÉUNION", "en": "LAST MEETING"},
-    "live_wait": {"it": "In ascolto… le frasi compaiono qui ogni 30 secondi circa.",
-                  "fr": "À l'écoute… les phrases s'affichent ici toutes les 30 secondes environ.",
-                  "en": "Listening… sentences appear here about every 30 seconds."},
+    "live_wait": {"it": "In ascolto… le frasi compaiono qui ogni 10 secondi circa.",
+                  "fr": "À l'écoute… les phrases s'affichent ici toutes les 10 secondes environ.",
+                  "en": "Listening… sentences appear here about every 10 seconds."},
+    "live_dictation": {"it": "In ascolto… il testo compare qui a ogni pausa.",
+                       "fr": "À l'écoute… le texte s'affiche ici à chaque pause.",
+                       "en": "Listening… the text appears here at each pause."},
+    "box_now": {"it": "STO SCRIVENDO", "fr": "J'ÉCRIS", "en": "WRITING"},
     "summarising_box": {"it": "Sto preparando il riassunto…", "fr": "Je prépare le résumé…",
                         "en": "Preparing the summary…"},
     "meeting_empty": {"it": "Nessuna frase riconosciuta in questa riunione (audio troppo basso o muto, "
@@ -1595,6 +1599,9 @@ class App:
             text = st.get("meeting_live") or L("live_wait", ui)
         elif state == "summarising":
             title, file, text = L("box_live", ui), "", L("summarising_box", ui)
+        elif state in ("recording", "transcribing") and "live_text" in st:   # live dictation text
+            title, file = L("box_now", ui), ""
+            text = st.get("live_text") or L("live_dictation", ui)
         elif st.get("last_kind") == "meeting" and st.get("last_notes"):
             title, file = L("box_meeting", ui), st["last_notes"]
             text = st.get("last_notes_preview") or L("meeting_empty", ui)
@@ -1613,7 +1620,7 @@ class App:
             self.text.delete("1.0", "end")
             self.text.insert("1.0", text)
             self.text.configure(state="disabled")
-            if st.get("meeting") and at_end:
+            if (st.get("meeting") or state == "recording") and at_end:
                 self.text.see("end")     # follow the conversation, unless you scrolled up
 
     def notes_folder(self) -> Path:

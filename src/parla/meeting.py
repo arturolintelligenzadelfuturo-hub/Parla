@@ -516,7 +516,9 @@ class MeetingSession:
             self.title = self.title.replace(f"{old:%d/%m/%Y %H:%M}", f"{self.started:%d/%m/%Y %H:%M}")
             self.path = self.path.with_name(self.path.name.replace(f"{old:%Y-%m-%d_%H-%M-%S}",
                                                                    f"{self.started:%Y-%m-%d_%H-%M-%S}", 1))
-        chunk = float(m.get("chunk_seconds", 30))
+        chunk = float(m.get("chunk_seconds", 12))
+        if chunk == 30:          # the old default (until 0.15): the text now comes every ~10 s
+            chunk = 12.0
         source = m.get("source", "both")
         if source in ("both", "system") and shutil.which("parecord"):
             # microphone + every audio output (headphones, speakers, Bluetooth...)
@@ -719,7 +721,8 @@ def notes_from_file(cfg: dict, backend: Backend, path: Path, title: str = "") ->
     # The file's modification time is when the recording ended.
     session.started = datetime.fromtimestamp(path.stat().st_mtime) - timedelta(seconds=duration_s)
     session.path = session.path.with_name(f"{session.started:%Y-%m-%d_%H-%M-%S}_{session.path.name.split('_', 2)[-1]}")
-    chunk_bytes = int(float(cfg["meeting"].get("chunk_seconds", 30)) * rate * SAMPLE_WIDTH)
+    chunk_s = float(cfg["meeting"].get("chunk_seconds", 12))
+    chunk_bytes = int((12.0 if chunk_s == 30 else chunk_s) * rate * SAMPLE_WIDTH)   # 30: the old default
     session._worker.start()
     for i in range(0, len(pcm), chunk_bytes):
         last = i + chunk_bytes >= len(pcm)

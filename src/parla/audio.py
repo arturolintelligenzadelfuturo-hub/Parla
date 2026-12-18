@@ -155,6 +155,7 @@ class Recorder:
         self._lock = threading.Lock()
         self.level = 0.0          # live loudness 0..1, for the bars around the logo
         self.history: collections.deque = collections.deque(maxlen=7)   # (rms, peak) of ~0.9 s
+        self.generation = 0
 
     @property
     def running(self) -> bool:
@@ -171,6 +172,7 @@ class Recorder:
         self._buffer.clear()
         self._pending.clear()
         self.history.clear()
+        self.generation += 1      # a new recording: readers of the previous one see nothing more
         try:
             self._proc = subprocess.Popen(
                 self.cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0
@@ -205,6 +207,14 @@ class Recorder:
                     chunk = None
             if chunk is not None:
                 self.on_chunk(chunk)
+
+    def peek(self, offset: int = 0, generation: int | None = None) -> bytes:
+        """The audio recorded so far from byte ``offset`` on (dictation mode), for the live text;
+        b"" once a newer recording started than ``generation``."""
+        with self._lock:
+            if generation is not None and generation != self.generation:
+                return b""
+            return bytes(self._buffer[offset:])
 
     def stop(self) -> bytes:
         """Stop recording and return all captured PCM.

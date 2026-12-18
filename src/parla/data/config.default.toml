@@ -11,6 +11,8 @@ ui_language = "it"
 donate_url = "https://paypal.me/ArturoDelFuturo"
 # Send desktop notifications (notify-send).
 notifications = true
+# While you dictate, show the text phrase by phrase in the window (transcribed at each pause).
+live_text = true
 
 [audio]
 # Recorder: "auto", "pw-record" (PipeWire), "arecord" (ALSA) or "parecord" (PulseAudio).
@@ -87,8 +89,8 @@ notes_dir = ""
 # What to record: "both" = microphone + system audio (online calls: Meet, Zoom, Teams),
 # "mic" = microphone only (meeting in a room), "system" = only what the speakers play.
 source = "both"
-# Length of each audio chunk transcribed during a meeting (seconds).
-chunk_seconds = 30
+# Length of each audio chunk transcribed during a meeting (seconds): the text appears this often.
+chunk_seconds = 12
 # Generate a summary (Ollama if cleanup.llm settings reachable, otherwise extractive).
 summary = true
 # Keep the WAV recording of the meeting next to the notes.

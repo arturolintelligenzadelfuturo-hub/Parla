@@ -36,6 +36,11 @@ New window (variant B)
 - Record works again right after Stop: dictations wait in a queue and their texts arrive in order.
 - New Condividi button (Vocabolario moved to the ⋯ menu): email with the notes attached, copy the
   text or the file, show the file in its folder.
+- Live text while you dictate: each phrase is transcribed at the next pause and appears in the
+  box ("Sto scrivendo"); at Stop the final text is still made from the whole recording.
+  `[general] live_text = false` turns it off.
+- Meetings: the text appears about every 10 seconds instead of 30 (chunk_seconds 12; an old
+  configuration with the former default 30 moves to 12).
 - While you speak, the wave inside the P grows across the whole window width, blue when the voice
   arrives well, yellow when it is low, red when nothing is heard, and goes back into the P when you
   stop talking (replaces the bars around the logo).

@@ -100,6 +100,9 @@ class Controller:
         self._jobs_worker: threading.Thread | None = None
         self._pending = 0                          # dictations stopped but not yet delivered
         self._lock = threading.Lock()
+        self._stt_lock = threading.Lock()          # one transcription at a time (live text, queue)
+        self._live = None                          # live.LiveDictation of the dictation being recorded
+        self._live_shown = ""                      # its last text, shown until the final text arrives
 
     # ------------------------------------------------------------ helpers --
     def _vocab_prompt(self) -> str:
@@ -151,6 +154,7 @@ class Controller:
                 self._error(str(exc))
                 return "error"
             self._target = target
+            self._live = self._start_live()
             self.doubt_at = 0.0
             self._quiet_since = None
             self.state = "recording"
@@ -160,25 +164,82 @@ class Controller:
         self._notify(t("listening", self.ui) + f" ({self.language})")
         return "recording"
 
+    def _start_live(self):
+        """Transcribe the dictation phrase by phrase while it is recorded (see live.py)."""
+        if (not self.cfg["general"].get("live_text", True) or not hasattr(self.recorder, "peek")
+                or self.cfg["stt"].get("backend") == "server"):     # a remote engine: no audio sent twice
+            return None
+        from .live import LiveDictation
+        rate = self.cfg["audio"]["sample_rate"]
+        recorder = self.recorder
+
+        def transcribe(pcm: bytes) -> str:
+            if audio.is_silence(pcm):
+                return ""
+            return self._transcribe_raw(pcm).text
+
+        def polish(text: str) -> str:      # rules only: the AI polish is for the final text
+            lang = self.language if self.language != "auto" else "it"
+            c = self.cfg["cleanup"]
+            if not c.get("enabled", True):
+                return text.strip()
+            return self.vocab.apply(cleanup.clean(text, lang, c.get("spoken_punctuation", True),
+                                                  c.get("french_spacing", True)))
+
+        generation = getattr(recorder, "generation", None)
+        return LiveDictation(lambda off: recorder.peek(off, generation) if generation is not None
+                             else recorder.peek(off), rate, transcribe, polish).start()
+
+    def _live_status(self) -> dict:
+        """'live_text' for the window: the phrases so far while recording, the last preview
+        while it is turned into the final text; no key at all when the live text is off."""
+        live = self._live
+        if live is not None and self.state == "recording":
+            return {"live_text": live.text}
+        if self.state == "transcribing" and self._live_shown:
+            return {"live_text": self._live_shown}
+        if self.state == "recording" and self.cfg["general"].get("live_text", True) \
+                and self.cfg["stt"].get("backend") != "server":
+            return {"live_text": ""}
+        return {}
+
+    def _drop_live(self) -> None:
+        live, self._live = self._live, None
+        if live is not None:
+            live.cancel()
+
+    def _transcribe_raw(self, pcm: bytes):
+        """One piece of audio -> engine result (cleaned audio, one transcription at a time)."""
+        rate = self.cfg["audio"]["sample_rate"]
+        pcm = audio.prepare(pcm, rate, self.cfg)
+        with self._stt_lock:
+            return self.backend.transcribe(audio.pcm_to_wav(pcm, rate), self.language)
+
     def stop_dictation(self, cancel: bool = False) -> str:
         with self._lock:
             if self.state != "recording" or self.recorder is None:
                 return self.state
             pcm = self.recorder.stop()
+            live, self._live = self._live, None
+            if live is not None:
+                live.halt()
+                self._live_shown = live.text     # stays in the window until the final text
             log.info("dictation stopped: %.1f s of audio, level %.4f",
                      audio.duration(pcm, self.cfg["audio"]["sample_rate"]), audio.rms(pcm))
             if cancel:
+                if live is not None:
+                    live.cancel()
                 self.state = "transcribing" if self._pending else "idle"
                 return "cancelled"
-            self._queue_dictation(pcm, self._target)
+            self._queue_dictation(pcm, self._target, live)
         beep("stop")
         return "transcribing"
 
-    def _queue_dictation(self, pcm: bytes, target: str) -> None:
+    def _queue_dictation(self, pcm: bytes, target: str, live=None) -> None:
         """Hand a recorded dictation to the transcription queue (lock held by the caller)."""
         self.state = "transcribing"
         self._pending += 1
-        self._jobs.put((pcm, target))
+        self._jobs.put((pcm, target, live))
         if self._jobs_worker is None or not self._jobs_worker.is_alive():
             self._jobs_worker = threading.Thread(target=self._work_jobs, daemon=True)
             self._jobs_worker.start()
@@ -186,20 +247,24 @@ class Controller:
     def _work_jobs(self) -> None:
         """Transcribe the dictations one after the other, in the order they were spoken."""
         while True:
-            pcm, target = self._jobs.get()
+            pcm, target, live = self._jobs.get()
             try:
-                self._process(pcm, target)
+                self._process(pcm, target, live)
             finally:
                 with self._lock:
                     self._pending = max(0, self._pending - 1)
-                    if self._pending == 0 and self.state == "transcribing":
-                        self.state = "idle"
+                    if self._pending == 0:
+                        self._live_shown = ""
+                        if self.state == "transcribing":
+                            self.state = "idle"
 
     def toggle(self, target: str = "focus") -> str:
         return self.stop_dictation() if self.state == "recording" else self.start_dictation(target)
 
-    def _process(self, pcm: bytes, target: str = "focus") -> None:
+    def _process(self, pcm: bytes, target: str = "focus", live=None) -> None:
         rate = self.cfg["audio"]["sample_rate"]
+        if live is not None:     # a preview only: the final text is made from all the audio
+            live.finish(timeout=0)
         try:
             if not pcm:
                 self._tell("no_audio")
@@ -212,14 +277,15 @@ class Controller:
                 return
             self._notify(t("transcribing", self.ui))
             self._refresh_vocab()
-            pcm = audio.prepare(pcm, rate, self.cfg)
-            result = self.backend.transcribe(audio.pcm_to_wav(pcm, rate), self.language)
+            # whole audio, as before the live text: the most accurate (a word cut at a pause is not lost)
+            result = self._transcribe_raw(pcm)
             lang = self.language if self.language != "auto" else (result.language or "it")
             text = self.vocab.apply(cleanup.polish(result.text, lang, self.cfg))
             if not text:
                 self._tell("nothing_heard")
                 return
             self.last_text = text
+            self._live_shown = ""
             self.last_kind = "dictation"
             self.confidence = result.confidence
             doubt = is_doubtful(result.confidence, float(self.cfg["stt"].get("doubt_below", 0.5)))
@@ -295,6 +361,7 @@ class Controller:
                 return self.engine
             if self.state == "recording" and self.recorder:
                 self.recorder.stop()
+                self._drop_live()
             self._refresh_vocab()
             session = MeetingSession(self.cfg, self.backend, title, on_error=self._error, vocab=self.vocab)
             try:
@@ -336,6 +403,7 @@ class Controller:
             if self.state != "recording" or self.recorder is None:
                 return self.state
             pcm = self.recorder.stop()
+            self._drop_live()                  # the meeting transcribes all of it again, with times
             self.state = "idle"
             self._refresh_vocab()
             session = MeetingSession(self.cfg, self.backend, title, on_error=self._error, vocab=self.vocab)
@@ -466,6 +534,7 @@ class Controller:
             "last_notes": self.last_notes,
             "last_notes_preview": self.last_notes_preview,
             "last_text": self.last_text,
+            **self._live_status(),
             "last_error": self.last_error,
             "notes_dir": str(config.notes_dir(self.cfg)),
             "queued": self._pending,                 # dictations still being transcribed

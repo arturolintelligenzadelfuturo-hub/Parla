@@ -307,8 +307,11 @@ MOOD_RING = {"good": C["accent"], "weak": C["weak"], "loud": C["rec"], "silent":
 #   "cerchio" - mockup A: a coloured disc with two rings that pulse, bars below that follow the voice
 #   "logo"    - the logo stays, its wave moves, glowing border, bars below
 #   "radiale" - a disc with the time inside and bars all around it, like a round equaliser
-#   "logo-radiale" - Giorgio's choice: the P logo stays, bars all around it follow the voice
-LISTEN_STYLE = os.environ.get("PARLA_LISTEN_STYLE", "logo-radiale")
+#   "logo-radiale" - the P logo stays, bars all around it follow the voice
+#   "onda-larga" - Giorgio's choice (18/12/2026): the wave inside the P grows across the whole
+#                  width while you speak, coloured by the voice (blue/yellow/red), and goes back
+#                  into the P when you stop talking
+LISTEN_STYLE = os.environ.get("PARLA_LISTEN_STYLE", "onda-larga")
 MOOD_SETTLE = 0.7   # a new voice mood must last this long before the window shows it
 MOOD_HOLD = 1.5     # ...and the shown one stays at least this long
 LABEL_HOLD = 1.0    # the status line ("Trascrivo…", "Pronto") stays at least this long
@@ -386,6 +389,41 @@ def wave_points(amplitude: float, phase: float = 0.0, step: int = 3) -> list[tup
         wave = -math.cos(2 * math.pi * (x - WAVE_CENTRE) / WAVE_PERIOD + phase)   # dip at the centre
         pts.append((float(x), WAVE_Y + amplitude * env * wave))
     return pts
+
+
+def wide_wave_points(cx: float, cy: float, width: float, v: float, phase: float,
+                     step: int = 5) -> list[float]:
+    """The logo's wave, grown by the voice level v (0..1): a narrow burst inside the P when
+    quiet, a wave across the whole window width (0..width) when the voice is strong."""
+    v = min(1.0, max(0.0, v))
+    v = max(0.0, (v - 0.12) / 0.88)          # room noise and pauses: the wave stays inside the P
+    scale = LOGO_PX / 512
+    spread = WAVE_SPREAD * scale + (width / 2) * v ** 0.8       # bell width
+    amp = (6 + 38 * v)                                          # height in window px
+    period = WAVE_PERIOD * scale * (1 + spread / 60)
+    reach = max((WAVE_X[1] - WAVE_X[0]) / 2 * scale, 2.2 * spread)   # quiet: only as wide as the P's wave
+    pts: list[float] = []
+    x = max(0.0, cx - reach)
+    end = min(width, cx + reach)
+    xs = []
+    while x < end:
+        xs.append(x)
+        x += step
+    xs.append(end)                                              # always up to the edge
+    for x in xs:
+        env = math.exp(-((x - cx) / spread) ** 2)
+        pts += [x, cy - amp * env * -math.cos(2 * math.pi * (x - cx) / period + phase)]   # as the logo
+    return pts
+
+
+def mix(colour: str, other: str, share: float) -> str:
+    """``colour`` moved ``share`` of the way towards ``other`` (both #rrggbb)."""
+    try:
+        a = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+        b = [int(other[i:i + 2], 16) for i in (1, 3, 5)]
+    except (ValueError, TypeError):
+        return colour
+    return "#" + "".join(f"{round(x + (y - x) * share):02x}" for x, y in zip(a, b))
 
 
 def level_amplitude(level: float) -> float:
@@ -914,7 +952,8 @@ class App:
             self.amp, self.phase = WAVE_IDLE, 0.0
             self._draw_wave()
             return                                       # still: no timer until the next recording
-        self._draw_wave()
+        if not (live == "rec" and LISTEN_STYLE == "onda-larga"):
+            self._draw_wave()
         self._anim_job = self.root.after(40, self._animate)
 
     # ------------------------------------------------------------- listening --
@@ -970,6 +1009,15 @@ class App:
             cv.itemconfigure(item, state="normal" if bars else "hidden")
         for item in self.box_items:            # the bars take the place of the last text
             cv.itemconfigure(item, state="hidden" if bars else "normal")
+        if style == "onda-larga":
+            self._wide_colour = None
+            for item, (w, colour) in zip(self.wave_items, WAVE_LAYERS):
+                if on:      # across the window it is no button: a click beside the P never stops
+                    cv.dtag(item, "logo")
+                    cv.tag_raise(item)
+                else:       # the logo's own wave again: its colours, and a click on it presses the P
+                    cv.addtag_withtag("logo", item)
+                    cv.itemconfigure(item, fill=colour, width=max(1.0, w * LOGO_PX / 512))
         if on:
             import time
             self.rec_started = time.monotonic()
@@ -986,7 +1034,7 @@ class App:
         cv = self.cv
         st = self.status or {}
         raw = float(st.get("level") or 0.0)
-        if st.get("meeting") and not raw:              # older service or nobody speaking: calm breathing
+        if st.get("meeting") and not raw and LISTEN_STYLE != "onda-larga":   # calm breathing
             raw = 0.03 + 0.02 * math.sin(self.phase / 2)
         target = min(1.0, raw / 0.12)
         self.level += (target - self.level) * (0.6 if target > self.level else 0.3)   # quick up, slower down
@@ -1006,7 +1054,19 @@ class App:
             cv.coords(item, x, 460 - h, x, 460 + h)
             cv.itemconfigure(item, fill=colour)
         style = LISTEN_STYLE
-        if style == "logo-radiale":
+        if style == "onda-larga":
+            lx, ly = self.logo_box
+            wy = ly + WAVE_Y * LOGO_PX / 512
+            wx = lx + WAVE_CENTRE * LOGO_PX / 512
+            pts = wide_wave_points(wx, wy, float(max(self.cv.winfo_width(), 2 * cx)), v, self.phase)
+            for item in self.wave_items:
+                cv.coords(item, *pts)
+            if colour != getattr(self, "_wide_colour", None):
+                self._wide_colour = colour
+                shades = ((self._dim(colour, 0.35), 9), (colour, 3.5), (mix(colour, "#ffffff", 0.75), 1.5))
+                for item, (shade, width) in zip(self.wave_items, shades):
+                    cv.itemconfigure(item, fill=shade, width=width)
+        elif style == "logo-radiale":
             n = len(self.radial)
             for i, (item, (px, py, nx, ny)) in enumerate(zip(self.radial, self.logo_path)):
                 a = 2 * math.pi * i / n

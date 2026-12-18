@@ -572,3 +572,19 @@ def test_share_button_replaces_vocabulary(monkeypatch, tmp_path):
     app.status = {"state": "idle"}
     subject, _text, doc = app._share_item()
     assert doc.suffix == ".docx" and "2026-12-17" in subject
+
+
+# --- 0.15.0: the wave of the P grows across the window while you speak ---------------------------
+def test_wide_wave_grows_with_the_voice_and_goes_back_into_the_p():
+    from parla import gui
+    assert gui.LISTEN_STYLE == "onda-larga"
+    quiet = gui.wide_wave_points(244, 200, 488, 0.0, 0.0)
+    loud = gui.wide_wave_points(244, 200, 488, 1.0, 0.0)
+    xs_q, xs_l = quiet[0::2], loud[0::2]
+    half_p = (gui.WAVE_X[1] - gui.WAVE_X[0]) / 2 * gui.LOGO_PX / 512
+    assert min(xs_q) >= 244 - half_p - 1 and max(xs_q) <= 244 + half_p + 1   # quiet: inside the P
+    assert min(xs_l) == 0 and max(xs_l) >= 486                                # loud: the whole width
+    assert max(abs(y - 200) for y in loud[1::2]) > max(abs(y - 200) for y in quiet[1::2])
+    noise = gui.wide_wave_points(244, 200, 488, 0.1, 0.0)[0::2]                # room noise: still in the P
+    assert max(noise) <= 244 + half_p + 1
+    assert gui.mix("#000000", "#ffffff", 0.5) == "#808080"

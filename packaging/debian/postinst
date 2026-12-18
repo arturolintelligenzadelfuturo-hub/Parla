@@ -17,6 +17,11 @@ if [ "$1" = "configure" ]; then
     if [ -n "$2" ] && command -v pkill >/dev/null 2>&1; then
         pkill -TERM -f -- "-m parla daemon" >/dev/null 2>&1 || true
     fi
+    # The floating indicators of older versions (0.14 "overlay", early 0.15 "badge") are gone:
+    # close any still on screen, on a fresh install too.
+    if command -v pkill >/dev/null 2>&1; then
+        pkill -TERM -f -- "-m parla (overlay|badge)" >/dev/null 2>&1 || true
+    fi
     cat <<'MSG'
 
   Parlà installato / installé.

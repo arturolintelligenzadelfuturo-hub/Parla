@@ -3,5 +3,6 @@ post_install() {
     echo "  Controllo / vérification: parla doctor"
 }
 post_upgrade() {
+    pkill -TERM -f -- "-m parla (daemon|overlay|badge)" >/dev/null 2>&1 || true
     echo "  Parlà aggiornato / mis à jour: chiudi e riapri Parlà / ferme et rouvre Parlà."
 }

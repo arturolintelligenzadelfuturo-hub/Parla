@@ -278,12 +278,12 @@ class WorkService : Service() {
 
     private fun notification(text: String, pct: Int): Notification {
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CHANNEL, "Parlà", NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CHANNEL, APP_NAME, NotificationManager.IMPORTANCE_LOW))
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_parla)
-            .setContentTitle("Parlà")
+            .setContentTitle(APP_NAME)
             .setContentText(text)
             .setContentIntent(open)
             .setOngoing(true)

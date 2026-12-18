@@ -12,7 +12,7 @@
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="Parlà"
+        android:label="Parlà Reload"
         android:largeHeap="true"
         android:extractNativeLibs="false"
         android:theme="@style/Theme.Parla">
@@ -31,7 +31,7 @@
         <service
             android:name=".ParlaKeyboard"
             android:exported="true"
-            android:label="Parlà"
+            android:label="Parlà Reload"
             android:permission="android.permission.BIND_INPUT_METHOD">
             <intent-filter>
                 <action android:name="android.view.InputMethod" />

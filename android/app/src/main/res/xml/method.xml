@@ -2,7 +2,7 @@
 <input-method xmlns:android="http://schemas.android.com/apk/res/android"
     android:settingsActivity="ca.arturo.parla.MainActivity"
     android:supportsSwitchingToNextInputMethod="true">
-    <subtype android:label="Parlà" android:imeSubtypeMode="voice" android:imeSubtypeLocale="it_IT" />
-    <subtype android:label="Parlà" android:imeSubtypeMode="voice" android:imeSubtypeLocale="fr_FR" />
-    <subtype android:label="Parlà" android:imeSubtypeMode="voice" android:imeSubtypeLocale="fr_CA" />
+    <subtype android:label="Parlà Reload" android:imeSubtypeMode="voice" android:imeSubtypeLocale="it_IT" />
+    <subtype android:label="Parlà Reload" android:imeSubtypeMode="voice" android:imeSubtypeLocale="fr_FR" />
+    <subtype android:label="Parlà Reload" android:imeSubtypeMode="voice" android:imeSubtypeLocale="fr_CA" />
 </input-method>

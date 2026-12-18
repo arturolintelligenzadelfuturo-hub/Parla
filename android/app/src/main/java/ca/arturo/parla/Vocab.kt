@@ -54,11 +54,11 @@ class Vocab(private val file: File) {
         const val FILE_NAME = "vocabolario.txt"
 
         val TEMPLATE = """
-            |# Parlà — vocabolario personale / vocabulaire personnel
+            |# Parlà Reload — vocabolario personale / vocabulaire personnel
             |#
-            |# 🇮🇹 Una parola o un nome per riga: Parlà li riconoscerà meglio.
+            |# 🇮🇹 Una parola o un nome per riga: Parlà Reload li riconoscerà meglio.
             |#     "sbagliato => corretto" corregge automaticamente il testo dettato.
-            |# 🇫🇷 Un mot ou un nom par ligne : Parlà les reconnaîtra mieux.
+            |# 🇫🇷 Un mot ou un nom par ligne : Parlà Reload les reconnaîtra mieux.
             |#     « faux => correct » corrige automatiquement le texte dicté.
             |#
             |# Esempi / Exemples (togli il # per attivarli / enlève le # pour les activer):

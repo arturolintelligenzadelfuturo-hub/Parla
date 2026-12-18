@@ -86,7 +86,7 @@ class MainActivity : Activity(), Dictation.Listener {
         }
         // Title row
         val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        head.addView(Ui.text(this, "Parlà", 34f, bold = true))
+        head.addView(Ui.text(this, "Parlà", 34f, bold = true).apply { contentDescription = APP_NAME })   // + the RELOAD stamp
         val stamp = ReloadStamp(this)
         head.addView(stamp, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(6f); topMargin = dp(4f) })
         // very narrow screens or big system fonts: the stamp gives way to the buttons
@@ -601,7 +601,7 @@ class MainActivity : Activity(), Dictation.Listener {
     }
 
     private fun clipboard(text: String) {
-        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Parlà", text))
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(APP_NAME, text))
     }
 
     private fun copyBox() {
@@ -623,7 +623,7 @@ class MainActivity : Activity(), Dictation.Listener {
         if (text.isBlank()) return
         val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
         subject?.let { send.putExtra(Intent.EXTRA_SUBJECT, it) }
-        startActivity(Intent.createChooser(send, "Parlà"))
+        startActivity(Intent.createChooser(send, APP_NAME))
     }
 
     private fun keyboardEnabled(): Boolean =

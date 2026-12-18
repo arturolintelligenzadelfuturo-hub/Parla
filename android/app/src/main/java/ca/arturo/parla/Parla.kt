@@ -10,6 +10,9 @@ import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
+/** The name people see (launcher, keyboard, notifications). The package stays ca.arturo.parla, so updates keep working. */
+const val APP_NAME = "Parlà Reload"
+
 /** What the app, the keyboard and the meeting recorder share. */
 object Parla {
     /** Model loading and transcriptions, one at a time. */

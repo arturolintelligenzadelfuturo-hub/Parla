@@ -1,11 +1,11 @@
-# Parlà per Android
+# Parlà Reload per Android
 
 🇮🇹 La dettatura di Parlà sul telefono, **offline**: la voce resta sul telefono.<br>
 🇫🇷 La dictée de Parlà sur le téléphone, **hors ligne** : la voix reste sur le téléphone.
 
 - **Dettatura**: premi il logo, parla, premi di nuovo. Il testo va negli appunti e nel riquadro "Ultimo testo".
-- **Tastiera Parlà**: attivala in Impostazioni > Sistema > Tastiere, poi detta in qualsiasi app (WhatsApp, Gmail, note…).
-- **Riunione**: registra dal microfono e trascrive a pezzi di 30 secondi; alla fine salva le note (Markdown) da copiare o condividere.
+- **Tastiera Parlà Reload**: attivala in Impostazioni > Sistema > Tastiere, poi detta in qualsiasi app (WhatsApp, Gmail, note…).
+- **Riunione**: registra dal microfono e trascrive a pezzi di 4-12 secondi, tagliati alle pause; alla fine salva le note (Markdown) da copiare o condividere.
   Android non permette alle app di registrare l'audio delle chiamate: si sente solo il microfono.
 - **Colori mentre ascolta**: blu = la voce arriva bene, giallo = un po' bassa, rosso = non sente niente o l'audio è distorto.
 - Stesse regole del desktop: pulizia del testo (ehm, punteggiatura detta, tipografia francese e del Québec) e

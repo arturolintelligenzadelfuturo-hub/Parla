@@ -50,7 +50,7 @@ class WaveLogoView(ctx: Context) : View(ctx) {
     init {
         isClickable = true
         isFocusable = true
-        contentDescription = "Parlà"
+        contentDescription = APP_NAME
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

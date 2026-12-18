@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Parlà
+Name=Parlà Reload
 GenericName=Voice dictation
 GenericName[it]=Dettatura vocale
 GenericName[fr]=Dictée vocale
-Comment=Dictation and meeting notes in Italian, French and English
-Comment[it]=Dettatura e note dei meeting in italiano, francese e inglese
-Comment[fr]=Dictée et notes de réunion en italien, français et anglais
+Comment=Dictation and meeting notes in Italian, French and Québec French
+Comment[it]=Dettatura e note dei meeting in italiano, francese e québécois
+Comment[fr]=Dictée et notes de réunion en italien, français et québécois
 Exec=parla gui
 Icon=parla
 Terminal=false

@@ -6,6 +6,6 @@ cursor is; or record a meeting and get timestamped notes plus a summary.
 
 __version__ = "0.15.0"
 APP_ID = "parla"
-APP_NAME = "Parlà"
+APP_NAME = "Parlà Reload"   # Giorgio 18/12/2026: never to be confused with the old app
 # Shown in the menu, window and notifications.
-APP_DISPLAY = "Parlà"
+APP_DISPLAY = APP_NAME

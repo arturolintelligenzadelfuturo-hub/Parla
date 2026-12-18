@@ -1,9 +1,9 @@
 [Desktop Entry]
 Type=Application
-Name=Parlà (service)
-Comment=Background service for Parlà dictation
-Comment[it]=Servizio in background per la dettatura Parlà
-Comment[fr]=Service d'arrière-plan pour la dictée Parlà
+Name=Parlà Reload (service)
+Comment=Background service for Parlà Reload dictation
+Comment[it]=Servizio in background per la dettatura Parlà Reload
+Comment[fr]=Service d'arrière-plan pour la dictée Parlà Reload
 Exec=parla daemon
 Icon=parla
 Terminal=false

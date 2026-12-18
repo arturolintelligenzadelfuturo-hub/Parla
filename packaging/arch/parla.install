@@ -1,8 +1,8 @@
 post_install() {
-    echo "  Parlà: apri/ouvre « Parlà » dal menu. Al primo avvio scarica il motore vocale."
+    echo "  Parlà Reload: apri/ouvre « Parlà Reload » dal menu. Al primo avvio scarica il motore vocale."
     echo "  Controllo / vérification: parla doctor"
 }
 post_upgrade() {
     pkill -TERM -f -- "-m parla (daemon|overlay|badge)" >/dev/null 2>&1 || true
-    echo "  Parlà aggiornato / mis à jour: chiudi e riapri Parlà / ferme et rouvre Parlà."
+    echo "  Parlà Reload aggiornato / mis à jour: chiudi e riapri Parlà Reload / ferme et rouvre Parlà Reload."
 }

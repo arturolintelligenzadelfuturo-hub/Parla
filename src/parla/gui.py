@@ -84,9 +84,9 @@ LABELS = {
                    "en": "Please wait: the model is still being prepared"},
     "coffee": {"it": "Offrimi un caffè ristretto · PayPal", "fr": "Offre-moi un café serré · PayPal",
                "en": "Buy me a ristretto · PayPal"},
-    "tip_coffee": {"it": "Ti piace Parlà? Offrimi un caffè con PayPal: aiuta a mantenerlo gratuito e open source.",
-                   "fr": "Parlà te plaît ? Offre-moi un café avec PayPal : ça aide à le garder gratuit et open source.",
-                   "en": "Like Parlà? Buy me a coffee via PayPal: it helps keep it free and open source."},
+    "tip_coffee": {"it": "Ti piace Parlà Reload? Offrimi un caffè con PayPal: aiuta a mantenerlo gratuito e open source.",
+                   "fr": "Parlà Reload te plaît ? Offre-moi un café avec PayPal : ça aide à le garder gratuit et open source.",
+                   "en": "Like Parlà Reload? Buy me a coffee via PayPal: it helps keep it free and open source."},
     "tip_led": {"it": "Spia: rossa lampeggiante = sto registrando, arancione = sto elaborando, grigia = fermo.",
                 "fr": "Voyant : rouge clignotant = j'enregistre, orange = je traite, gris = à l'arrêt.",
                 "en": "Light: blinking red = recording, orange = processing, grey = idle."},
@@ -163,11 +163,11 @@ LABELS = {
                     "fr": "Vérifie sur GitHub s'il y a une nouvelle version (tout seul une fois par jour, si activé ; aucune donnée envoyée).",
                     "en": "Check GitHub for a newer version (once a day by itself, if on; none of your data is sent)."},
     "upd_checking": {"it": "Controllo…", "fr": "Vérification…", "en": "Checking…"},
-    "upd_available": {"it": "C'è Parlà {v}: menu ⋯ > Aggiornamenti", "fr": "Parlà {v} est sortie : menu ⋯ > Mises à jour",
-                      "en": "Parlà {v} is out: ⋯ menu > Updates"},
+    "upd_available": {"it": "C'è Parlà Reload {v}: menu ⋯ > Aggiornamenti", "fr": "Parlà Reload {v} est sortie : menu ⋯ > Mises à jour",
+                      "en": "Parlà Reload {v} is out: ⋯ menu > Updates"},
     "upd_auto": {"it": "Aggiornamenti automatici", "fr": "Mises à jour automatiques", "en": "Automatic updates"},
-    "upd_downloading": {"it": "Scarico Parlà {v}…", "fr": "Je télécharge Parlà {v}…", "en": "Downloading Parlà {v}…"},
-    "upd_ready_title": {"it": "Parlà {v} è pronta", "fr": "Parlà {v} est prête", "en": "Parlà {v} is ready"},
+    "upd_downloading": {"it": "Scarico Parlà Reload {v}…", "fr": "Je télécharge Parlà Reload {v}…", "en": "Downloading Parlà Reload {v}…"},
+    "upd_ready_title": {"it": "Parlà Reload {v} è pronta", "fr": "Parlà Reload {v} est prête", "en": "Parlà Reload {v} is ready"},
     "upd_ready_body": {"it": "La nuova versione è scaricata e controllata (SHA-256).\nInstallarla adesso? Il sistema ti chiederà la password.",
                        "fr": "La nouvelle version est téléchargée et vérifiée (SHA-256).\nL'installer maintenant ? Le système te demandera le mot de passe.",
                        "en": "The new version is downloaded and checked (SHA-256).\nInstall it now? The system will ask for your password."},
@@ -1821,7 +1821,7 @@ class App:
         lang = self.lang_var.get() if self.lang_var.get() in HELP else ("fr" if self.ui == "fr" else "it")
         title, body = HELP[lang]
         win = tk.Toplevel(self.root)
-        win.title(f"Parlà — {title}")
+        win.title(f"{APP_NAME} — {title}")
         win.configure(bg=C["bg"])
         head = tk.Canvas(win, width=560, height=46, bg=C["bg"], highlightthickness=0)
         head.pack(fill="x", padx=22, pady=(18, 0))

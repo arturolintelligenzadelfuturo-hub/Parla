@@ -5,5 +5,5 @@
 if command -v pkill >/dev/null 2>&1; then
     pkill -TERM -f -- "-m parla (daemon|overlay|badge)" >/dev/null 2>&1 || true
 fi
-echo "  Parlà aggiornato / mis à jour: riapri Parlà / rouvre Parlà."
+echo "  Parlà Reload aggiornato / mis à jour: riapri Parlà Reload / rouvre Parlà Reload."
 exit 0

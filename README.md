@@ -1,6 +1,6 @@
 <p align="center"><img src="packaging/files/icons/parla-128.png" width="96" alt="Parlà"></p>
 
-# Parlà
+# Parlà Reload
 
 🇮🇹 **Dettatura vocale e note delle riunioni per Linux, in italiano e francese.**<br>
 🇫🇷 **Dictée vocale et notes de réunion pour Linux, en italien et en français.**<br>
@@ -35,7 +35,7 @@ Apri l'[ultima versione](https://github.com/arturolintelligenzadelfuturo-hub/Par
 | Fedora | `parla-<versione>-1.noarch.rpm` | `sudo dnf install ./parla-<versione>-1.noarch.rpm` |
 | Arch, Manjaro, EndeavourOS | `parla-<versione>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<versione>-1-any.pkg.tar.zst` |
 
-Poi apri **Parlà** dal menu. Al primo avvio scarica il motore vocale (serve internet una volta, qualche minuto).
+Poi apri **Parlà Reload** dal menu. Al primo avvio scarica il motore vocale (serve internet una volta, qualche minuto).
 Se qualcosa non va, `parla doctor` ti dice cosa manca e il comando per installarlo.
 
 ### Uso
@@ -81,7 +81,7 @@ dans **Assets** le fichier de ta distribution et installe-le depuis le terminal,
 | Fedora | `parla-<version>-1.noarch.rpm` | `sudo dnf install ./parla-<version>-1.noarch.rpm` |
 | Arch, Manjaro, EndeavourOS | `parla-<version>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<version>-1-any.pkg.tar.zst` |
 
-Ensuite, ouvre **Parlà** depuis le menu. Au premier démarrage, le moteur vocal est téléchargé (internet une seule
+Ensuite, ouvre **Parlà Reload** depuis le menu. Au premier démarrage, le moteur vocal est téléchargé (internet une seule
 fois, quelques minutes). En cas de souci, `parla doctor` indique ce qui manque et la commande pour l'installer.
 
 ### Utilisation

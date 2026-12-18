@@ -174,7 +174,7 @@ def cmd_doctor(_args) -> int:
         except OllamaError as exc:
             _check("Ollama (optional)", False, str(exc))
     from .daemon import is_running, log_path
-    _check("Parlà service running", is_running(), "start it: parla daemon &   (log: " + str(log_path()) + ")")
+    _check("Parlà Reload service running", is_running(), "start it: parla daemon &   (log: " + str(log_path()) + ")")
     print()
     print("All good!" if ok else "Fix the items marked !! and run `parla doctor` again.")
     return 0 if ok else 1
@@ -202,7 +202,7 @@ def cmd_setup_local(args) -> int:
     text = re.sub(r'(?m)^model = ".*"', f'model = "{args.model}"', text, count=1)
     path.write_text(text, "utf-8")
     print(f"Done. Backend set to faster-whisper, model {args.model!r}.")
-    print("The model is downloaded on first use. Restart Parlà (log out/in or: pkill -f 'parla daemon').")
+    print("The model is downloaded on first use. Restart Parlà Reload (log out/in or: pkill -f 'parla daemon').")
     return 0
 
 
@@ -224,7 +224,7 @@ def cmd_offline_install(args) -> int:
     except (engine.EngineError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print("Restart Parlà: pkill -f 'parla daemon' and open it from the menu.")
+    print("Restart Parlà Reload: pkill -f 'parla daemon' and open it from the menu.")
     return 0
 
 
@@ -268,7 +268,7 @@ def build_parser() -> argparse.ArgumentParser:
     c.set_defaults(func=cmd_config)
 
     sub.add_parser("doctor", help="check the system setup").set_defaults(func=cmd_doctor)
-    sub.add_parser("gui", help="open the Parlà window").set_defaults(func=cmd_gui)
+    sub.add_parser("gui", help="open the Parlà Reload window").set_defaults(func=cmd_gui)
 
     sl = sub.add_parser("setup-local", help="install the offline speech engines (Parakeet and Whisper)")
     sl.add_argument("--model", default="parakeet-v3",

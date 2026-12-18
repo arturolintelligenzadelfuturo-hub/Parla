@@ -597,3 +597,12 @@ def test_reload_stamp_beside_the_title():
     assert img.mode == "RGBA" and 60 <= img.width <= 110 and img.height <= 40
     src = (gui.Path(gui.__file__)).read_text(encoding="utf-8")
     assert 'self._ui["reload"]' in src
+
+
+def test_name_is_parla_reload_everywhere_a_user_sees_it():
+    from pathlib import Path
+    from parla import APP_DISPLAY, APP_NAME
+    root = Path(__file__).resolve().parents[1]
+    assert APP_NAME == APP_DISPLAY == "Parlà Reload"
+    assert "Name=Parlà Reload\n" in (root / "packaging/files/parla.desktop").read_text(encoding="utf-8")
+    assert "Name=Parlà Reload (service)" in (root / "packaging/files/parla-autostart.desktop").read_text(encoding="utf-8")

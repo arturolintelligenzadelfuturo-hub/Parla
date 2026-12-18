@@ -24,8 +24,8 @@ if [ "$1" = "configure" ]; then
     fi
     cat <<'MSG'
 
-  Parlà installato / installé.
-  Apri "Parlà" dal menu / Ouvre « Parlà » depuis le menu.
+  Parlà Reload installato / installé.
+  Apri "Parlà Reload" dal menu / Ouvre « Parlà Reload » depuis le menu.
   Detta → parla → Ferma e copia → incolla con Ctrl+V.
   Dicter → parle → Arrêter et copier → colle avec Ctrl+V.
   Al primo avvio scarica il motore vocale (serve internet, qualche minuto).

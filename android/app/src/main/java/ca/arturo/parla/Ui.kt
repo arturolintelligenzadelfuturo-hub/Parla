@@ -32,12 +32,6 @@ object Ui {
     val WEAK = Color.parseColor("#f5a524")
     val GOLD = Color.parseColor("#e0b04a")
 
-    val FLAGS = mapOf(
-        "it" to listOf(Color.parseColor("#009246") to 1f, Color.WHITE to 1f, Color.parseColor("#ce2b37") to 1f),
-        "fr" to listOf(Color.parseColor("#0055a4") to 1f, Color.WHITE to 1f, Color.parseColor("#ef4135") to 1f),
-        "qc" to listOf(Color.parseColor("#003da5") to 0.45f, Color.WHITE to 0.10f, Color.parseColor("#003da5") to 0.45f),
-        "en" to listOf(Color.parseColor("#012169") to 1f, Color.WHITE to 0.4f, Color.parseColor("#c8102e") to 1f),
-    )
 
     /** Window background: night blue, a little lighter at the top. */
     fun night(): Drawable = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,

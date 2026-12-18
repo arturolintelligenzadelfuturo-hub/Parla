@@ -32,4 +32,19 @@ class WideWavePreview {
             }
         }
     }
+
+    /** The three flags of the language button, big enough to look at: files/flags.png. */
+    @Test
+    fun flags() {
+        val ctx = InstrumentationRegistry.getInstrumentation().targetContext
+        val w = 180; val h = 120; val gap = 30
+        val bmp = Bitmap.createBitmap(3 * w + 4 * gap, h + 2 * gap, Bitmap.Config.ARGB_8888)
+        val c = Canvas(bmp)
+        c.drawColor(Ui.PANEL)
+        listOf("it", "fr", "qc").forEachIndexed { i, code ->
+            val x = gap + i * (w + gap)
+            FlagDrawable(code, w, h).apply { setBounds(x, gap, x + w, gap + h) }.draw(c)
+        }
+        File(ctx.filesDir, "flags.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
 }

@@ -10,17 +10,17 @@ import kotlin.math.sqrt
  * Microphone at 16 kHz mono, as the speech model wants it.
  *
  * [onLevel] gets the loudness (RMS and peak, 0..1) about 20 times a second, for the wave and the colour.
- * With [chunkSeconds] > 0 (meetings) each block is handed to [onChunk] and nothing is kept;
- * otherwise [stop] returns the whole recording.
+ * With [pieces] (min to max seconds) the audio is cut at pauses and each piece is handed to
+ * [onChunk] as soon as it ends (live text, meetings). With [keep], [stop] returns the whole recording.
  */
 class Recorder(
     @Volatile private var onLevel: (rms: Float, peak: Float) -> Unit = { _, _ -> },
-    chunkSeconds: Int = 0,
+    pieces: Pair<Double, Double>? = null,
     private var onChunk: (FloatArray) -> Unit = {},
+    private var keep: Boolean = pieces == null,
 ) {
     private val lock = Object()
-    private var chunkLen = chunkSeconds * Engine.RATE        // guarded by lock
-    private val chunk = FloatBuffer()                         // guarded by lock
+    private var segmenter = pieces?.let { Segmenter(it.first, it.second) }   // guarded by lock
     private var record: AudioRecord? = null
     private var thread: Thread? = null
     @Volatile private var running = false
@@ -53,10 +53,11 @@ class Recorder(
      * A dictation becomes a meeting without stopping the microphone: returns what was recorded
      * so far, and from now on hands [seconds]-long blocks to [cb] (and levels to [level]).
      */
-    fun toChunks(seconds: Int, cb: (FloatArray) -> Unit, level: (Float, Float) -> Unit): FloatArray = synchronized(lock) {
+    fun toChunks(pieces: Pair<Double, Double>, cb: (FloatArray) -> Unit, level: (Float, Float) -> Unit): FloatArray = synchronized(lock) {
         onChunk = cb
         onLevel = level
-        chunkLen = seconds * Engine.RATE
+        segmenter = Segmenter(pieces.first, pieces.second)   // what the old one held is in kept
+        keep = false
         kept.take()
     }
 
@@ -76,15 +77,10 @@ class Recorder(
             }
             onLevel(sqrt(sum / n).toFloat(), peak)
             synchronized(lock) {
-                if (chunkLen > 0) {
-                    chunk.add(f)
-                    if (chunk.size >= chunkLen) onChunk(chunk.take())
-                } else {
-                    kept.add(f)
-                }
+                if (keep) kept.add(f)
+                segmenter?.add(f)?.forEach(onChunk)
             }
         }
-        synchronized(lock) { if (chunkLen > 0 && chunk.size > 0) onChunk(chunk.take()) }
     }
 
     /** Stops the microphone; returns the recording (empty for meetings). */
@@ -97,7 +93,12 @@ class Recorder(
             it.release()
         }
         record = null
-        return synchronized(lock) { kept.take() }
+        return synchronized(lock) {
+            // the last piece is handed over here, before stop() returns (even if the mic thread is slow)
+            segmenter?.flush()?.let(onChunk)
+            segmenter = null
+            kept.take()
+        }
     }
 
     val isRecording get() = running

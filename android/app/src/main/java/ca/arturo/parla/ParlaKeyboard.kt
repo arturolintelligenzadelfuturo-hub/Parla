@@ -83,7 +83,19 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
 
     private fun toggle() {
         // each recording remembers its own field, also while an earlier one is still transcribing
-        dictation.toggle(Target(fieldKey(currentInputEditorInfo), isPrivate(currentInputEditorInfo)))
+        val target = Target(fieldKey(currentInputEditorInfo), isPrivate(currentInputEditorInfo))
+        if (dictation.state != Dictation.State.LISTENING) { liveTarget = target; partial = "" }
+        dictation.toggle(target)
+    }
+
+    /** What the recording in progress understood so far, shown above the keys (never for private fields). */
+    private var liveTarget: Target? = null
+    private var partial = ""
+
+    override fun onPartial(text: String, tag: Any?) {
+        val target = tag as? Target ?: return
+        if (target !== liveTarget || target.private) return
+        partial = if (text.length > 90) "…" + text.takeLast(89) else text
     }
 
     private fun key(label: String, repeat: Boolean = false, action: () -> Unit): TextView =
@@ -120,7 +132,9 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
     private fun refresh() {
         if (!::logo.isInitialized) return
         val lang = Parla.lang(this)
-        langBtn.text = when (lang) { "qc" -> "QC"; else -> lang.uppercase() }
+        // the flag inline, so it stays centred next to the letters on the wide key
+        langBtn.text = FlagDrawable.label(lang, lang.uppercase(), dp(13f))
+        langBtn.contentDescription = I18n.LANGUAGES.firstOrNull { it.first == lang }?.second
         when (dictation.state) {
             Dictation.State.LISTENING -> { logo.mode = WaveLogoView.Mode.LISTENING; status.text = t("listening") }
             Dictation.State.TRANSCRIBING -> { logo.mode = WaveLogoView.Mode.BUSY; status.text = t("transcribing") }
@@ -133,7 +147,7 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
 
     private fun languageMenu() {
         val menu = PopupMenu(this, langBtn)
-        I18n.LANGUAGES.forEachIndexed { i, (_, name) -> menu.menu.add(0, i, i, name) }
+        I18n.LANGUAGES.forEachIndexed { i, (code, name) -> menu.menu.add(0, i, i, FlagDrawable.label(code, name, dp(14f))) }
         menu.setOnMenuItemClickListener { Parla.setLang(this, I18n.LANGUAGES[it.itemId].first); refresh(); true }
         menu.show()
     }
@@ -172,6 +186,10 @@ class ParlaKeyboard : InputMethodService(), Dictation.Listener {
     override fun onLevel(level: Float, mood: Recorder.Meter.Mood) {
         logo.level = level
         logo.mood = mood
+        if (dictation.state == Dictation.State.LISTENING && partial.isNotEmpty() && mood == Recorder.Meter.Mood.GOOD) {
+            status.text = partial
+            return
+        }
         status.text = t("listening") + when (mood) {
             Recorder.Meter.Mood.WEAK -> " · " + t("voice_weak")
             Recorder.Meter.Mood.SILENT -> " · " + t("voice_silent")

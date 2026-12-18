@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import java.io.File
+import java.util.concurrent.atomic.AtomicLong
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -113,8 +114,10 @@ class WorkService : Service() {
             // a meeting is already on: the handed dictation's audio joins it at the end
             handed?.let { r ->
                 val tr = Work.transcript
-                val at = ((System.currentTimeMillis() - Work.meetingStart) / 1000).toInt()
-                transcribeChunk(r.stop(), at, tr, Work.meetingStart, meetingLang)
+                val audio = r.stop()
+                // it ends now: it started its own length earlier
+                val end = (System.currentTimeMillis() - Work.meetingStart) * Engine.RATE / 1000
+                transcribePieces(audio, maxOf(0L, end - audio.size), tr, Work.meetingStart, meetingLang)
             }
             return
         }
@@ -132,25 +135,19 @@ class WorkService : Service() {
         // each meeting has its own transcript: a new one can start while the last is still saved
         val tr = StringBuilder()
         val start = if (handed != null && Work.handoverSince > 0) Work.handoverSince else System.currentTimeMillis()
-        var index = 0
-        var offset = 0                               // seconds of dictation handed over, before the live pieces
+        // where each piece starts, in samples since the start (for the [mm:ss] marks)
+        val clock = AtomicLong(0)
         val level = { lvl: Float, peak: Float -> Parla.main.post { Work.meetingLevel = lvl; Work.meetingMeter.add(lvl, peak) }; Unit }
+        val onPiece = { chunk: FloatArray -> transcribeChunk(chunk, secondsAt(clock.getAndAdd(chunk.size.toLong())), tr, start, lang) }
         val rec: Recorder
         if (handed != null) {
             // the dictation goes on as a meeting: what it already heard comes first
             rec = handed
-            val before = rec.toChunks(CHUNK_SECONDS, { chunk -> transcribeChunk(chunk, offset + index++ * CHUNK_SECONDS, tr, start, lang) }, level)
-            val piece = CHUNK_SECONDS * Engine.RATE
-            var from = 0
-            while (from < before.size) {
-                val to = minOf(before.size, from + piece)
-                transcribeChunk(before.copyOfRange(from, to), from / Engine.RATE, tr, start, lang)
-                from = to
-            }
-            offset = before.size / Engine.RATE
+            val before = rec.toChunks(MEET_PIECES, onPiece, level)
+            clock.addAndGet(before.size.toLong())    // the live pieces come after it (first one needs >= 4 s)
+            transcribePieces(before, 0, tr, start, lang)
         } else {
-            rec = Recorder(onLevel = level, chunkSeconds = CHUNK_SECONDS,
-                onChunk = { chunk -> transcribeChunk(chunk, offset + index++ * CHUNK_SECONDS, tr, start, lang) })
+            rec = Recorder(onLevel = level, pieces = MEET_PIECES, onChunk = onPiece)
             try {
                 rec.start()
             } catch (e: Exception) {
@@ -168,6 +165,25 @@ class WorkService : Service() {
         Parla.preload(this)
     }
 
+    /** Audio recorded earlier, cut at pauses into meeting-sized pieces. */
+    private fun transcribePieces(audio: FloatArray, from: Long, tr: StringBuilder, start: Long, lang: String) {
+        val seg = Segmenter(MEET_PIECES.first, MEET_PIECES.second)
+        var pos = from
+        val each = { p: FloatArray -> transcribeChunk(p, secondsAt(pos), tr, start, lang); pos += p.size }
+        var i = 0
+        val block = Engine.RATE / 20
+        while (i < audio.size) {
+            val end = minOf(audio.size, i + block)
+            seg.add(audio.copyOfRange(i, end)).forEach(each)
+            i = end
+        }
+        seg.flush()?.let(each)
+    }
+
+    private fun secondsAt(sample: Long) = (sample / Engine.RATE).toInt()
+
+    private var lastInterimSave = 0L                 // main thread
+
     private fun transcribeChunk(chunk: FloatArray, at: Int, tr: StringBuilder, start: Long, lang: String) {
         Parla.worker.execute {
             if (Recorder.isSilence(chunk)) return@execute
@@ -178,8 +194,10 @@ class WorkService : Service() {
                 Work.changed()
                 // Saved as it goes (as on the desktop): if Android closes Parlà in the middle of a
                 // long meeting, what was already transcribed stays in the notes.
-                if (Work.meeting && Work.transcript === tr) {
-                    val now = System.currentTimeMillis()
+                val now = System.currentTimeMillis()
+                // at most every 30 s (text comes every few seconds; the end of the meeting saves it all)
+                if (Work.meeting && Work.transcript === tr && now - lastInterimSave >= 30_000) {
+                    lastInterimSave = now
                     val snapshot = tr.toString()
                     // off the main thread; the single worker keeps the final save after this one
                     Parla.worker.execute { runCatching { saveNote(start, now, snapshot, lang) } }
@@ -289,7 +307,8 @@ class WorkService : Service() {
         const val ACTION_CANCEL = "ca.arturo.parla.CANCEL"
         const val ACTION_MEETING_START = "ca.arturo.parla.MEETING_START"
         const val ACTION_MEETING_STOP = "ca.arturo.parla.MEETING_STOP"
-        const val CHUNK_SECONDS = 30
+        /** Meeting text every 4-12 s, cut at pauses (it was a block every 30 s). */
+        val MEET_PIECES = 4.0 to 12.0
         private const val CHANNEL = "work"
         private const val NOTE_ID = 7
 

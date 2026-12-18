@@ -18,12 +18,16 @@ object Parla {
 
     private fun prefs(ctx: Context) = ctx.applicationContext.getSharedPreferences("parla", Context.MODE_PRIVATE)
 
-    /** Dictation language: "it", "fr", "qc" or "en" (cleanup rules; Parakeet hears the language by itself). */
-    fun lang(ctx: Context): String = prefs(ctx).getString("lang", null) ?: defaultLang()
+    /** Dictation language: "it", "fr" or "qc" (cleanup rules; Parakeet hears the language by itself).
+     *  English was offered before: a saved "en" falls back to the phone's language. */
+    fun lang(ctx: Context): String = prefs(ctx).getString("lang", null)?.takeIf { it in CODES } ?: defaultLang()
     fun setLang(ctx: Context, code: String) = prefs(ctx).edit().putString("lang", code).apply()
 
-    /** Language of the app's words: "it", "fr" or "en". */
-    fun ui(ctx: Context): String = prefs(ctx).getString("ui", null) ?: defaultLang().let { if (it == "qc") "fr" else it }
+    /** Language of the app's words: "it" or "fr". */
+    fun ui(ctx: Context): String = prefs(ctx).getString("ui", null)?.takeIf { it == "it" || it == "fr" }
+        ?: defaultLang().let { if (it == "qc") "fr" else it }
+
+    private val CODES = setOf("it", "fr", "qc")
     fun setUi(ctx: Context, code: String) = prefs(ctx).edit().putString("ui", code).apply()
 
     /** Look for a new version on GitHub once a day (on by default). */
@@ -39,8 +43,8 @@ object Parla {
         val l = Locale.getDefault()
         return when {
             l.language == "fr" && l.country == "CA" -> "qc"
-            l.language in setOf("it", "fr", "en") -> l.language
-            else -> "it"
+            l.language == "fr" -> "fr"
+            else -> "it"                             // also on phones set to English
         }
     }
 
@@ -79,6 +83,8 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
         fun onLevel(level: Float, mood: Recorder.Meter.Mood) {}
         /** [tag] is what was given to [start] for this recording (the keyboard's target field). */
         fun onText(text: String, tag: Any?)
+        /** While talking: what was understood so far (replaced by [onText] at the end). */
+        fun onPartial(text: String, tag: Any?) {}
         fun onMessage(message: String)
         /** False for a password or private field: the text is not kept as "last text". */
         fun keepsHistory(tag: Any?): Boolean = true
@@ -91,6 +97,7 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
     var startedAt = 0L
         private set
     private var tag: Any? = null
+    private var live: Live? = null
     /** Recordings stopped and not transcribed yet: a new one can start meanwhile. */
     var pending = 0
         private set
@@ -103,9 +110,10 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
         if (!Parla.hasMic(ctx)) { listener.onMessage(Parla.t(ctx, "no_mic")); return }
         if (!Engine.isInstalled(ctx)) { listener.onMessage(Parla.t(ctx, "model_missing")); return }
         meter.reset()
+        val lv = Live(tag, Parla.lang(ctx))
         val rec = Recorder(onLevel = { lvl, peak ->
             Parla.main.post { meter.add(lvl, peak); listener.onLevel(lvl, meter.mood) }
-        })
+        }, pieces = LIVE_PIECES, keep = true, onChunk = { piece -> transcribePiece(lv, piece) })
         try {
             rec.start()
         } catch (e: Exception) {
@@ -113,20 +121,46 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
             return
         }
         recorder = rec
+        live = lv
         this.tag = tag
         startedAt = System.currentTimeMillis()
         Parla.preload(ctx)
         set(State.LISTENING)
     }
 
+    /**
+     * One recording, transcribed piece by piece while you talk (pieces end at pauses, 2-10 s):
+     * the text so far goes to [Listener.onPartial]. It is only a preview: on Stop the whole
+     * recording is transcribed again, so no word is lost where two pieces meet (as on the desktop).
+     * Only the worker thread touches [raw].
+     */
+    private class Live(val tag: Any?, val lang: String) {
+        val raw = ArrayList<String>()
+        @Volatile var closed = false             // stopped, cancelled or handed over: no more preview
+    }
+
+    private fun transcribePiece(lv: Live, piece: FloatArray) {
+        Parla.worker.execute {
+            if (lv.closed || Recorder.isSilence(piece)) return@execute
+            val heard = runCatching { Engine.transcribe(ctx, piece).trim() }.getOrDefault("")
+            if (heard.isEmpty() || lv.closed) return@execute
+            lv.raw += heard
+            val sofar = runCatching { Parla.finish(ctx, lv.raw.joinToString(" "), lv.lang) }.getOrDefault("")
+            if (sofar.isNotBlank()) Parla.main.post { if (!lv.closed) listener.onPartial(sofar, lv.tag) }
+        }
+    }
+
     fun stop() {
         val rec = recorder ?: return
+        val lv = live ?: return
         recorder = null
+        live = null
+        lv.closed = true                         // pieces still waiting are skipped: the full text comes now
         val samples = rec.stop()
         val tag = this.tag
         pending++
         set(current())
-        val lang = Parla.lang(ctx)
+        val lang = lv.lang
         Parla.worker.execute {
             val result = runCatching {
                 when {
@@ -153,12 +187,16 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
     fun handOver(): Recorder? {
         val rec = recorder ?: return null
         recorder = null
+        live?.closed = true                      // the meeting transcribes it all again
+        live = null
         set(current())
         return rec
     }
 
     /** Stops without transcribing (keyboard closed, app left). */
     fun cancel() {
+        live?.closed = true
+        live = null
         recorder?.stop()
         recorder = null
         if (state == State.LISTENING) set(current())
@@ -173,5 +211,10 @@ class Dictation(private val ctx: Context, private val listener: Listener) {
     private fun set(s: State) {
         state = s
         listener.onState(s)
+    }
+
+    companion object {
+        /** Live text: a piece every 2-10 s, cut at pauses. */
+        val LIVE_PIECES = 2.0 to 10.0
     }
 }

@@ -36,7 +36,6 @@ class MainActivity : Activity(), Dictation.Listener {
     private var meetingMode = false
 
     private lateinit var langButton: TextView
-    private lateinit var flag: FlagStripe
     private lateinit var tabDictation: TextView
     private lateinit var tabMeeting: TextView
     private lateinit var logo: WaveLogoView
@@ -104,9 +103,7 @@ class MainActivity : Activity(), Dictation.Listener {
         langButton = Ui.buttonText(this, "") { showLanguageMenu() }.apply {
             setPadding(dp(13f), dp(10f), dp(13f), dp(12f))
         }
-        flag = FlagStripe()
         langBox.addView(langButton)
-        langBox.addView(flag, LinearLayout.LayoutParams(-1, dp(3f)).apply { setMargins(dp(10f), dp(5f), dp(10f), 0) })
         head.addView(langBox)
         val more = Ui.buttonText(this, "⋯") { showMenu(moreButton!!) }.apply {
             setPadding(dp(14f), dp(8f), dp(14f), dp(12f))
@@ -241,28 +238,6 @@ class MainActivity : Activity(), Dictation.Listener {
         setPadding(dp(18f), dp(16f), dp(18f), dp(18f))
     }
 
-    /** Small flag under the language button (as on the desktop). */
-    private inner class FlagStripe : View(this@MainActivity) {
-        var code = "it"
-            set(v) { field = v; invalidate() }
-        private val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        // Takes the width of the language button above it, never more.
-        override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(
-            if (MeasureSpec.getMode(w) == MeasureSpec.EXACTLY) MeasureSpec.getSize(w) else 0,
-            MeasureSpec.getSize(h))
-        override fun onDraw(canvas: Canvas) {
-            val parts = Ui.FLAGS[code] ?: return
-            val total = parts.sumOf { it.second.toDouble() }.toFloat()
-            var x = 0f
-            for ((c, share) in parts) {
-                val w = width * share / total
-                p.color = c
-                canvas.drawRect(x, 0f, x + w, height.toFloat(), p)
-                x += w
-            }
-        }
-    }
-
     // -------------------------------------------------------------- behaviour --
     override fun onResume() {
         super.onResume()
@@ -351,6 +326,7 @@ class MainActivity : Activity(), Dictation.Listener {
         super.onPause()
         Work.unlisten(workListener)
         Parla.main.removeCallbacks(startDictation)
+        if (dictation.state == Dictation.State.LISTENING) slots.removeLastOrNull()   // its text will not come
         dictation.cancel()
         stopTicker()
     }
@@ -373,7 +349,9 @@ class MainActivity : Activity(), Dictation.Listener {
 
         val lang = Parla.lang(this)
         langButton.text = (I18n.LANGUAGES.firstOrNull { it.first == lang }?.second ?: lang) + "  ▾"
-        flag.code = lang
+        val f = dp(22f)
+        langButton.setCompoundDrawablesRelative(FlagDrawable(lang, f, f * 2 / 3).apply { setBounds(0, 0, f, f * 2 / 3) }, null, null, null)
+        langButton.compoundDrawablePadding = dp(8f)
         styleTab(tabDictation, !meetingMode)
         styleTab(tabMeeting, meetingMode)
         boxLabel.text = t(if (meetingMode) "transcript" else "last_text")
@@ -471,6 +449,7 @@ class MainActivity : Activity(), Dictation.Listener {
         }
         meetingMode = meeting
         flash = null
+        slots.clear()                                       // texts still on their way go to the clipboard only
         box.setText(if (meeting) Work.transcript.toString() else Parla.lastText(this))
         refresh()
     }
@@ -479,12 +458,28 @@ class MainActivity : Activity(), Dictation.Listener {
         if (!meetingMode && dictation.state != Dictation.State.LISTENING && !Work.meeting) startDictating()
     }
 
-    /** True until the first text of recordings made one after the other: later ones are added below it. */
-    private var freshBatch = true
+    /**
+     * The texts of recordings made one after the other (a new one can start while the last is
+     * still transcribing): each has its place in the box, filled live while you talk.
+     */
+    private class Slot { var text = ""; var done = false }
+    private val slots = ArrayList<Slot>()
 
     private fun startDictating() {
-        if (dictation.state == Dictation.State.IDLE) freshBatch = true
-        dictation.toggle()
+        if (dictation.state == Dictation.State.IDLE) slots.clear()
+        val slot = Slot()
+        dictation.start(slot)
+        if (dictation.state == Dictation.State.LISTENING) slots += slot
+    }
+
+    /** Shows the slots in the box; false when [tag] is not one of them (old, or a meeting now). */
+    private fun showSlot(tag: Any?, text: String): Boolean {
+        val slot = tag as? Slot ?: return false
+        if (meetingMode || slot !in slots) return false
+        slot.text = text
+        box.setText(slots.map { it.text }.filter { it.isNotBlank() }.joinToString("\n\n"))
+        box.setSelection(box.length())
+        return true
     }
 
     private fun moodColour(mood: Recorder.Meter.Mood) = when (mood) {
@@ -588,13 +583,15 @@ class MainActivity : Activity(), Dictation.Listener {
         logo.mood = mood
         if (dictation.state == Dictation.State.LISTENING) status.setTextColor(moodColour(mood))
     }
+    override fun onPartial(text: String, tag: Any?) {
+        showSlot(tag, text)
+    }
     override fun onText(text: String, tag: Any?) {
         // in a meeting the box shows the transcript; queued dictations add up instead of replacing
-        if (!meetingMode) {
-            if (freshBatch) box.setText(text) else box.append("\n\n" + text)
-            freshBatch = false
-        }
-        clipboard(if (meetingMode) text else box.text.toString())
+        (tag as? Slot)?.done = true
+        val shown = showSlot(tag, text)
+        // the clipboard gets the finished texts only, never one still being spoken
+        clipboard(if (shown) slots.filter { it.done && it.text.isNotBlank() }.joinToString("\n\n") { it.text } else text)
         flash = t("copied")
         refresh()
     }
@@ -637,7 +634,7 @@ class MainActivity : Activity(), Dictation.Listener {
 
     private fun showLanguageMenu() {
         val menu = PopupMenu(this, langButton)
-        I18n.LANGUAGES.forEachIndexed { i, (_, name) -> menu.menu.add(0, i, i, name) }
+        I18n.LANGUAGES.forEachIndexed { i, (code, name) -> menu.menu.add(0, i, i, FlagDrawable.label(code, name, dp(14f))) }
         menu.setOnMenuItemClickListener { item ->
             Parla.setLang(this, I18n.LANGUAGES[item.itemId].first)
             refresh(); true
@@ -648,8 +645,8 @@ class MainActivity : Activity(), Dictation.Listener {
     private fun showMenu(anchor: View) {
         val menu = PopupMenu(this, anchor)
         val sub = menu.menu.addSubMenu(t("ui_language"))
-        listOf("it" to "Italiano", "fr" to "Français", "en" to "English").forEachIndexed { i, (code, name) ->
-            sub.add(1, 100 + i, i, name).setOnMenuItemClickListener { Parla.setUi(this, code); relabel(); true }
+        listOf("it" to "Italiano", "fr" to "Français").forEachIndexed { i, (code, name) ->
+            sub.add(1, 100 + i, i, FlagDrawable.label(code, name, dp(14f))).setOnMenuItemClickListener { Parla.setUi(this, code); relabel(); true }
         }
         menu.menu.add(t("vocabulary")).setOnMenuItemClickListener { editVocab(); true }
         menu.menu.add(t("notes")).setOnMenuItemClickListener { showNotes(); true }

@@ -143,7 +143,8 @@ object I18n {
         "error" to tr("Errore", "Erreur", "Error"),
     )
 
-    val LANGUAGES = listOf("it" to "Italiano", "fr" to "Français", "qc" to "Québec", "en" to "English")
+    /** Parlà is for Italian, French and Québec speakers (Giorgio's choice): no English. */
+    val LANGUAGES = listOf("it" to "Italiano", "fr" to "Français", "qc" to "Québécois")
 
     private fun tr(it: String, fr: String, en: String) = mapOf("it" to it, "fr" to fr, "en" to en)
 

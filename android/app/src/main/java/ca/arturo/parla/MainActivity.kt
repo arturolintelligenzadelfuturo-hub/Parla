@@ -87,10 +87,22 @@ class MainActivity : Activity(), Dictation.Listener {
         }
         // Title row
         val head = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
-        head.addView(Ui.text(this, "Parlà", 34f, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+        head.addView(Ui.text(this, "Parlà", 34f, bold = true))
+        val stamp = ReloadStamp(this)
+        head.addView(stamp, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(6f); topMargin = dp(4f) })
+        // very narrow screens or big system fonts: the stamp gives way to the buttons
+        head.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+            val need = (0 until (v as LinearLayout).childCount).map { v.getChildAt(it) }
+                .filter { it !== stamp && it.visibility == View.VISIBLE && (it.layoutParams as LinearLayout.LayoutParams).weight == 0f }
+                .sumOf { it.measuredWidth + (it.layoutParams as LinearLayout.LayoutParams).let { lp -> lp.leftMargin + lp.rightMargin } } +
+                stamp.measuredWidth + dp(6f)
+            val show = need <= v.width
+            if ((stamp.visibility == View.VISIBLE) != show) v.post { stamp.visibility = if (show) View.VISIBLE else View.GONE }
+        }
+        head.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f))
         val langBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         langButton = Ui.buttonText(this, "") { showLanguageMenu() }.apply {
-            setPadding(dp(16f), dp(10f), dp(16f), dp(12f))
+            setPadding(dp(13f), dp(10f), dp(13f), dp(12f))
         }
         flag = FlagStripe()
         langBox.addView(langButton)
@@ -118,8 +130,10 @@ class MainActivity : Activity(), Dictation.Listener {
         // The logo button
         logo = WaveLogoView(this).apply { setOnClickListener { pressLogo() } }
         val logoSize = (resources.displayMetrics.widthPixels * 0.52f).toInt().coerceAtMost(dp(260f))
-        col.addView(logo, LinearLayout.LayoutParams(logoSize, logoSize).apply {
-            gravity = Gravity.CENTER_HORIZONTAL; topMargin = dp(22f)
+        // as wide as the window (past the page margins), so the wave can spread edge to edge;
+        // the logo stays a square in the middle and only it answers to taps
+        col.addView(logo, LinearLayout.LayoutParams(-1, logoSize).apply {
+            topMargin = dp(22f); leftMargin = -dp(22f); rightMargin = -dp(22f)
         })
         status = Ui.text(this, "", 22f, bold = true).apply { gravity = Gravity.CENTER }
         col.addView(status, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12f) })

@@ -8,11 +8,11 @@ language = "it"
 # Language of UI messages and notifications: "it", "fr" or "en".
 ui_language = "it"
 # Link opened by the "Buy me a coffee" button (PayPal donation).
-donate_url = "https://paypal.me/ArturoDelFuturo"
-# Floating sound-wave indicator while you dictate.
-overlay = true
+donate_url = "https://www.paypal.com/paypalme/ArturoDelFuturo"
 # Send desktop notifications (notify-send).
 notifications = true
+# While you dictate, show the text phrase by phrase in the window (transcribed at each pause).
+live_text = true
 
 [audio]
 # Recorder: "auto", "pw-record" (PipeWire), "arecord" (ALSA) or "parecord" (PulseAudio).
@@ -30,10 +30,16 @@ min_seconds = 0.4
 #                      (faster-whisper-server / speaches / whisper.cpp server)
 #   "whisper-cpp"    - local whisper.cpp command-line binary
 backend = "faster-whisper"
-# Local model: tiny, base, small, medium, large-v3, large-v3-turbo.
-# In the window: Veloce = small, Bilanciata = medium, Massima = large-v3-turbo.
-# "small" is a good compromise on CPU for Italian/French.
-model = "small"
+# Local model:
+#   "parakeet-v3" - Parakeet TDT 0.6B v3 (NVIDIA, via sherpa-onnx): fast and accurate on CPU,
+#                   recognises the language by itself. Default since 0.15 ("Automatica" in the menu).
+#   Whisper: tiny, base, small, medium, large-v3, large-v3-turbo
+#            (menu ⋯ > Precisione: Whisper veloce = small, bilanciata = medium, massima = large-v3-turbo).
+model = "parakeet-v3"
+# CPU threads for Parakeet (0 = automatic).
+threads = 0
+# Set by Parlà 0.15 after moving the old default (Whisper small) to Parakeet once.
+reload = "0.15"
 device = "cpu"          # "cpu" or "cuda"
 compute_type = "int8"   # "int8" on CPU, "float16" on GPU
 # Server backend
@@ -83,8 +89,8 @@ notes_dir = ""
 # What to record: "both" = microphone + system audio (online calls: Meet, Zoom, Teams),
 # "mic" = microphone only (meeting in a room), "system" = only what the speakers play.
 source = "both"
-# Length of each audio chunk transcribed during a meeting (seconds).
-chunk_seconds = 30
+# Length of each audio chunk transcribed during a meeting (seconds): the text appears this often.
+chunk_seconds = 12
 # Generate a summary (Ollama if cleanup.llm settings reachable, otherwise extractive).
 summary = true
 # Keep the WAV recording of the meeting next to the notes.
@@ -101,3 +107,9 @@ document = true
 pdf = true
 # Longest wait for the Ollama summary, per part of the meeting (seconds).
 summary_timeout = 900
+
+[updates]
+# Once a month, check the GitHub releases for a newer Parlà. If there is one, the package is
+# downloaded and checked (SHA-256). Debian/Ubuntu: installed by itself, no question (only the
+# newest official release). Fedora/Arch: installed when you say yes (password asked).
+auto = true

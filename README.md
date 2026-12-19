@@ -1,6 +1,6 @@
 <p align="center"><img src="packaging/files/icons/parla-128.png" width="96" alt="Parlà"></p>
 
-# Parlà
+# Parlà Reload
 
 🇮🇹 **Dettatura vocale e note delle riunioni per Linux, in italiano e francese.**<br>
 🇫🇷 **Dictée vocale et notes de réunion pour Linux, en italien et en français.**<br>
@@ -18,7 +18,7 @@ pronto da incollare con Ctrl+V in qualsiasi programma (X11 e Wayland: GNOME, KDE
 Con *Registra riunione* Parlà registra il microfono **e l'audio della chiamata** (Meet, Zoom, Teams…) e scrive
 le note con l'ora, chi parla (**Io** / **Altri**), un riassunto, le decisioni e le cose da fare.
 
-- 🔒 **Privato**: la trascrizione gira sul tuo computer (faster-whisper) o su un server della tua rete. Niente cloud, niente abbonamento, nessuna telemetria.
+- 🔒 **Privato**: la trascrizione gira sul tuo computer (Parakeet o Whisper) o su un server della tua rete. Niente cloud, niente abbonamento, nessuna telemetria.
 - ⌨️ **Nessun accesso alla tastiera** e nessun permesso speciale: il testo passa dagli appunti e gli accenti funzionano con qualsiasi tastiera.
 - 🗣️ **Punteggiatura a voce**: *virgola, punto interrogativo, vai a capo, nuovo paragrafo, apri parentesi…*
 - 🧹 Toglie *ehm, uhm* e le ripetizioni.
@@ -31,11 +31,11 @@ Apri l'[ultima versione](https://github.com/arturolintelligenzadelfuturo-hub/Par
 
 | Distribuzione | File | Comando |
 |---|---|---|
-| Debian, Ubuntu, Mint | `parla_<versione>_all.deb` | `sudo apt install ./parla_<versione>_all.deb` |
+| Debian, Ubuntu, Mint | `parla-reload_<versione>_all.deb` | `sudo apt install ./parla-reload_<versione>_all.deb` |
 | Fedora | `parla-<versione>-1.noarch.rpm` | `sudo dnf install ./parla-<versione>-1.noarch.rpm` |
 | Arch, Manjaro, EndeavourOS | `parla-<versione>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<versione>-1-any.pkg.tar.zst` |
 
-Poi apri **Parlà** dal menu. Al primo avvio scarica il motore vocale (serve internet una volta, qualche minuto).
+Poi apri **Parlà Reload** dal menu. Al primo avvio scarica il motore vocale (serve internet una volta, qualche minuto).
 Se qualcosa non va, `parla doctor` ti dice cosa manca e il comando per installarlo.
 
 ### Uso
@@ -64,7 +64,7 @@ presse-papiers, prêt à coller avec Ctrl+V dans n'importe quel logiciel (X11 et
 Avec *Enregistrer la réunion*, Parlà enregistre le micro **et le son de l'appel** (Meet, Zoom, Teams…) et rédige
 les notes avec l'heure, qui parle, un résumé, les décisions et les actions à faire.
 
-- 🔒 **Privé** : la transcription se fait sur ton ordinateur (faster-whisper) ou sur un serveur de ton réseau. Pas de cloud, pas d'abonnement, aucune télémétrie.
+- 🔒 **Privé** : la transcription se fait sur ton ordinateur (Parakeet ou Whisper) ou sur un serveur de ton réseau. Pas de cloud, pas d'abonnement, aucune télémétrie.
 - ⌨️ **Aucun accès au clavier** ni permission spéciale : le texte passe par le presse-papiers et les accents fonctionnent avec n'importe quel clavier.
 - 🗣️ **Ponctuation à la voix** : *virgule, point d'interrogation, à la ligne, nouveau paragraphe, ouvrez la parenthèse…*
 - 🧹 Enlève les *euh, heu* et les répétitions ; typographie française (`ça va ?` avec l'espace fine insécable).
@@ -77,11 +77,11 @@ dans **Assets** le fichier de ta distribution et installe-le depuis le terminal,
 
 | Distribution | Fichier | Commande |
 |---|---|---|
-| Debian, Ubuntu, Mint | `parla_<version>_all.deb` | `sudo apt install ./parla_<version>_all.deb` |
+| Debian, Ubuntu, Mint | `parla-reload_<version>_all.deb` | `sudo apt install ./parla-reload_<version>_all.deb` |
 | Fedora | `parla-<version>-1.noarch.rpm` | `sudo dnf install ./parla-<version>-1.noarch.rpm` |
 | Arch, Manjaro, EndeavourOS | `parla-<version>-1-any.pkg.tar.zst` | `sudo pacman -S uv && sudo pacman -U ./parla-<version>-1-any.pkg.tar.zst` |
 
-Ensuite, ouvre **Parlà** depuis le menu. Au premier démarrage, le moteur vocal est téléchargé (internet une seule
+Ensuite, ouvre **Parlà Reload** depuis le menu. Au premier démarrage, le moteur vocal est téléchargé (internet une seule
 fois, quelques minutes). En cas de souci, `parla doctor` indique ce qui manque et la commande pour l'installer.
 
 ### Utilisation
@@ -132,7 +132,7 @@ decisions and action items at the end.
 - 🧹 Removes *ehm, uhm / euh, heu* and stutters; French typography (`ça va ?` with a narrow no-break space)
 - 📝 Meeting mode: microphone **+ call audio** (Meet, Zoom, Teams), notes in `~/Documents/Parla`
 - 🗣️ Who speaks: the transcript is split into turns, **Io** (your microphone) / **Altri** (the call)
-- 🔒 Private: transcription on your computer (faster-whisper / whisper.cpp) or on a server in your LAN;
+- 🔒 Private: transcription on your computer (Parakeet via sherpa-onnx, faster-whisper / whisper.cpp) or on a server in your LAN;
   optional polishing and summaries with a local [Ollama](https://ollama.com) model
 - 📦 One package (`.deb`, `.rpm` or Arch), no compiled Python dependencies, no root daemon, no keyboard access
 
@@ -144,7 +144,7 @@ then install it with your system's own tool, which also pulls the dependencies:
 
 | Distribution | Package | Command |
 |---|---|---|
-| Debian 12+, Ubuntu 24.04+, Mint | `parla_<version>_all.deb` | `sudo apt install ./parla_<version>_all.deb` |
+| Debian 12+, Ubuntu 24.04+, Mint | `parla-reload_<version>_all.deb` | `sudo apt install ./parla-reload_<version>_all.deb` |
 | Fedora 41+ | `parla-<version>-1.noarch.rpm` | `sudo dnf install ./parla-<version>-1.noarch.rpm` |
 | Arch Linux, Manjaro, EndeavourOS | `parla-<version>-1-any.pkg.tar.zst` | `sudo pacman -U ./parla-<version>-1-any.pkg.tar.zst` |
 
@@ -230,7 +230,7 @@ Dictate button ─► parecord ─► STT backend ─► cleanup (rules → Olla
 
 ```sh
 python3 -m pytest          # tests (no audio hardware needed)
-./build-deb.sh             # -> dist/parla_<version>_all.deb
+./build-deb.sh             # -> dist/parla-reload_<version>_all.deb
 # .rpm and Arch package (needs nfpm; GitHub Actions builds all three on every push):
 sh packaging/install.sh build/root
 PARLA_VERSION=<version> nfpm package -f packaging/nfpm.yaml -p rpm -t dist/
@@ -245,7 +245,6 @@ Layout: `src/parla/` (`audio`, `stt`, `cleanup`, `inject`, `meeting`,
 ## Roadmap
 
 - Windows 10/11 version (dictation first, then meetings and an installer)
-- Tray icon with recording indicator
 - Telling the other participants apart by voice (today they are all "Altri")
 - Web version (browser dictation + meeting notes) sharing the same server
 - Per-application profiles (terminal = raw text, mail = email style)
@@ -302,12 +301,12 @@ For a PC without internet (same distribution and Python version):
 
 ```
 parla offline-bundle ~/Desktop          # on a connected PC where Parlà already works
-sudo apt install ./parla_*.deb          # on the offline PC
+sudo apt install ./parla-reload_*.deb          # on the offline PC
 parla offline-install parla-offline-py311.tar.gz
 ```
 
 ## Support
 
-Parlà is free and open source. If it helps you, you can [buy me a coffee](https://paypal.me/ArturoDelFuturo) ☕
+Parlà is free and open source. If it helps you, you can [buy me a coffee](https://www.paypal.com/paypalme/ArturoDelFuturo) ☕
 
 The window title uses Montserrat Bold (SIL Open Font License 1.1), shipped in the package.

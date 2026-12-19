@@ -248,7 +248,7 @@ def test_window_box_follows_the_meeting(monkeypatch, tmp_path):
     opened = []
     monkeypatch.setattr(gui, "open_path", lambda p: opened.append(str(p)))
     app = gui.App()
-    base = {"state": "meeting", "language": "it", "model": "small", "engine": "ready",
+    base = {"version": gui.__version__, "state": "meeting", "language": "it", "model": "small", "engine": "ready",
             "last_text": "dettato", "last_error": "", "notice": "", "meeting": "/n/live.md",
             "meeting_live": "[00:00:00] Io: Ciao.", "last_kind": "", "last_notes": ""}
     app.show_status(dict(base))

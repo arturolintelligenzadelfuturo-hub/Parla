@@ -2,9 +2,9 @@
 # AUR recipe for Parlà. Before publishing a new version on the AUR:
 #   update pkgver, run `updpkgsums` (fills sha256sums) and `makepkg --printsrcinfo > .SRCINFO`.
 pkgname=parla
-pkgver=0.14.4
+pkgver=0.15.0
 pkgrel=1
-pkgdesc="Voice dictation and meeting notes for Linux, tuned for Italian and French"
+pkgdesc="Voice dictation and meeting notes for Linux, tuned for Italian, French and Quebec French"
 arch=('any')
 url="https://github.com/arturolintelligenzadelfuturo-hub/Parla"
 license=('MIT')

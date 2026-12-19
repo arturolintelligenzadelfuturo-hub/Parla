@@ -1,7 +1,9 @@
 #!/bin/sh
 set -e
 if [ "$1" = "remove" ]; then
-    pkill -u "$(logname 2>/dev/null || echo root)" -f "parla daemon" 2>/dev/null || true
+    # Every user's service: run by apt or a software centre there is no login name to ask for,
+    # and a service left running would keep using the removed files.
+    pkill -TERM -f -- "-m parla daemon" 2>/dev/null || true
 fi
 # Bytecode written by Python (e.g. when root ran parla) is not owned by the package.
 if [ -d /usr/lib/parla ]; then

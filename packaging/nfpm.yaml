@@ -7,7 +7,7 @@ name: parla
 arch: all
 platform: linux
 version: ${PARLA_VERSION}
-release: 1
+release: 1   # raise for a local rebuild of the same version (rpm/pacman skip equal versions)
 section: utils
 priority: optional
 maintainer: ARTURO Project <parla@localhost>
@@ -83,3 +83,6 @@ rpm:
   summary: Voice dictation and meeting notes for Linux (Italian, French)
 archlinux:
   packager: ARTURO Project <parla@localhost>
+  # pacman runs post_install only on a fresh install; updates run post_upgrade.
+  scripts:
+    postupgrade: ./packaging/common/postupgrade.sh

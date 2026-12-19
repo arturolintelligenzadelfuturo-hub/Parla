@@ -105,8 +105,27 @@ def peak(pcm: bytes) -> float:
     return max(max(samples), -min(samples)) / 32768.0
 
 
+VOICE_FRAME_BYTES = 4096     # ~0.13 s at 16 kHz: the block the face (face.classify_voice) looks at
+VOICE_MIN_FRAMES = 3         # ~0.4 s in a row above the threshold counts as something said
+
+
 def is_silence(pcm: bytes, threshold: float = 0.006) -> bool:
-    return rms(pcm) < threshold
+    """True when nothing in ``pcm`` is loud enough to be speech.
+
+    Judged on short frames, as the face does, not on the average of the whole piece:
+    a 30 s meeting chunk where you speak softly for a few seconds has a low average
+    and was thrown away (the notes, and the "last meeting" box, stayed empty)."""
+    frames = [pcm[i:i + VOICE_FRAME_BYTES] for i in range(0, len(pcm), VOICE_FRAME_BYTES)]
+    frames = [f for f in frames if len(f) >= 2]
+    if not frames:
+        return True
+    need = min(VOICE_MIN_FRAMES, len(frames))
+    run = 0
+    for f in frames:                 # in a row: a few clicks or a cough are not speech
+        run = run + 1 if rms(f) >= threshold else 0
+        if run >= need:
+            return False
+    return True
 
 
 class Recorder:
@@ -134,8 +153,9 @@ class Recorder:
         self._buffer = bytearray()
         self._pending = bytearray()
         self._lock = threading.Lock()
-        self.level = 0.0          # live loudness 0..1, for the sound-wave overlay
+        self.level = 0.0          # live loudness 0..1, for the bars around the logo
         self.history: collections.deque = collections.deque(maxlen=7)   # (rms, peak) of ~0.9 s
+        self.generation = 0
 
     @property
     def running(self) -> bool:
@@ -152,6 +172,7 @@ class Recorder:
         self._buffer.clear()
         self._pending.clear()
         self.history.clear()
+        self.generation += 1      # a new recording: readers of the previous one see nothing more
         try:
             self._proc = subprocess.Popen(
                 self.cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, bufsize=0
@@ -186,6 +207,14 @@ class Recorder:
                     chunk = None
             if chunk is not None:
                 self.on_chunk(chunk)
+
+    def peek(self, offset: int = 0, generation: int | None = None) -> bytes:
+        """The audio recorded so far from byte ``offset`` on (dictation mode), for the live text;
+        b"" once a newer recording started than ``generation``."""
+        with self._lock:
+            if generation is not None and generation != self.generation:
+                return b""
+            return bytes(self._buffer[offset:])
 
     def stop(self) -> bytes:
         """Stop recording and return all captured PCM.
@@ -479,6 +508,12 @@ class MixRecorder:
     @property
     def level(self) -> float:
         return self.mic.level if self.mic else 0.0
+
+    def out_level(self) -> float:
+        """Loudness of the other people in the call (the loudest audio output), 0..1."""
+        with self._lock:
+            recs = [s.recorder for n, s in self.sources.items() if n != "mic" and s.recorder is not None]
+        return max((float(getattr(r, "level", 0.0) or 0.0) for r in recs), default=0.0)
 
     def voice(self) -> str:
         """The face follows your microphone, not the other people in the call."""

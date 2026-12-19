@@ -42,7 +42,7 @@ def current() -> Platform:
 
 
 def parla_command() -> list[str]:
-    """How to start another Parlà process (service, overlay, doctor) on this system."""
+    """How to start another Parlà process (service, doctor) on this system."""
     launcher = current().launcher()
     return list(launcher) if launcher else [sys.executable, "-P", "-m", "parla"]
 

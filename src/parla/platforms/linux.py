@@ -157,6 +157,61 @@ class LinuxPlatform(Platform):
     def session_type(self) -> str:
         return session_type()
 
+    # -- sharing (Condividi) --
+    def share_email_command(self, subject: str, text: str, doc: Path | None) -> list[str] | None:
+        """xdg-email opens the mail program with the message ready; Parlà sends nothing."""
+        if not shutil.which("xdg-email"):
+            return None
+        cmd = ["xdg-email", "--utf8", "--subject", subject, "--body", (text or "")[:6000]]
+        if doc is not None and Path(doc).exists():
+            cmd += ["--attach", str(Path(doc).resolve())]
+        return cmd
+
+    def copy_file(self, path: Path) -> bool:
+        """Copy a file so it can be pasted in a file manager or a chat."""
+        uri = Path(path).resolve().as_uri()
+        tries = []
+        if os.environ.get("WAYLAND_DISPLAY"):
+            tries.append((["wl-copy", "--type", "text/uri-list"], uri + "\n"))
+        tries += [(["xclip", "-selection", "clipboard", "-t", "x-special/gnome-copied-files"], "copy\n" + uri),
+                  (["xclip", "-selection", "clipboard", "-t", "text/uri-list"], uri + "\n")]
+        for cmd, data in tries:
+            if not shutil.which(cmd[0]):
+                continue
+            try:
+                proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+                                        stderr=subprocess.DEVNULL, start_new_session=True)
+                proc.stdin.write(data.encode())
+                proc.stdin.close()             # the tool stays in the background to serve the paste
+                try:
+                    if proc.wait(timeout=0.3) != 0:
+                        continue               # failed at once (no display...): try the next tool
+                except subprocess.TimeoutExpired:
+                    pass                       # still serving the clipboard: fine
+                return True
+            except OSError:
+                continue
+        return False
+
+    def show_in_folder(self, path: Path) -> None:
+        """The file manager on the file's folder, with the file selected when it can."""
+        p = Path(path).resolve()
+        try:
+            r = subprocess.run(["dbus-send", "--session", "--dest=org.freedesktop.FileManager1",
+                                "--type=method_call", "/org/freedesktop/FileManager1",
+                                "org.freedesktop.FileManager1.ShowItems", f"array:string:{p.as_uri()}", "string:"],
+                               capture_output=True, timeout=3, check=False)
+            if r.returncode == 0:
+                return
+        except (OSError, subprocess.SubprocessError):
+            pass
+        self.open_path(p.parent)
+
+    def stop_old_service(self) -> None:
+        """SIGTERM to this user's `parla daemon` (every version handles it and exits cleanly)."""
+        subprocess.run(["pkill", "-TERM", "-U", str(os.getuid()), "-f", "--", "-m parla daemon"],
+                       capture_output=True)
+
     def open_path(self, path: Path | str) -> None:
         try:
             subprocess.Popen(["xdg-open", str(path)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

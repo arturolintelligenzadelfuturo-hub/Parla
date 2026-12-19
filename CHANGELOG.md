@@ -1,5 +1,75 @@
 # Changelog
 
+## 0.15.0 — 2026-12-17 "Reload"
+
+Credits
+- Credits: Parlà Reload stays free; clickable links to buy a ristretto on PayPal (https://www.paypal.com/paypalme/ArturoDelFuturo) and to the ARTURO Project Studio YouTube channel. Old saved paypal.me links open the new one.
+
+Speech engine
+- New default engine: **Parakeet TDT 0.6B v3** (NVIDIA, CC-BY-4.0) through sherpa-onnx, int8 on the CPU.
+  It writes punctuation by itself and is much faster than Whisper on a computer without a graphics card
+  (Italian and French test sentences: under one second). Downloaded once (about 490 MB), checked
+  against its SHA-256, then offline.
+- Whisper stays as the alternative: ⋯ menu > Precisione (Whisper veloce / bilanciata / massima).
+- A config still on the old default (Whisper small) moves to Parakeet once; a later choice of Whisper is kept.
+- The pinned engine list now includes sherpa-onnx 2.0.4: existing installs update the engine at first start.
+- Parakeet takes no prompt: the vocabulary's automatic fixes ("wrong => right") still work, the names to
+  recognise help only with Whisper. Parakeet recognises the language by itself.
+
+Update
+- After a package update the service of the previous version kept running (old engine, no Parakeet
+  download): the package now stops it, and the window restarts a service from an older Parlà by itself.
+
+Automatic updates
+- Once a month Parlà looks at the GitHub releases. A newer version is downloaded for this Linux,
+  checked against the SHA-256 the release publishes and installed, never during a dictation or a
+  meeting. Debian/Ubuntu: silently, by a small root helper allowed by a polkit rule, which can only
+  install the newest official parla-reload release and checks it itself. Fedora/Arch: when you press
+  "Installa ora" (the system asks your password; the package is checked again as root just before).
+- The Debian package is now called parla-reload (file parla-reload_<version>_all.deb): installing it
+  replaces the old "parla" package. The command is still `parla`.
+  Turn it off from the ⋯ menu (Aggiornamenti automatici) or with [updates] auto = false.
+
+New window (variant B)
+- Midnight-blue background, the cyan of the logo's wave as the only accent, "Parlà" at the top.
+- Six controls in sight: language, ⋯ menu, Dettatura | Riunione, the big button, Copia, Note, Vocabolario.
+- The big button is the Parlà logo. While you speak, the wave inside the P moves with your voice and a
+  border lights up around it: cyan = clear voice, orange = weak, red = too loud.
+- The ⋯ menu holds Impostazioni, Precisione, Copia ultima nota per AI, Diagnosi, Registro, Aiuto,
+  Aggiornamenti and Offrimi un caffè.
+- Dettatura ↔ Riunione can be switched while recording: a dictation becomes the start of a meeting
+  (times count from when you started speaking); a meeting is saved and a dictation starts at once.
+- Record works again right after Stop: dictations wait in a queue and their texts arrive in order.
+- New Condividi button (Vocabolario moved to the ⋯ menu): email with the notes attached, copy the
+  text or the file, show the file in its folder.
+- Live text while you dictate: each phrase is transcribed at the next pause and appears in the
+  box ("Sto scrivendo"); at Stop the final text is still made from the whole recording.
+  `[general] live_text = false` turns it off.
+- Meetings: the text appears about every 10 seconds instead of 30 (chunk_seconds 12; an old
+  configuration with the former default 30 moves to 12).
+- While you speak, the wave inside the P grows across the whole window width, blue when the voice
+  arrives well, yellow when it is low, red when nothing is heard, and goes back into the P when you
+  stop talking (replaces the bars around the logo).
+- No floating indicators any more: the small one of 0.14 (wave with a little face) is gone and nothing
+  appears outside the Parlà window while you dictate; the listening animation lives only in the window.
+- While you record a meeting, the bars around the logo follow your voice and the call's audio; a pause
+  is no longer an alarm: "Non sento niente" turns red only after 20 s of silence from you and the call
+  (3 s when dictating).
+- While the engine downloads or loads, the logo gives way to the percentage inside an orange ring that
+  fills as it goes, with DOWNLOAD or CARICAMENTO under the number.
+- At the bottom, the round ARTURO badge and "Powered by ARTURO Project Studio" open the credits;
+  the credits show the whole ARTURO artwork without the image generator's mark.
+- Raised look: rounded buttons that stand out of the window with a soft shadow and a lit top edge
+  (lighter on hover, pressed in on click), the Dettatura | Riunione switch and the text box sunk into
+  the window, the lit half of the switch sliding to the chosen mode, a shadow under the logo and a
+  glowing border around it while it listens. Drawn as images (data/ui, tools/make_reload.py): no new
+  dependency, still plain Tk.
+- While listening, the P logo stays in the middle and bars all around it follow the rhythm of the voice,
+  with the time under "Ti ascolto…". Colours: blue = voice ok, yellow = a bit low, red = nothing heard or
+  bad audio.
+- Credits and footer badge from the ARTURO Project Studio artwork, without the image generator's mark.
+- App icon and button made from Giorgio's SVG logo (assets/, tools/make_reload.py).
+
 ## 0.14.4 — 2026-12-05
 Same fix as 0.14.3, which was never published with packages (its automatic tests failed on Fedora):
 the window message now says Python 3.13 is missing and gives the command for the distribution.

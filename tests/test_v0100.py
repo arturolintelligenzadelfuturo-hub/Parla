@@ -1,8 +1,8 @@
-"""0.10.0: face next to the red light, Whisper confidence, wave that follows the window."""
+"""0.10.0: voice mood, Whisper confidence."""
 import array
 import math
 
-from parla import audio, face, overlay, stt
+from parla import audio, face, stt
 
 
 def _pcm(amp: float, n: int = 2048) -> bytes:
@@ -55,30 +55,3 @@ def test_daemon_face_and_doubt(monkeypatch):
     c.state = "idle"
     c.doubt_at = daemon.time.monotonic()
     assert c.face() == "doubt"
-
-
-def test_face_draws_every_mood():
-    class FakeCanvas:
-        def __init__(self):
-            self.items = []
-
-        def delete(self, tag):
-            self.items = [i for i in self.items if i[1] != tag]
-
-        def _add(self, *a, **k):
-            self.items.append((a, k.get("tags")))
-
-        create_oval = create_line = create_arc = _add
-    cv = FakeCanvas()
-    for mood in face.MOODS:
-        face.draw(cv, 20, 20, 10, mood, "f")
-        assert cv.items and all(t == "f" for _a, t in cv.items)
-    face.draw(cv, 20, 20, 10, "", "f")       # "" hides it
-    assert cv.items == []
-
-
-def test_overlay_follows_window_to_other_screen():
-    two = [(0, 0, 1920, 1080, True), (1920, 0, 1920, 1080, False)]
-    left = overlay.overlay_position((300, 100, 560, 700), two, None)
-    right = overlay.overlay_position((2300, 100, 560, 700), two, None)
-    assert left[0] + overlay.W <= 1920 and right[0] >= 1920

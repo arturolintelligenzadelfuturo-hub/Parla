@@ -138,9 +138,9 @@ def test_window_smoke(cfg, monkeypatch):
     monkeypatch.setattr(gui, "spawn_background", lambda **k: True)
     monkeypatch.setattr(gui.threading, "Thread", mock.MagicMock())
     app = gui.App()
-    assert set(app.prec_icons) == {"small", "medium", "large-v3-turbo"}
-    assert [s[0] for s in gui.PREC_ICONS["fast"]].count("holedot") == 2   # car wheels
-    st = {"state": "idle", "language": "it", "model": "large-v3-turbo", "engine": "downloading",
+    # 0.15: the precision moved into the ⋯ menu, Parakeet first ("Automatica")
+    assert [m for m, _ in gui.PRECISION] == ["parakeet-v3", "small", "medium", "large-v3-turbo"]
+    st = {"version": gui.__version__, "state": "idle", "language": "it", "model": "large-v3-turbo", "engine": "downloading",
           "engine_message": "Scarico il modello large-v3-turbo", "progress": 42,
           "last_text": "", "last_error": "", "meeting": None, "notice": ""}
     app.show_status(st)
@@ -198,10 +198,28 @@ def test_credits_and_donate_link(cfg, monkeypatch):
     assert (gui.DATA / "crediti.png").exists()
     opened = []
     monkeypatch.setattr(gui, "open_path", opened.append)
+    real_hashes = set(gui.OLD_DONATE_HASHES)
     monkeypatch.setattr(gui, "OLD_DONATE_HASHES", {gui._sha256("https://paypal.me/OldHandle")})
     app.cfg["general"]["donate_url"] = "https://paypal.me/OldHandle"
     app.donate()
-    assert opened == ["https://paypal.me/ArturoDelFuturo"]
+    assert opened == ["https://www.paypal.com/paypalme/ArturoDelFuturo"]
     for lang in ("it", "fr", "en"):
         assert "2026" in gui.L("credits_copyright", lang) and "ARTURO" in gui.L("credits_license", lang)
     assert "Parl" in app.system_info() and len(gui.COMPONENTS) >= 6
+    # Giorgio 18/12: free app; the credits link the PayPal coffee and the YouTube channel (IT/FR)
+    texts = [c.kwargs.get("text") for c in tk.Label.call_args_list]
+    for lang in ("it", "fr"):
+        assert "PayPal" in gui.L("credits_coffee_link", lang) and "YouTube" in gui.L("credits_youtube_link", lang)
+    assert gui.L("credits_coffee_link", app.ui) in texts and gui.L("credits_youtube_link", app.ui) in texts
+    opened.clear()
+    for c in tk.Label.return_value.bind.call_args_list:
+        if c.args and c.args[0] == "<Button-1>":
+            c.args[1](None)
+    assert "https://www.paypal.com/paypalme/ArturoDelFuturo" in opened
+    assert "https://www.youtube.com/@ArturoProjectStudio/videos" in opened
+    monkeypatch.setattr(gui, "OLD_DONATE_HASHES", real_hashes)  # the short paypal.me form -> new link
+    opened.clear()
+    app.cfg["general"]["donate_url"] = "https://paypal.me/ArturoDelFuturo"
+    app.donate()
+    assert opened == ["https://www.paypal.com/paypalme/ArturoDelFuturo"]
+

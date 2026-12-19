@@ -503,10 +503,22 @@ class MeetingSession:
         self._offset += audio.duration(piece, self.rate)
         self._queue.put((start, piece, tracks))
 
-    def start(self) -> Path:
+    def start(self, lead_in: bytes = b"") -> Path:
+        """Start recording. ``lead_in``: audio already recorded (a dictation switched to a
+        meeting): it becomes the first seconds of the meeting."""
         a = self.cfg["audio"]
         m = self.cfg["meeting"]
-        chunk = float(m.get("chunk_seconds", 30))
+        if lead_in:
+            # the meeting began when the dictation did: times, title and file name from there
+            lead_s = audio.duration(lead_in, self.rate)
+            old = self.started
+            self.started = old - timedelta(seconds=lead_s)
+            self.title = self.title.replace(f"{old:%d/%m/%Y %H:%M}", f"{self.started:%d/%m/%Y %H:%M}")
+            self.path = self.path.with_name(self.path.name.replace(f"{old:%Y-%m-%d_%H-%M-%S}",
+                                                                   f"{self.started:%Y-%m-%d_%H-%M-%S}", 1))
+        chunk = float(m.get("chunk_seconds", 12))
+        if chunk == 30:          # the old default (until 0.15): the text now comes every ~10 s
+            chunk = 12.0
         source = m.get("source", "both")
         if source in ("both", "system") and shutil.which("parecord"):
             # microphone + every audio output (headphones, speakers, Bluetooth...)
@@ -525,14 +537,23 @@ class MeetingSession:
             self._wav.setframerate(self.rate)
         self._write_live()
         self._worker.start()
-        self._t0 = time.monotonic()
+        lead = audio.duration(lead_in, self.rate) if lead_in else 0.0
+        self._t0 = time.monotonic() - lead
+        if lead_in:
+            if self._wav is not None:
+                self._wav.writeframes(lead_in)
+            self._enqueue(lead_in)
         self._recorder.start()
         if isinstance(self._recorder, audio.MixRecorder):
             log.info("meeting: recording microphone=%s, outputs=%s", self._recorder.use_mic,
                      ", ".join(self._recorder.system_sources) or "none")
         return self.path
 
-    def stop(self) -> Path:
+    def stop_recording(self) -> float:
+        """Stop the microphone and queue what is left (quick); returns the meeting length.
+        The transcription and the summary are finished by stop()."""
+        if getattr(self, "_stopped_at", None) is not None:
+            return self._stopped_at
         if self._recorder:
             self._recorder.stop()
             if isinstance(self._recorder, audio.MixRecorder):
@@ -543,11 +564,16 @@ class MeetingSession:
         got = self._tracks.feed(b"", b"", b"", final=True)
         if got:
             self._enqueue(got[0], got[1:])
+        self._stopped_at = time.monotonic() - self._t0
+        return self._stopped_at
+
+    def stop(self) -> Path:
+        duration = self.stop_recording()
         self._queue.put(None)
         self._worker.join()
         if self._wav is not None:
             self._wav.close()
-        return self.finish(time.monotonic() - self._t0)
+        return self.finish(duration)
 
     def finish(self, duration_s: float) -> Path:
         lang = self.lang if self.lang != "auto" else (self.detected_lang or "it")
@@ -695,7 +721,8 @@ def notes_from_file(cfg: dict, backend: Backend, path: Path, title: str = "") ->
     # The file's modification time is when the recording ended.
     session.started = datetime.fromtimestamp(path.stat().st_mtime) - timedelta(seconds=duration_s)
     session.path = session.path.with_name(f"{session.started:%Y-%m-%d_%H-%M-%S}_{session.path.name.split('_', 2)[-1]}")
-    chunk_bytes = int(float(cfg["meeting"].get("chunk_seconds", 30)) * rate * SAMPLE_WIDTH)
+    chunk_s = float(cfg["meeting"].get("chunk_seconds", 12))
+    chunk_bytes = int((12.0 if chunk_s == 30 else chunk_s) * rate * SAMPLE_WIDTH)   # 30: the old default
     session._worker.start()
     for i in range(0, len(pcm), chunk_bytes):
         last = i + chunk_bytes >= len(pcm)

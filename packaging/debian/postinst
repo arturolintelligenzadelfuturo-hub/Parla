@@ -12,10 +12,20 @@ if [ "$1" = "configure" ]; then
     if command -v systemctl >/dev/null 2>&1; then
         systemctl --global disable parlapiano.service >/dev/null 2>&1 || true
     fi
+    # A service from the previous version keeps running after an update: stop it, the window
+    # starts the new one (with the new speech engine) next time it is opened.
+    if [ -n "$2" ] && command -v pkill >/dev/null 2>&1; then
+        pkill -TERM -f -- "-m parla daemon" >/dev/null 2>&1 || true
+    fi
+    # The floating indicators of older versions (0.14 "overlay", early 0.15 "badge") are gone:
+    # close any still on screen, on a fresh install too.
+    if command -v pkill >/dev/null 2>&1; then
+        pkill -TERM -f -- "-m parla (overlay|badge)" >/dev/null 2>&1 || true
+    fi
     cat <<'MSG'
 
-  Parlà installato / installé.
-  Apri "Parlà" dal menu / Ouvre « Parlà » depuis le menu.
+  Parlà Reload installato / installé.
+  Apri "Parlà Reload" dal menu / Ouvre « Parlà Reload » depuis le menu.
   Detta → parla → Ferma e copia → incolla con Ctrl+V.
   Dicter → parle → Arrêter et copier → colle avec Ctrl+V.
   Al primo avvio scarica il motore vocale (serve internet, qualche minuto).

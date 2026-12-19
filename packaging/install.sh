@@ -12,7 +12,7 @@ mkdir -p "$DEST/usr/lib/parla"
 cp -r src/parla "$DEST/usr/lib/parla/"
 find "$DEST/usr/lib/parla" -name '__pycache__' -type d -prune -exec rm -r {} +
 # leftovers of old versions, never shipped even if still in the source folder
-rm -f "$DEST/usr/lib/parla/parla/hotkey.py" "$DEST"/usr/lib/parla/parla/data/titolo-p.* \
+rm -f "$DEST/usr/lib/parla/parla/hotkey.py" "$DEST/usr/lib/parla/parla/badge.py" "$DEST/usr/lib/parla/parla/overlay.py" "$DEST"/usr/lib/parla/parla/data/titolo-p.* \
       "$DEST/usr/lib/parla/parla/data/sfondo-logo.png" "$DEST/usr/lib/parla/parla/data/sfondo-1.png"
 find "$DEST/usr/lib/parla" -type d -exec chmod 0755 {} +
 find "$DEST/usr/lib/parla" -type f -exec chmod 0644 {} +

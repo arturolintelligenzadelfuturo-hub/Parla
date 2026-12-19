@@ -138,7 +138,7 @@ def cmd_doctor(_args) -> int:
     backend = cfg["stt"]["backend"]
     if backend == "faster-whisper":
         from . import engine
-        _check("local speech engine (faster-whisper)", engine.is_installed(),
+        _check("local speech engines (sherpa-onnx + faster-whisper)", engine.is_installed(),
                "installed automatically when the service starts (needs internet once); or: parla setup-local")
         if engine.uses_uv_python():
             print(f"       speech engine runs on its own Python {engine.ENGINE_PYTHON}")
@@ -153,7 +153,8 @@ def cmd_doctor(_args) -> int:
         url = cfg["stt"]["server_url"]
         base = url.split("/v1/")[0]
         try:
-            urllib.request.urlopen(base, timeout=3)
+            from .cleanup import open_url
+            open_url(base, 3).close()
             reachable = True
         except urllib.error.HTTPError:
             reachable = True  # the server answered, even if with 404 on /
@@ -173,7 +174,7 @@ def cmd_doctor(_args) -> int:
         except OllamaError as exc:
             _check("Ollama (optional)", False, str(exc))
     from .daemon import is_running, log_path
-    _check("Parlà service running", is_running(), "start it: parla daemon &   (log: " + str(log_path()) + ")")
+    _check("Parlà Reload service running", is_running(), "start it: parla daemon &   (log: " + str(log_path()) + ")")
     print()
     print("All good!" if ok else "Fix the items marked !! and run `parla doctor` again.")
     return 0 if ok else 1
@@ -185,14 +186,8 @@ def cmd_gui(_args) -> int:
     return gui_main()
 
 
-def cmd_overlay(_args) -> int:
-    from .overlay import main as overlay_main
-
-    return overlay_main()
-
-
 def cmd_setup_local(args) -> int:
-    """Install faster-whisper in the private venv and switch the backend to local."""
+    """Install the local engines (sherpa-onnx + faster-whisper) in the private venv and switch to local."""
     from . import engine
 
     try:
@@ -207,7 +202,7 @@ def cmd_setup_local(args) -> int:
     text = re.sub(r'(?m)^model = ".*"', f'model = "{args.model}"', text, count=1)
     path.write_text(text, "utf-8")
     print(f"Done. Backend set to faster-whisper, model {args.model!r}.")
-    print("The model is downloaded on first use. Restart Parlà (log out/in or: pkill -f 'parla daemon').")
+    print("The model is downloaded on first use. Restart Parlà Reload (log out/in or: pkill -f 'parla daemon').")
     return 0
 
 
@@ -229,7 +224,7 @@ def cmd_offline_install(args) -> int:
     except (engine.EngineError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print("Restart Parlà: pkill -f 'parla daemon' and open it from the menu.")
+    print("Restart Parlà Reload: pkill -f 'parla daemon' and open it from the menu.")
     return 0
 
 
@@ -273,11 +268,11 @@ def build_parser() -> argparse.ArgumentParser:
     c.set_defaults(func=cmd_config)
 
     sub.add_parser("doctor", help="check the system setup").set_defaults(func=cmd_doctor)
-    sub.add_parser("gui", help="open the Parlà window").set_defaults(func=cmd_gui)
-    sub.add_parser("overlay", help="show the sound-wave indicator while recording").set_defaults(func=cmd_overlay)
+    sub.add_parser("gui", help="open the Parlà Reload window").set_defaults(func=cmd_gui)
 
-    sl = sub.add_parser("setup-local", help="install faster-whisper for offline transcription")
-    sl.add_argument("--model", default="small", help="tiny, base, small, medium, large-v3-turbo")
+    sl = sub.add_parser("setup-local", help="install the offline speech engines (Parakeet and Whisper)")
+    sl.add_argument("--model", default="parakeet-v3",
+                    help="parakeet-v3 (default) or a Whisper model: tiny, base, small, medium, large-v3-turbo")
     sl.set_defaults(func=cmd_setup_local)
 
     ob = sub.add_parser("offline-bundle", help="pack speech engine + models to install on a PC without internet")

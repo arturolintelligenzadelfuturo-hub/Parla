@@ -32,14 +32,14 @@ MESSAGES = {
         "en": "The speech engine is getting ready, one moment…",
     },
     "engine_updating": {
-        "it": "Aggiorno il motore vocale alla nuova versione di Parlà…",
-        "fr": "Je mets à jour le moteur vocal pour la nouvelle version de Parlà…",
-        "en": "Updating the speech engine for the new Parlà version…",
+        "it": "Aggiorno il motore vocale alla nuova versione di Parlà Reload…",
+        "fr": "Je mets à jour le moteur vocal pour la nouvelle version de Parlà Reload…",
+        "en": "Updating the speech engine for the new Parlà Reload version…",
     },
     "engine_needs_uv": {
-        "it": "Al motore vocale manca Python 3.13 su questo sistema. Apri un terminale, esegui: {cmd} — poi riavvia Parlà.",
-        "fr": "Il manque Python 3.13 au moteur vocal sur ce système. Ouvre un terminal, lance : {cmd} — puis redémarre Parlà.",
-        "en": "The speech engine needs Python 3.13 on this system. Open a terminal, run: {cmd} — then restart Parlà.",
+        "it": "Al motore vocale manca Python 3.13 su questo sistema. Apri un terminale, esegui: {cmd} — poi riavvia Parlà Reload.",
+        "fr": "Il manque Python 3.13 au moteur vocal sur ce système. Ouvre un terminal, lance : {cmd} — puis redémarre Parlà Reload.",
+        "en": "The speech engine needs Python 3.13 on this system. Open a terminal, run: {cmd} — then restart Parlà Reload.",
     },
     "engine_installing": {
         "it": "Primo avvio: installo il motore vocale (qualche minuto)…",
@@ -68,9 +68,9 @@ MESSAGES = {
     },
     "engine_ready": {"it": "Motore vocale pronto", "fr": "Moteur vocal prêt", "en": "Speech engine ready"},
     "not_running": {
-        "it": "Parlà non è riuscito ad avviarsi: apri Parlà dal menu e premi Diagnosi",
-        "fr": "Parlà n'a pas pu démarrer : ouvre Parlà depuis le menu et clique sur Diagnostic",
-        "en": "Parlà could not start: open Parlà from the menu and click Diagnostics",
+        "it": "Parlà Reload non è riuscito ad avviarsi: apri Parlà Reload dal menu e premi Diagnosi",
+        "fr": "Parlà Reload n'a pas pu démarrer : ouvre Parlà Reload depuis le menu et clique sur Diagnostic",
+        "en": "Parlà Reload could not start: open Parlà Reload from the menu and click Diagnostics",
     },
     "error": {"it": "Errore", "fr": "Erreur", "en": "Error"},
     "language_set": {
@@ -94,9 +94,9 @@ MESSAGES = {
         "en": "A meeting is running: stop it before dictating",
     },
     "ready": {
-        "it": "Parlà è pronto",
-        "fr": "Parlà est prêt",
-        "en": "Parlà is ready",
+        "it": "Parlà Reload è pronto",
+        "fr": "Parlà Reload est prêt",
+        "en": "Parlà Reload is ready",
     },
 }
 

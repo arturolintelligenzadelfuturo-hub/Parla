@@ -130,7 +130,6 @@ def test_new_python_without_uv_says_how_to_get_it(tmp_path, monkeypatch):
 @pytest.mark.skipif(sys.platform != "linux", reason="POSIX launcher")
 @pytest.mark.parametrize("command,uv,expected", [
     ("gui", True, "/usr/bin/python3"),
-    ("overlay", True, "/usr/bin/python3"),
     ("daemon", True, "venv"),
     ("gui", False, "venv"),
 ])

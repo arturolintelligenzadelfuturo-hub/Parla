@@ -11,6 +11,13 @@
 
 [🇮🇹 Italiano](#-italiano) · [🇫🇷 Français](#-français) · [⚜️ Québec](#️-français-du-québec) · [🇬🇧 English](#-english)
 
+<table>
+<tr>
+<td align="center"><img src="docs/screenshots/01-italiano.png" width="300" alt="Parlà in italiano"><br><sub>🇮🇹 Scegli la lingua e premi Detta</sub></td>
+<td align="center"><img src="docs/screenshots/02-francais.png" width="300" alt="Parlà en français"><br><sub>🇫🇷 Choisis la langue et clique sur Dicter<br>🇬🇧 Pick the language and press Dictate</sub></td>
+</tr>
+</table>
+
 ## 🇮🇹 Italiano
 
 Premi *Detta*, parla, premi *Ferma e copia*: il testo, già ripulito e con la punteggiatura, è negli appunti,
@@ -306,8 +313,12 @@ sudo apt install ./parla_*.deb          # on the offline PC
 parla offline-install parla-offline-py311.tar.gz
 ```
 
-## Support
+## ☕ Support
 
-Parlà is free and open source. If it helps you, you can [buy me a coffee](https://paypal.me/ArturoDelFuturo) ☕
+🇮🇹 Parlà è gratis e open source. [Se vuoi, offrimi un caffè ristretto](https://www.paypal.com/paypalme/ArturoDelFuturo) ☕<br>
+🇫🇷 Parlà est gratuit et open source. [Si vous voulez, offrez-moi un café ristretto](https://www.paypal.com/paypalme/ArturoDelFuturo) ☕<br>
+🇬🇧 Parlà is free and open source. [If you like, buy me a ristretto](https://www.paypal.com/paypalme/ArturoDelFuturo) ☕
+
+[arturoprojectstudio.com](https://arturoprojectstudio.com) · [YouTube](https://www.youtube.com/@ArturoProjectStudio/videos)
 
 The window title uses Montserrat Bold (SIL Open Font License 1.1), shipped in the package.

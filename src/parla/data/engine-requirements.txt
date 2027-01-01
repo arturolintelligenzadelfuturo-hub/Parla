@@ -3,7 +3,7 @@
 # Dependabot segnala le nuove versioni e le falle; ogni nuova versione di Parlà
 # aggiorna il motore degli utenti a questo elenco al primo avvio.
 faster-whisper==1.2.1
-ctranslate2==4.9.1
+ctranslate2==4.9.5
 av==19.0.2
 tokenizers==0.23.3
 onnxruntime==1.32.0
